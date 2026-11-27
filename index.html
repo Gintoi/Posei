@@ -123,9 +123,19 @@
   .sub{font-size:11px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 2px}
   #bEye.off{background:var(--ac);color:var(--onac)}
   #refPh{position:fixed;left:8px;top:92px;z-index:7;display:none;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px #0004;border:2px solid #fff;background:#fff}
-  #refPh img{display:block;width:92px;height:auto;max-height:40vh;object-fit:contain;transition:width .2s}
-  #refPh.big img{width:62vw}
-  #refX{position:absolute;right:3px;top:3px;width:24px;height:24px;padding:0;border-radius:50%;border:0;background:#000a;color:#fff;font-size:12px}
+  #refPh img{display:block;width:118px;height:auto;max-height:42vh;min-height:90px;object-fit:contain;transition:width .2s}
+  #refPh.big img{width:66vw;max-height:56vh}
+  #refPh .rB{position:absolute;top:4px;width:30px;height:30px;padding:0;border-radius:50%;border:0;background:#000b;color:#fff;display:grid;place-items:center}
+  #refX{right:4px} #refAdd{left:4px}
+  #refPh .rA{position:absolute;top:50%;margin-top:-18px;width:30px;height:36px;padding:0;border:0;border-radius:10px;background:#000b;color:#fff;display:none;place-items:center}
+  #refPrev{left:3px} #refNext{right:3px}
+  #refPh.ctl.many .rA{display:grid}
+  #refCtl{position:absolute;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:space-around;gap:2px;padding:4px 3px;background:linear-gradient(transparent,#000c 40%);color:#fff}
+  #refPh.ctl #refCtl{display:flex}
+  #refCtl span{font-size:11px;font-weight:700;min-width:22px;text-align:center}
+  #refCtl button{width:30px;height:30px;padding:0;border:0;border-radius:8px;background:#fff2;color:#fff;display:grid;place-items:center}
+  #refCtl #refCam.off{opacity:.35}
+  #fab #bRef.on{background:var(--ac);color:var(--onac);border-radius:50%}
   body.hwopen #refPh{display:none!important}
   #phOv{position:fixed;z-index:2;pointer-events:none;opacity:.45;display:none}
   #refPh.on{border-color:var(--ac)}
@@ -681,6 +691,7 @@
   <button id="bEye" class="round" aria-label="Mostrar/esconder bolinhas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button id="bLock" class="round" aria-label="Travar partes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   <button id="bRot" class="round" aria-label="Modo girar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg></button>
+  <button id="bRef" class="round" aria-label="Fotos de referência"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button>
   <button id="bCamV" class="round" aria-label="Mais"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </div>
 <button id="bDepth" style="display:none" aria-label="Frente ou trás do corpo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span></span></button>
@@ -723,7 +734,7 @@
 </div></div>
 <div id="toast"></div>
 <input type="file" id="fPhoto" accept="image/*" style="display:none">
-<div id="refPh"><img id="refImg" alt=""><button id="refX" aria-label="Fechar foto">✕</button></div>
+<input type="file" id="fRef" accept="image/*" multiple style="display:none"><div id="refPh"><img id="refImg" alt=""><button id="refAdd" class="rB" aria-label="Adicionar fotos"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="refX" class="rB" aria-label="Fechar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button id="refPrev" class="rA" aria-label="Anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><button id="refNext" class="rA" aria-label="Próxima"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div id="refCtl"><span id="refN"></span><button id="refPose" aria-label="Copiar pose desta foto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M7 9l5 1.5L17 8M12 13l-3 7M12 13l3.5 6.5"/></svg></button><button id="refCam" aria-label="Câmera igual à foto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button id="refBig" aria-label="Aumentar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="refDel" aria-label="Apagar foto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div>
 <div id="home">
   <div id="hmTop"><div><div id="hmLogo"><svg viewBox="0 0 32 32" width="34" height="34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A59"/><stop offset="1" stop-color="#FFC94A"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="7.5" r="2.4" fill="#fff" stroke="none"/><path d="M16 11.5 14.5 18l4 3 1 6M14.5 18 11 25M15.5 12.5 10 15l-2-3.5M16 12.5l5 2.5 2.5-4"/></g></svg>Posei</div><div id="hmSub">Poses 3D pra desenhar</div></div>
     <button id="hmCfg" class="hmIc" aria-label="Configurações"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" fill-rule="evenodd" d="M9.76 22.02C9.61 21.86 9.42 21.40 9.27 20.83C8.99 19.77 8.74 19.53 8.31 19.90C7.65 20.48 7.12 20.72 6.43 20.76C6.05 20.79 5.61 20.76 5.47 20.70C5.01 20.53 3.57 19.16 3.39 18.72C3.05 17.93 3.24 16.97 3.87 16.18C4.45 15.45 4.19 15.09 2.98 14.94C1.36 14.75 1.29 14.63 1.29 12.16C1.29 11.07 1.33 10.18 1.40 10.07C1.56 9.77 1.98 9.58 2.95 9.38C3.77 9.21 4.18 9.00 4.18 8.73C4.18 8.66 4.03 8.40 3.84 8.14C2.75 6.64 2.84 5.95 4.30 4.50C5.79 3.03 6.26 2.98 8.22 4.08C8.81 4.41 9.01 4.30 9.19 3.53C9.50 2.28 9.56 2.11 9.81 1.86C10.06 1.61 10.10 1.61 12.06 1.61L14.05 1.61L14.35 1.91C14.56 2.11 14.70 2.41 14.79 2.85C15.05 4.09 15.06 4.12 15.36 4.27C15.63 4.40 15.69 4.38 16.20 4.01C17.16 3.32 17.63 3.21 18.48 3.44C18.98 3.58 20.51 5.00 20.75 5.54C21.05 6.26 20.89 7.17 20.30 8.05C20.09 8.35 19.90 8.64 19.87 8.69C19.74 8.89 20.32 9.19 21.17 9.37C21.79 9.50 22.20 9.65 22.40 9.83L22.71 10.09L22.71 12.10C22.71 14.11 22.71 14.11 22.44 14.38C22.17 14.66 21.47 14.89 20.91 14.89C19.93 14.89 19.72 15.37 20.29 16.24C20.72 16.87 20.86 17.51 20.74 18.17C20.65 18.64 19.19 20.22 18.59 20.51C17.86 20.86 16.99 20.69 15.94 20.02C15.32 19.62 15.05 19.68 14.90 20.23C14.84 20.45 14.79 20.67 14.79 20.73C14.78 21.05 14.53 21.68 14.29 21.96L14.02 22.29L12.01 22.29C10.02 22.29 10.00 22.28 9.76 22.02ZM13.06 20.38C13.12 20.16 13.22 19.74 13.30 19.45C13.49 18.65 13.57 18.54 14.21 18.26C14.64 18.07 14.98 18.00 15.51 18.00C16.25 18.00 16.26 18.00 17.24 18.69L17.69 19.00L18.37 18.32L19.06 17.65L18.71 17.10C18.03 16.01 17.97 15.64 18.33 14.68C18.72 13.65 18.81 13.58 20.00 13.35C20.58 13.24 21.09 13.09 21.13 13.03C21.18 12.96 21.21 12.51 21.21 12.03C21.21 11.03 21.35 11.16 19.99 10.88C18.72 10.62 18.18 9.96 18.17 8.63C18.16 7.90 18.18 7.85 18.69 7.09L19.22 6.31L18.53 5.69C18.15 5.34 17.79 5.09 17.73 5.13C17.67 5.17 17.35 5.38 17.01 5.61C16.26 6.12 15.67 6.21 14.84 5.95C13.73 5.60 13.60 5.45 13.30 4.20L13.05 3.11L12.06 3.11L11.07 3.11L10.88 4.04C10.59 5.43 10.36 5.67 9.04 5.99C8.33 6.16 7.92 6.05 7.00 5.45L6.31 5.00L5.62 5.69C5.24 6.06 4.93 6.41 4.93 6.46C4.93 6.51 5.15 6.85 5.41 7.23C5.84 7.83 5.89 7.96 5.89 8.50C5.89 9.25 5.55 10.20 5.15 10.53C4.95 10.70 4.60 10.83 4.09 10.91C2.76 11.13 2.79 11.10 2.79 12.14C2.79 12.74 2.83 13.08 2.92 13.15C2.99 13.21 3.42 13.32 3.86 13.39C5.11 13.59 5.24 13.67 5.55 14.35C5.97 15.26 6.00 16.12 5.62 16.81C5.46 17.10 5.23 17.45 5.12 17.58C4.87 17.83 4.82 17.76 5.76 18.58C6.36 19.10 6.44 19.11 6.91 18.68C7.56 18.07 7.73 18.00 8.44 18.00C9.25 18.00 10.29 18.40 10.48 18.79C10.55 18.91 10.70 19.42 10.83 19.90L11.07 20.79L12.01 20.79L12.96 20.79L13.06 20.38ZM10.33 16.66C9.12 16.28 8.21 15.50 7.62 14.36C6.83 12.81 6.94 11.11 7.92 9.62C8.40 8.89 8.61 8.68 9.52 8.06C10.12 7.65 11.06 7.39 11.99 7.39C14.49 7.39 16.42 9.07 16.74 11.54C17.04 13.79 15.56 16.11 13.48 16.67C12.78 16.85 10.93 16.85 10.33 16.66ZM13.02 14.85C13.81 14.49 14.20 14.11 14.57 13.33C15.12 12.16 14.97 11.17 14.07 10.17C12.91 8.89 11.24 8.90 9.96 10.19C9.02 11.14 8.80 12.00 9.21 13.08C9.59 14.09 10.27 14.71 11.39 15.06C11.92 15.23 12.28 15.18 13.02 14.85Z"/></svg></button></div>
@@ -5471,7 +5482,7 @@ async function getDetector() {
   const V = await import(MP_URL);
   const [fs, mod] = await Promise.all([V.FilesetResolver.forVisionTasks(MP_WASM), import('./pose_model.js')]);
   const bin = atob(mod.default), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-  const mk = d => V.PoseLandmarker.createFromOptions(fs, { baseOptions:{ modelAssetBuffer: buf, delegate: d }, runningMode:'IMAGE', numPoses:1 });
+  const mk = d => V.PoseLandmarker.createFromOptions(fs, { baseOptions:{ modelAssetBuffer: buf, delegate: d }, runningMode:'IMAGE', numPoses:2, minPoseDetectionConfidence:0.25, minPosePresenceConfidence:0.25, minTrackingConfidence:0.25 });
   try { poseDet = await mk('GPU'); } catch (e) { poseDet = await mk('CPU'); }
   return poseDet;
 }
@@ -5548,18 +5559,8 @@ function fitLimbOpt(up, mid, end, dA, dB) {
   }
   set(best[0]); model.updateMatrixWorld(true);
 }
-async function poseFromPhoto(file) {
-  const url = URL.createObjectURL(file);
-  const img = new Image(); img.src = url; await img.decode();
-  $('refImg').src = url; $('refPh').style.display = 'block';
-  $('loading').textContent = 'Lendo a pose da foto…'; $('loading').style.display = 'flex';
-  let res;
-  try { const det = await getDetector(); res = det.detect(img); }
-  catch (e) { $('loading').style.display = 'none'; toast('Não consegui carregar o detector de pose'); console.error(e); return; }
-  $('loading').style.display = 'none';
-  const W = res.worldLandmarks && res.worldLandmarks[0], N = res.landmarks && res.landmarks[0];
-  if (!W) { toast('Não encontrei uma pessoa nessa foto. Tente outra.'); return; }
-  pushUndo();
+// encaixa os pontos de UMA pessoa da foto no personagem ativo; devolve a direção "direita da foto"
+function fitPhotoPose(W) {
   const yaw0 = cur.yaw || 0; cur.yaw = 0;
   setPose({ j:BASE, off:[0,0,0] }, true);
   const col0 = collideOn; collideOn = false;
@@ -5598,10 +5599,74 @@ async function poseFromPhoto(file) {
   const keep = pins; pins = null;
   rootOff.y -= Math.min(...contactPoints().map(c => c.low)); applyRoot(); model.updateMatrixWorld(true);
   pins = keep; capturePins();
-  refreshSliders(); buildPanel();
+  return Rt;
+}
+// tenta achar gente na foto; desenhos às vezes só funcionam com borda branca em volta
+function padImg(img, k, gray) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, m = Math.round(Math.max(w, h) * k);
+  const cv = document.createElement('canvas'); cv.width = w + 2 * m; cv.height = h + 2 * m; const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  if (gray) g.filter = 'grayscale(1) contrast(1.6)';
+  g.drawImage(img, m, m, w, h); return { cv, m, w, h };
+}
+async function detectPeople(img) {
+  const det = await getDetector();
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const tries = [{ t: img, m: 0 }, (() => { const p = padImg(img, 0.3); return { t: p.cv, m: p.m }; })(), (() => { const p = padImg(img, 0.3, true); return { t: p.cv, m: p.m }; })(), (() => { const p = padImg(img, 0.8); return { t: p.cv, m: p.m }; })()];
+  for (const tr of tries) {
+    const r = det.detect(tr.t);
+    if (!r.worldLandmarks || !r.worldLandmarks.length) continue;
+    const W2 = w + 2 * tr.m, H2 = h + 2 * tr.m;
+    // volta as coordenadas pra foto original (sem a borda)
+    const N = r.landmarks.map(L => L.map(q => ({ ...q, x: (q.x * W2 - tr.m) / w, y: (q.y * H2 - tr.m) / h })));
+    const ppl = r.worldLandmarks.map((W, i) => ({ W, N: N[i], hx: (N[i][23].x + N[i][24].x) / 2, hy: (N[i][23].y + N[i][24].y) / 2 }));
+    ppl.sort((a, b) => a.hx - b.hx);
+    return ppl;
+  }
+  return [];
+}
+async function poseFromPhoto(file) {
+  const src = await shrinkImg(file);
+  addRefs([src], true);
+  await poseFromRef(refI);
+}
+async function poseFromRef(i) {
+  const R = refs[i]; if (!R) return;
+  const img = new Image(); img.src = R.src; await img.decode();
+  $('loading').textContent = T('Lendo a pose da foto…'); $('loading').style.display = 'flex';
+  let ppl;
+  try { ppl = await detectPeople(img); }
+  catch (e) { $('loading').style.display = 'none'; toast(T('Não consegui carregar o detector de pose')); console.error(e); return; }
+  $('loading').style.display = 'none';
+  if (!ppl.length) { toast(T('Não reconheci ninguém nessa imagem. Ela fica aqui como referência pra você posar olhando.')); showRefs(true); return; }
+  pushUndo();
+  const A = img.naturalWidth / img.naturalHeight, main = cur;
+  const Rt = fitPhotoPose(ppl[0].W);
+  refreshSliders();
+  let msg = T('Pose criada. Toque na foto pequena pra ver as opções.');
+  if (ppl.length > 1) {
+    // segunda pessoa: usa outro personagem (ou cria um) e põe do lado certo
+    const p0 = ppl[0], p1 = ppl[1];
+    const hip = W => [0, 1, 2].map(k => (W[23][['x','y','z'][k]] + W[24][['x','y','z'][k]]) / 2), shd = W => [0, 1, 2].map(k => (W[11][['x','y','z'][k]] + W[12][['x','y','z'][k]]) / 2);
+    const Lw = Math.hypot(...hip(p0.W).map((v, k) => v - shd(p0.W)[k]));
+    const sN = { x: (p0.N[11].x + p0.N[12].x) / 2, y: (p0.N[11].y + p0.N[12].y) / 2 };
+    const Li = Math.hypot((sN.x - p0.hx) * A, sN.y - p0.hy) || 0.1, sc = Lw / Li;
+    const off0 = rootOff.clone();
+    let o = chars.find(c => c !== main);
+    if (!o) { const nm = main.modelName === 'masculino' ? 'feminino' : 'masculino'; try { await ensureModel(nm); } catch (e) {} o = createChar(nm); }
+    activate(o); fitPhotoPose(p1.W);
+    const d = Rt.clone().multiplyScalar((p1.hx - p0.hx) * A * sc);
+    rootOff.x = off0.x + d.x; rootOff.z = off0.z + d.z;
+    rootOff.y = off0.y + (p0.hy - p1.hy) * sc;
+    applyRoot(); model.updateMatrixWorld(true); capturePins();
+    activate(main);
+    msg = T('Achei 2 pessoas: posei os dois personagens.');
+  }
+  buildPanel();
   exitPhotoView();
-  try { lastPhoto = solvePhotoCam(N, img.naturalWidth / img.naturalHeight); enterPhotoView(); } catch (e) { console.error(e); lastPhoto = null; }
-  toast('Pose criada. Toque na foto pequena pra comparar.');
+  try { R.cam = solvePhotoCam(ppl[0].N, A); lastPhoto = R.cam; enterPhotoView(); } catch (e) { console.error(e); R.cam = null; lastPhoto = null; }
+  saveRefs(); showRefs(true);
+  toast(msg);
 }
 // ---------- Câmera igual à da foto (altura, ângulo, horizonte) ----------
 let photoView = null, lastPhoto = null;
@@ -5664,8 +5729,66 @@ function exitPhotoView() {
 }
 orbit.addEventListener('start', () => exitPhotoView());
 $('fPhoto').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) poseFromPhoto(f); };
-$('refImg').onclick = () => { if (photoView) exitPhotoView(); else { enterPhotoView(); toast('Câmera igual à da foto · gire a tela pra sair'); } };
-$('refX').onclick = () => { exitPhotoView(); $('refPh').style.display = 'none'; lastPhoto = null; };
+// ---------- Fotos de referência (galeria do projeto) ----------
+let refs = [], refI = 0;
+function shrinkImg(file, max = 1000) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(u); ok(cv.toDataURL('image/jpeg', 0.78)); };
+    im.onerror = no; im.src = u;
+  });
+}
+const camOut = c => c ? { pos: c.pos.toArray(), target: c.target.toArray(), fov: c.fov, A: c.A } : null;
+const camIn = c => c ? { pos: new THREE.Vector3().fromArray(c.pos), target: new THREE.Vector3().fromArray(c.target), fov: c.fov, A: c.A } : null;
+function saveRefs() {
+  if (!curProj) return;
+  try { if (refs.length) localStorage.setItem('poseRefs_' + curProj.id, JSON.stringify(refs.map(r => ({ src: r.src, cam: camOut(r.cam) })))); else localStorage.removeItem('poseRefs_' + curProj.id); }
+  catch (e) { toast(T('Sem espaço pra guardar mais fotos. Apague algumas.')); }
+}
+function loadRefs() {
+  refs = []; refI = 0;
+  try { const a = curProj && JSON.parse(localStorage.getItem('poseRefs_' + curProj.id) || '[]'); refs = (a || []).map(r => ({ src: r.src, cam: camIn(r.cam) })); } catch (e) {}
+  $('refPh').style.display = 'none'; updRefBtn();
+}
+function addRefs(list, goLast) {
+  for (const src of list) refs.push({ src, cam: null });
+  if (goLast) refI = refs.length - 1;
+  saveRefs(); showRefs(true);
+}
+function updRefBtn() { $('bRef').classList.toggle('on', $('refPh').style.display === 'block'); }
+function showRefs(on) {
+  const w = $('refPh');
+  if (!on || !refs.length) { exitPhotoView(); w.style.display = 'none'; updRefBtn(); return; }
+  refI = Math.max(0, Math.min(refs.length - 1, refI));
+  const R = refs[refI];
+  if ($('refImg').src !== R.src) { exitPhotoView(); $('refImg').src = R.src; }
+  lastPhoto = R.cam || null;
+  w.style.display = 'block'; w.classList.toggle('many', refs.length > 1);
+  $('refN').textContent = (refI + 1) + '/' + refs.length;
+  $('refCam').classList.toggle('off', !R.cam);
+  updRefBtn();
+}
+function stepRef(d) { exitPhotoView(); refI = (refI + d + refs.length) % refs.length; showRefs(true); }
+$('bRef').onclick = () => { if (!refs.length) $('fRef').click(); else showRefs($('refPh').style.display !== 'block'); };
+$('refAdd').onclick = e => { e.stopPropagation(); $('fRef').click(); };
+$('fRef').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
+  const out = []; for (const f of fs.slice(0, 12)) { try { out.push(await shrinkImg(f)); } catch (er) {} }
+  if (out.length) { addRefs(out, true); toast(out.length > 1 ? out.length + ' ' + T('fotos adicionadas') : T('Foto adicionada')); }
+};
+$('refImg').onclick = () => { $('refPh').classList.toggle('ctl'); };
+$('refPrev').onclick = e => { e.stopPropagation(); stepRef(-1); };
+$('refNext').onclick = e => { e.stopPropagation(); stepRef(1); };
+$('refX').onclick = e => { e.stopPropagation(); showRefs(false); };
+$('refBig').onclick = () => $('refPh').classList.toggle('big');
+$('refPose').onclick = () => { $('refPh').classList.remove('ctl'); poseFromRef(refI); };
+$('refCam').onclick = () => { if (!refs[refI] || !refs[refI].cam) { toast(T('Use o botão do bonequinho primeiro: a câmera vem da pose da foto')); return; } if (photoView) exitPhotoView(); else { lastPhoto = refs[refI].cam; enterPhotoView(); toast(T('Câmera igual à da foto · gire a tela pra sair')); } };
+$('refDel').onclick = () => { if (!refs.length) return; exitPhotoView(); refs.splice(refI, 1); saveRefs(); if (!refs.length) { $('refPh').classList.remove('ctl', 'big'); showRefs(false); } else showRefs(true); toast(T('Foto apagada')); };
+// arrastar pro lado na foto troca de foto
+{ let sx = null; $('refImg').addEventListener('pointerdown', e => { sx = e.clientX; }); $('refImg').addEventListener('pointerup', e => { if (sx != null && refs.length > 1 && Math.abs(e.clientX - sx) > 40) { stepRef(e.clientX < sx ? 1 : -1); $('refPh').classList.add('ctl'); } sx = null; }); }
 function renderPoses() {
   $('pName').textContent = 'Poses';
   const g = document.createElement('div'); g.className = 'cards';
@@ -5911,7 +6034,7 @@ async function openProject(p) {
   restore(p.data); undoStack.length = 0; redoStack.length = 0; updUndo();
   if (p.cam) { camAnim = null; if (p.cam.persp != null) setPersp(p.cam.persp); camera.position.fromArray(p.cam.p); orbit.target.fromArray(p.cam.t); orbit.update(); }
   setLight(p.light); placeLight();
-  curProj = { id: p.id, name: p.name }; dirty = false; setTitle();
+  curProj = { id: p.id, name: p.name }; dirty = false; setTitle(); loadRefs();
   hideHome(); select(null); setTab('posar');
 }
 function newProject(then) {
@@ -5924,7 +6047,7 @@ function newProject(then) {
   undoStack.length = 0; redoStack.length = 0; updUndo();
   camAnim = null; setPersp(0); camera.position.set(0.9, 1.35, 3.6); orbit.target.set(0, 0.95, 0); orbit.update();
   const n = loadProjs().length + 1;
-  curProj = { id: 'p' + Date.now().toString(36), name: T('Projeto') + ' ' + n }; dirty = true; setTitle();
+  curProj = { id: 'p' + Date.now().toString(36), name: T('Projeto') + ' ' + n }; dirty = true; setTitle(); loadRefs();
   hideHome(); select(null); setTab('posar');
   if (then) then(); else setTimeout(() => startTutorial(false), 500);
 }

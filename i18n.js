@@ -338,6 +338,14 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Não reconheci ninguém nessa imagem. Ela fica aqui como referência pra você posar olhando.|I couldn't find anyone in this image. It stays here as a reference to pose by.|No reconocí a nadie en esta imagen. Queda aquí como referencia para posar mirándola.|この画像から人物を見つけられませんでした。参考用にここに残します。|이 이미지에서 사람을 찾지 못했어요. 보고 포즈를 잡을 수 있게 참고로 남겨둘게요.
+Pose criada. Toque na foto pequena pra ver as opções.|Pose created. Tap the small photo for options.|Pose creada. Toca la foto pequeña para ver las opciones.|ポーズを作成しました。小さい写真をタップでオプション。|포즈를 만들었어요. 작은 사진을 탭하면 옵션이 나와요.
+Achei 2 pessoas: posei os dois personagens.|Found 2 people: posed both characters.|Encontré 2 personas: posé a los dos personajes.|2人見つけました:両方のキャラをポーズ。|2명을 찾았어요: 두 캐릭터 모두 포즈를 잡았어요.
+Sem espaço pra guardar mais fotos. Apague algumas.|No space to keep more photos. Delete some.|No hay espacio para más fotos. Borra algunas.|写真を保存する容量がありません。いくつか削除して。|사진을 더 저장할 공간이 없어요. 몇 장 지워주세요.
+fotos adicionadas|photos added|fotos añadidas|枚の写真を追加|장의 사진 추가
+Foto adicionada|Photo added|Foto añadida|写真を追加|사진 추가
+Foto apagada|Photo deleted|Foto borrada|写真を削除|사진 삭제
+Use o botão do bonequinho primeiro: a câmera vem da pose da foto|Use the little figure button first: the camera comes from the photo's pose|Usa primero el botón del muñequito: la cámara sale de la pose de la foto|先に人形ボタンを使って:カメラは写真のポーズから作られます|먼저 인형 버튼을 눌러요: 카메라는 사진의 포즈에서 나와요
 Marcar alvo|Mark target|Marcar objetivo|目標を置く|목표 표시
 Mudar alvo|Move target|Cambiar objetivo|目標を変更|목표 변경
 Toque no lugar…|Tap the spot…|Toca el lugar…|場所をタップ…|위치를 탭…
