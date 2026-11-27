@@ -710,6 +710,39 @@
   #hmNav button[data-n]:not([data-n=""])::after{content:'';position:absolute;top:-2px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#ff5c7a;border:2px solid var(--card)}
   #hmNav .sp{grid-column:3}
 
+  /* comunidade no estilo novo */
+  #cmNav{display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr;align-items:center;height:66px;padding:0;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));border-radius:24px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px #0004;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+  #cmNav button{color:var(--mut);font-size:11.5px;font-weight:600;gap:3px;padding:0;height:100%;justify-content:center}
+  #cmNav button.on,#cmNav button.on svg{color:var(--ac);stroke-width:2} #cmNav button.on span::after{display:none}
+  #cmNav .cmPlus{width:58px;height:58px;justify-self:center;align-self:center;margin-top:-26px;border-radius:20px;background:var(--ac);color:var(--onac);transform:rotate(-6deg);box-shadow:0 10px 24px color-mix(in srgb,var(--ac) 45%,transparent);flex:none}
+  #cmNav .cmPlus svg{transform:rotate(6deg);color:var(--onac)}
+  #cmNav button[data-n]:not([data-n=""])::after{content:'';top:10px;left:auto;right:calc(50% - 16px);width:9px;height:9px;min-width:0;padding:0;border-radius:50%;background:#ff5c7a;border:2px solid var(--card);font-size:0}
+  #cmBody{padding-bottom:110px}
+  .chal{background:linear-gradient(110deg,#B69CFF,#FF8FB1 55%,#FF7A59);color:#14161E;padding:16px;border-radius:22px}
+  .chal small{opacity:.75} .chal b{font-family:'Bricolage Grotesque',system-ui;font-size:21px;line-height:1.1;margin:2px 0} .chal span{opacity:.8}
+  .chal .pbtn{background:#14161E;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700}
+  .phead2{text-align:left;padding-top:108px;margin:-4px -12px 4px;padding-left:16px;padding-right:16px}
+  .phead2 .pcover{height:150px;border-radius:0}
+  .phead2 .pav{position:relative;display:inline-block;padding:4px;border-radius:50%;background:linear-gradient(135deg,#FFC93D,#FF7A59,#B69CFF)}
+  .phead2 .pav .av{border:4px solid var(--bg);box-shadow:none;display:flex}
+  .phead2 .pnm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .phead2 h3{margin:0;font-family:'Bricolage Grotesque',system-ui;font-size:24px}
+  .lvlp{background:#FFC93D;color:#14161E;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
+  .phead2 p{margin:4px 0 0;text-align:left} .phead2 .plinks,.phead2 .bdgs{justify-content:flex-start}
+  .phead2 .pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:14px 0 0;background:var(--card);border-radius:18px;padding:12px 0;text-align:center}
+  .phead2 .pstats div{background:none;border-radius:0;padding:0;font-size:12px}
+  .phead2 .pstats b{font-size:19px;font-weight:800}
+  .phead2 .lvl{max-width:none;margin:10px 0 0}
+  .phead2 + .pacts,.pacts{padding:12px 0 6px;justify-content:stretch} .pacts .pbtn{max-width:none;flex:1;border-radius:16px;padding:13px 10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+  .pacts .pbtn.ghost{background:var(--card);border:0;color:var(--ink)}
+  .pacts .pbtn.msg{background:#FF7A59!important;background-image:none!important;color:#14161E!important;border:0;justify-content:center!important;text-align:center} .pacts .pbtn svg{flex:none;margin:0}
+  .chal .pbtn{background:#14161E!important;background-image:none!important;color:#fff!important;box-shadow:none}
+  .cmChips.ptabs.ptabs2{background:none;border-radius:0;padding:0;gap:20px;margin:6px 2px 12px}
+  .cmChips.ptabs.ptabs2 button{flex:none;background:none;border-radius:0;padding:6px 0;font-size:15px;font-weight:700;color:var(--mut);border-bottom:2.5px solid transparent}
+  .cmChips.ptabs.ptabs2 button.on{color:var(--ink);border-bottom-color:var(--ac);background:none}
+  .agrid{gap:8px;margin:0}
+  .agi{border-radius:18px;aspect-ratio:.78;background:var(--tile,var(--soft))}
+
   /* ---- parte 4 ---- */
   #shB .ghost2{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
   #shB .big,#shB .ghost2{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important}
@@ -4713,7 +4746,7 @@ function storyRow(B) {
   if (r.children.length > 1) B.appendChild(r);
 }
 function drawFeed(B) {
-  $('cmTitle').textContent = 'Descobrir';
+  $('cmTitle').textContent = T('Explorar');
   storyRow(B); todayRow(B);
   return drawArtFeed(B);
   const opts = [['tudo', 'Pra você'], ['seg', 'Seguindo'], ...Object.entries(CATS).filter(([k, c]) => !c.soon).map(([k, c]) => [k, c.n]), ...Object.entries(CATS).filter(([k, c]) => c.soon).map(([k, c]) => [k, c.n])];
@@ -4762,24 +4795,26 @@ function drawShop(B) {
   const g = H('div', 'sgrid'); B.appendChild(g); pager(B, list, 'shop:' + (CM.sCat || '') + (CM.q || ''), p => g.appendChild(shopCard(p)), canMore('pubs', 'gets', 'favs'));
 }
 function drawProfile(B, uid) {
-  if (!uid) { B.appendChild(emptyBox('Entre na sua conta', 'Pra ter perfil, seguir e publicar.')); return; }
+  if (!uid) { $('cmTitle').textContent = T('Perfil'); const e = H('div', 'empty2', `<div class="art">${svgI(HN_IC.me, 72)}</div><b>${T('Seu perfil')}</b><p>${T('Entre pra publicar seus desenhos, seguir pessoas e ganhar moedas.')}</p><button class="go">${T('Entrar com Google')}</button>`); e.querySelector('.go').onclick = () => googleLogin(); B.appendChild(e); return; }
   const me = uid === CM.me, pr = profOf(uid), mine = CM.pubs.filter(p => p.author === uid);
-  $('cmTitle').textContent = me ? 'Meu perfil' : nameOf(uid);
+  $('cmTitle').textContent = me ? T('Perfil') : nameOf(uid);
   const used = CM.gets.filter(g => g.a === uid && g.u !== uid);
-  const hd = H('div', 'phead', `<div class="pcover" style="background:linear-gradient(135deg,${/^#[0-9a-f]{6}$/i.test(pr.color || '') ? pr.color : '#FF7A59'},#2C3249)"></div>${avatar(uid, 72)}
-    <h3 data-raw>${esc(nameOf(uid))}</h3>${mine.length ? '<span class="badge">Criador</span>' : ''}<p data-raw>${esc(pr.bio || (me ? 'Toque em Editar perfil pra escrever sua bio.' : ''))}</p>
+  const LV = lvlOf(xpOf(uid)), cov = /^#[0-9a-f]{6}$/i.test(pr.color || '') ? pr.color : '#FF7A59';
+  const hd = H('div', 'phead phead2', `<div class="pcover" style="background:linear-gradient(120deg,#B69CFF,${cov} 58%,#FF8FB1)"></div><div class="pav">${avatar(uid, 84)}</div>
+    <div class="pnm"><h3 data-raw>${esc(nameOf(uid))}</h3><span class="lvlp">${T('Nível')} ${LV.l}</span>${mine.length ? '<span class="badge">' + T('Criador') + '</span>' : ''}</div>
+    <p data-raw>${esc(pr.bio || (me ? T('Toque em Editar perfil pra escrever sua bio.') : ''))}</p>
     <div class="plinks"></div>
-    <div class="lvl"><b>Nível ${lvlOf(xpOf(uid)).l} · ${LVL_NAMES[Math.min(LVL_NAMES.length - 1, lvlOf(xpOf(uid)).l - 1)]}</b><div class="lb"><i style="width:${Math.round(lvlOf(xpOf(uid)).p * 100)}%"></i></div>${me ? `<small>Faltam ${lvlOf(xpOf(uid)).need} XP pro próximo nível</small>` : ''}</div>
     ${pr.com ? `<div class="comBox">🟢 <b>${T('Comissões abertas')}</b>${pr.comTxt ? ' · <span data-raw>' + esc(pr.comTxt) + '</span>' : ''}</div>` : ''}
     <div class="bdgs">${badgesOf(uid).map((b, i) => `<button data-i="${i}">${b[0]} ${T(b[1].replace(/ ×\d+$/, ''))}${(b[1].match(/ ×\d+$/) || [''])[0]}</button>`).join('')}</div>
-    <div class="pstats"><div><b>${CM.arts.filter(a => a.u === uid).length}</b>desenhos</div><div><b>${followers(uid)}</b>seguidores</div><div><b>${following(uid)}</b>seguindo</div><div><b>${used.length}</b>usaram</div></div>`);
+    <div class="pstats"><div><b>${CM.arts.filter(a => a.u === uid).length}</b>${T('desenhos')}</div><div><b>${followers(uid)}</b>${T('seguidores')}</div><div><b>${used.length}</b>${T('usaram')}</div></div>
+    ${me ? `<div class="lvl"><b>${T('Nível')} ${LV.l} · ${LVL_NAMES[Math.min(LVL_NAMES.length - 1, LV.l - 1)]}</b><div class="lb"><i style="width:${Math.round(LV.p * 100)}%"></i></div><small>${T('Faltam')} ${LV.need} ${T('XP pro próximo nível')}</small></div>` : ''}`);
   hd.querySelectorAll('.bdgs button').forEach(b => b.onclick = () => toast(badgesOf(uid)[+b.dataset.i][2]));
   const L = hd.querySelector('.plinks');
   for (const u of (pr.links || []).slice(0, 3)) if (/^https:\/\//.test(u)) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.replace(/^https:\/\/(www\.)?/, '').slice(0, 28); a.setAttribute('data-raw', ''); L.appendChild(a); }
   const act = H('div', 'pacts');
   if (me) {
-    act.appendChild(Object.assign(H('button', 'pbtn ghost', 'Editar perfil'), { onclick: () => cmPush({ v: 'edit' }) }));
-    act.appendChild(Object.assign(H('button', 'pbtn', '+ Publicar'), { onclick: () => cmPush({ v: 'newpub' }) }));
+    act.appendChild(Object.assign(H('button', 'pbtn ghost', T('Editar perfil')), { onclick: () => cmPush({ v: 'edit' }) }));
+    const ms = H('button', 'pbtn msg', `${svgI('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>', 18)}${T('Mensagens')}`); ms.onclick = () => $('cmChat').click(); act.appendChild(ms);
   } else {
     const f = follows(uid); act.appendChild(Object.assign(H('button', 'pbtn' + (f ? ' ghost' : ''), f ? 'Seguindo ✓' : 'Seguir'), { onclick: () => toggleFollow(uid) }));
     const lk = (pr.links || []).filter(u => /^https:\/\//.test(u));
@@ -4790,7 +4825,7 @@ function drawProfile(B, uid) {
     if (av > 0) { const bt = H('button', 'pbtn', T('Receber')); bt.onclick = cashOut; box.appendChild(bt); } B.appendChild(box); }
   const tabs = me ? [['art', 'Desenhos'], ['pub', 'Na loja'], ['sav', 'Salvos'], ['fav', 'Favoritos'], ['inv', 'Inventário']] : [['art', 'Desenhos'], ['pub', 'Na loja']];
   if (!tabs.some(t => t[0] === CM.pTab)) CM.pTab = 'art';
-  B.appendChild(chips(tabs, CM.pTab, k => { CM.pTab = k; cmRender(); })).classList.add('ptabs');
+  B.appendChild(chips(tabs, CM.pTab, k => { CM.pTab = k; cmRender(); })).classList.add('ptabs', 'ptabs2');
   if (CM.pTab === 'art' || CM.pTab === 'sav') {
     const al = CM.pTab === 'art' ? CM.arts.filter(a => a.u === uid && (me || artVisible(a))).sort((a, b) => b.t - a.t) : savedArts().map(id => CM.arts.find(a => a.id === id)).filter(a => a && artVisible(a));
     if (!al.length) { B.appendChild(emptyBox(CM.pTab === 'art' ? 'Nenhum desenho ainda' : 'Nada salvo', CM.pTab === 'art' && me ? 'Toque no + pra publicar um desenho feito com uma pose.' : '')); return; }
@@ -5152,7 +5187,7 @@ function chalCard(B) {
 function drawArtFeed(B) {
   const tab = CM.aTab || 'pra';
   B.appendChild(chips([['pra', 'Pra você'], ['seg', 'Seguindo'], ['chal', 'Desafio 🏆']], tab, k => { CM.aTab = k; $('cmBody').scrollTop = 0; cmRender(); })).classList.add('tabs');
-  if (tab === 'chal') { chalCard(B); champCard(B); }
+  if (tab === 'chal') { chalCard(B); champCard(B); } else if (tab === 'pra') chalCard(B);
   let list = CM.arts.filter(artVisible);
   if (tab === 'seg') list = list.filter(a => follows(a.u) || a.u === CM.me);
   if (tab === 'chal') list = list.filter(a => a.wk === weekNo());
@@ -5253,7 +5288,7 @@ function drawNewArt(B) {
 }
 function artGrid(list) {
   const g = H('div', 'agrid');
-  for (const a of list) { needB('arts', a); const b = H('button', 'agi', `<img alt="" src="${a.img || ''}">${a.wk ? '<em>🏆</em>' : ''}`); b.onclick = () => cmPush({ v: 'art', id: a.id }); g.appendChild(b); }
+  for (const a of list) { needB('arts', a); const b = H('button', 'agi', `<img alt="" src="${a.img || BLANK}">${a.wk ? '<em>🏆</em>' : ''}`); b.style.setProperty('--tile', tileOf(a.id)); b.onclick = () => cmPush({ v: 'art', id: a.id }); g.appendChild(b); }
   return g;
 }
 // ===================== CHAT GLOBAL (Geral + Desafio) =====================
@@ -5438,12 +5473,13 @@ function openBaseBody() {
   const d = document.createElement('div'); d.id = 'comm';
   d.innerHTML = `<div id="cmTop"><button id="cmBack" class="hmIc" aria-label="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="cmTitle">Comunidade</h2><button id="cmChat" class="hmIc" aria-label="Chat"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button><button id="cmBell" class="hmIc" aria-label="Avisos">🔔</button><button id="cmMod" class="hmIc" aria-label="Moderação" style="display:none">🛡</button><span id="cmCoins" class="coin">🪙 0</span><button id="cmX" class="hmIc" aria-label="Fechar">${ic('x', 22)}</button></div>
     <div id="cmBody"></div>
-    <div id="cmNav"><button data-v="feed"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button data-v="loja"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span>Loja</span></button><button class="cmPlus" aria-label="Publicar"><i>${ic('plus', 24)}</i></button><button data-v="perfil">${ic('people', 22)}<span>Perfil</span></button></div>`;
+    <div id="cmNav"><button class="cmHome"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span>Início</span></button><button data-v="feed"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="cmPlus" aria-label="Publicar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-v="loja"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span>Loja</span></button><button data-v="perfil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Perfil</span></button></div>`;
   document.body.appendChild(d);
   $('cmX').onclick = cmClose; $('cmBack').onclick = cmBack;
   $('cmMod').onclick = () => cmPush({ v: 'mod' });
   $('cmBell').onclick = () => cmPush({ v: 'notif' });
   $('cmChat').onclick = () => { if (CM.stack.length && CM.stack[CM.stack.length - 1].v === 'chat') return; CM.chatStick = true; try { localStorage.setItem('chatSeen', Date.now()); } catch (e) { } cmPush({ v: 'chat' }); };
+  d.querySelector('.cmHome').onclick = () => { cmClose(); if ($('home').style.display !== 'block') showHome(); else $('home').scrollTo({ top: 0 }); };
   d.querySelector('.cmPlus').onclick = () => { if (!CM.me) return needLogin('Pra publicar na comunidade, entre com o Google. É rápido.'); cmPush({ v: 'newpub' }); };
   for (const b of d.querySelectorAll('#cmNav button[data-v]')) b.onclick = () => { CM.view = b.dataset.v; CM.stack = []; if (CM.view === 'perfil') CM.pTab = 'art'; $('cmBody').scrollTop = 0; cmRender(); };
   $('cmCoins').onclick = () => toast('Moedas (não é dinheiro): ganhe entrando todo dia, vendendo itens e quando usam sua pose. Use pra pegar itens da loja.');

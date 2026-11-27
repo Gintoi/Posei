@@ -338,6 +338,12 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Mensagens|Messages|Mensajes|メッセージ|메시지
+Seu perfil|Your profile|Tu perfil|あなたのプロフィール|내 프로필
+Entre pra publicar seus desenhos, seguir pessoas e ganhar moedas.|Sign in to post your drawings, follow people and earn coins.|Inicia sesión para publicar tus dibujos, seguir a personas y ganar monedas.|ログインして絵を投稿したり、フォローしたり、コインを集めよう。|로그인하고 그림을 올리고, 팔로우하고, 코인을 모아 보세요.
+Nível|Level|Nivel|レベル|레벨
+Faltam|Still need|Faltan|あと|남은
+XP pro próximo nível|XP to the next level|XP para el siguiente nivel|XPで次のレベル|XP 후 다음 레벨
 Teste as cores à vontade e salve quando gostar.|Try colors freely and save when you like it.|Prueba colores libremente y guarda cuando te guste.|自由に色を試して、気に入ったら保存してね。|마음껏 색을 바꿔 보고 마음에 들면 저장하세요.
 DICA|TIP|CONSEJO|ヒント|팁
 DE|OF|DE|/|/
