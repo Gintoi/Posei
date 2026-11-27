@@ -338,6 +338,17 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+CONTINUAR|CONTINUE|CONTINUAR|続きから|이어서
+Salvo há|Saved|Guardado hace|保存:|저장:
+personagens|characters|personajes|キャラクター|캐릭터
+personagem|character|personaje|キャラクター|캐릭터
+Abrir editor|Open editor|Abrir editor|エディターを開く|편집기 열기
+Novo do zero|Start from scratch|Nuevo desde cero|ゼロから作る|처음부터
+Pose de uma foto|Pose from a photo|Pose desde una foto|写真からポーズ|사진으로 포즈
+Em alta hoje|Trending today|Tendencia hoy|今日の人気|오늘의 인기
+Ver tudo|See all|Ver todo|すべて見る|전체 보기
+usada|used|usada|使用|사용
+Explorar|Explore|Explorar|探す|탐색
 Salvo|Saved|Guardado|保存済み|저장됨
 Voltar ao início|Back to home|Volver al inicio|ホームへ戻る|홈으로
 Bolinhas|Dots|Puntos|ドット|점
