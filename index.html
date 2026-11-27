@@ -709,6 +709,26 @@
   #hmNav button.plus svg{transform:rotate(6deg)}
   #hmNav button[data-n]:not([data-n=""])::after{content:'';position:absolute;top:-2px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#ff5c7a;border:2px solid var(--card)}
   #hmNav .sp{grid-column:3}
+
+  /* ---- parte 4 ---- */
+  #shB .ghost2{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+  #shB .big,#shB .ghost2{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important}
+  #shB .big svg,#shB .ghost2 svg{margin:0!important;flex:none}
+  .empty2{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 10px 10px;grid-column:1/-1}
+  .empty2 .art{width:140px;height:156px;border-radius:30px;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center;transform:rotate(-4deg);margin-bottom:18px;position:relative}
+  .empty2 .art svg{transform:rotate(4deg)}
+  .empty2 .art .bdg{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:11px;background:#B69CFF;display:grid;place-items:center;color:#14161E}
+  .empty2 b{font-family:'Bricolage Grotesque',system-ui;font-size:21px;font-weight:800;color:var(--ink)}
+  .empty2 p{color:var(--mut);font-size:14px;margin:6px 0 16px;max-width:280px}
+  .empty2 .go{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font-weight:700;font-size:15px;background:var(--ac);color:var(--onac)}
+  .empty2 .lnk{border:0;background:none;color:var(--ac);font-weight:700;font-size:14px;margin-top:14px;padding:6px}
+  html.light .empty2 .lnk{color:#0B7F72}
+  #tCard{background:var(--sun)!important;color:#1F1A10!important;border:0!important}
+  #tCard h3,#tCard p{color:#1F1A10!important}
+  #tCard #tSkip{color:#1F1A10!important;background:none!important;font-weight:700}
+  #tCard #tNext{background:#1F1A10!important;color:var(--sun)!important}
+  #tCard #tDots i,#tCard #tDots span{background:#1F1A1044!important}
+  #tCard::before{content:attr(data-step);display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.65;margin-bottom:4px}
 </style>
 <script type="importmap">
 {"imports":{
@@ -2452,7 +2472,6 @@ function setPathOn(on) {
 $('bPathPin').onclick = () => setPathPinMode(!pathPinMode);
 $('bPathX').onclick = () => clearPathPin();
 $('bPathOff').onclick = () => setPathOn(false);
-window.__dbg = () => ({ openHandWin, hw, select, bones, ang, commitAng, placePathPin, updPath, pathPts, get pathHit() { return pathHit; }, pathGrp, setRotMode, model });
 const endPointer = e => {
   pointers.delete(e.pointerId); ptPos.delete(e.pointerId);
   if (down) clearTimeout(down.lp);
@@ -4541,7 +4560,7 @@ const claimOk = c => { if (!c || isBan(c.id) || !c.items || typeof c.items !== '
 const claimsOf = pid => { const out = []; for (const c of CM.claims || []) { const ok = claimOk(c); if (!ok || !ok.has(pid)) continue; const it = c.items[pid]; if (!modOk('cl:' + pid + ':' + c.id)) out.push({ ...it, u: c.id }); } return out; };
 const myClaims = () => ((CM.claims || []).find(c => c.id === CM.me) || {}).items || {};
 function claimItem(p) {
-  if (!CM.me) return toast('Entre na sua conta');
+  if (!CM.me) return needLogin();
   if (myClaims()[p.id]) return toast('Você já reclamou a autoria desse item. A moderação vai analisar.');
   if (Object.keys(myClaims()).length >= 3) return toast('Você já tem 3 reclamações em análise. Espere a moderação decidir.');
   openSheet(T('Isso é meu'), b => {
@@ -4579,7 +4598,7 @@ async function cashOut() {
 }
 const accountDays = () => { const s = CM.st && CM.st.since; return s ? (Date.now() - s) / 864e5 : 0; };
 async function doPublish(dr) {
-  if (!CM.me) { toast('Entre na sua conta pra publicar'); return; }
+  if (!CM.me) { needLogin('Pra publicar sua pose na comunidade, entre com o Google. É rápido.'); return; }
   const nmv = (dr.name || '').trim();
   if (nmv.length < 3 || /^(Objeto|Projeto) \d+$/i.test(nmv) || nmv === 'Sem nome') { toast('Dê um nome pro seu item (ex.: Espada de fogo)'); const i = document.querySelector('#cmBody .form input'); if (i) { i.focus(); i.style.outline = '2px solid #ff6b6b'; } return; }
   const cx = cxOf(dr.kind, dr.parts, dr.data), [lo, hi] = priceRange(dr.kind, cx);
@@ -4661,6 +4680,8 @@ function cmDraw() {
   const news = CM.pubs.filter(p => p.t > seen && p.author !== CM.me && follows(p.author)).length + CM.arts.filter(a => a.t > seen && a.u !== CM.me && follows(a.u)).length;
   const fb = document.querySelector('#cmNav [data-v=feed]'); fb.dataset.n = news > 9 ? '9+' : news || ''; 
   if (CM.view === 'feed' && !top && CM.loaded.pubs) { clearTimeout(CM.seenT); CM.seenT = setTimeout(() => { try { localStorage.setItem('cmSeen', Date.now()); } catch (e) { } }, 4000); }
+  if (CM.off && SB_ON) { $('cmTitle').textContent = T('Explorar'); const e = H('div', 'empty2', `<div class="art"><svg viewBox="0 0 24 24" width="80" height="80" fill="none" stroke="#B69CFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4" fill="#B69CFF"/><path d="M12 8v5M7 10.5l5 1.5 5-1.5M8 20l1-5h6l1 5"/></svg><span class="bdg">${svgI('<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/>', 18)}</span></div><b>${T('Sem internet agora')}</b><p>${T('O Explorar precisa de internet. Seus projetos continuam salvos aqui no celular.')}</p><button class="go">${svgI('<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>', 18)} ${T('Tentar de novo')}</button><button class="lnk">${T('Ir pros meus projetos')}</button>`);
+    e.querySelector('.go').onclick = () => location.reload(); e.querySelector('.lnk').onclick = () => { cmClose(); showHome(); }; B.appendChild(e); return; }
   if (CM.off) { $('cmTitle').textContent = 'Comunidade'; B.appendChild(SB_ON ? emptyBox('Sem conexão com o servidor', 'Confira sua internet e abra de novo.' + (CM.offWhy ? ' (' + CM.offWhy.slice(0, 80) + ')' : '')) : emptyBox('Comunidade indisponível aqui', 'Entre na sua conta do Claude pra ver e publicar. No app de verdade será o login do Google.')); return; }
   if (CM.err) B.appendChild(emptyBox('Não foi possível carregar', 'Feche e abra de novo daqui a pouco.'));
   else if (!CM.loaded.pubs) { B.appendChild(emptyBox(CM.slow ? 'Ainda conectando…' : 'Carregando…', CM.slow ? 'A conexão está lenta.' : '')); }
@@ -4900,6 +4921,15 @@ function drawRules(B) {
   else { const ok = H('button', 'pbtn wide', T('Li e aceito')); ok.onclick = () => { try { localStorage.setItem(termsKey(), TERMS_V); } catch (e) { } if (SB_ON) rpc('accept_terms', { v: 1 }).catch(() => { }); toast('Pronto! Agora você pode publicar'); cmBack(); }; w.appendChild(ok); }
   B.appendChild(w);
 }
+
+// login só quando precisa (publicar, curtir, seguir…)
+function needLogin(why) {
+  openSheet(T('Entrar no Posei'), b => {
+    b.appendChild(H('p', 'shNote', T(why || 'Pra publicar, curtir e seguir você precisa entrar. Montar poses e salvar no celular continua sem conta.')));
+    const g = H('button', 'big', svgI('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>', 18) + ' ' + T('Entrar com Google'));
+    g.onclick = () => { closeSheet(); googleLogin(); }; b.appendChild(g);
+  });
+}
 async function googleLogin() {
   const to = location.origin + location.pathname;
   try {
@@ -5044,9 +5074,9 @@ function artCard(a, full) {
   const q = s => e.querySelector(s);
   q('.aav').onclick = q('.ahd').onclick = () => cmPush({ v: 'prof', uid: a.u });
   q('.amore').onclick = () => artMenu(a);
-  q('.lk').onclick = () => CM.me ? toggleLike(a) : toast('Entre na sua conta');
+  q('.lk').onclick = () => CM.me ? toggleLike(a) : needLogin('Pra curtir, entre com o Google.');
   q('.cm').onclick = () => full ? (document.querySelector('.cmtIn input') || {}).focus?.() : cmPush({ v: 'art', id: a.id });
-  q('.sv').onclick = () => CM.me ? toggleSave(a) : toast('Entre na sua conta');
+  q('.sv').onclick = () => CM.me ? toggleSave(a) : needLogin('Pra salvar, entre com o Google.');
   if (q('.up')) q('.up').onclick = () => usePoseOf(a);
   if (q('.pchip')) q('.pchip').onclick = () => usePoseOf(a);
   if (q('.pcred')) q('.pcred').onclick = ev => { ev.stopPropagation(); cmPush({ v: 'prof', uid: a.pa }); };
@@ -5201,7 +5231,7 @@ function drawNewArt(B) {
   if (!inProj) ps.appendChild(H('small', 'note', T('Dica: abra o projeto com a pose antes, aí o post mostra a pose 3D junto do desenho.')));
   const go = H('button', 'pbtn wide', T('Publicar'));
   go.onclick = async () => {
-    if (!CM.me) return toast('Entre na sua conta pra publicar');
+    if (!CM.me) return needLogin('Pra publicar na comunidade, entre com o Google. É rápido.');
     if (!dr.img) { toast('Escolha a imagem do desenho primeiro'); return; }
     const mineToday = CM.arts.filter(a => a.u === CM.me && Date.now() - a.t < 864e5).length; if (mineToday >= 10) { toast('Limite de 10 desenhos por dia'); return; }
     const rec = { u: CM.me, img: dr.img, ar: Math.round(dr.ar * 1000) / 1000, txt: cleanTxt(dr.txt.trim()), t: Date.now() };
@@ -5412,7 +5442,7 @@ function openBaseBody() {
   $('cmMod').onclick = () => cmPush({ v: 'mod' });
   $('cmBell').onclick = () => cmPush({ v: 'notif' });
   $('cmChat').onclick = () => { if (CM.stack.length && CM.stack[CM.stack.length - 1].v === 'chat') return; CM.chatStick = true; try { localStorage.setItem('chatSeen', Date.now()); } catch (e) { } cmPush({ v: 'chat' }); };
-  d.querySelector('.cmPlus').onclick = () => { if (!CM.me) return toast('Entre na sua conta pra publicar'); cmPush({ v: 'newpub' }); };
+  d.querySelector('.cmPlus').onclick = () => { if (!CM.me) return needLogin('Pra publicar na comunidade, entre com o Google. É rápido.'); cmPush({ v: 'newpub' }); };
   for (const b of d.querySelectorAll('#cmNav button[data-v]')) b.onclick = () => { CM.view = b.dataset.v; CM.stack = []; if (CM.view === 'perfil') CM.pTab = 'art'; $('cmBody').scrollTop = 0; cmRender(); };
   $('cmCoins').onclick = () => toast('Moedas (não é dinheiro): ganhe entrando todo dia, vendendo itens e quando usam sua pose. Use pra pegar itens sem anúncio.');
   // entrada na tela inicial
@@ -6069,6 +6099,7 @@ function tutShow() {
   const st = TUT[tut.i];
   if (st.setup) st.setup();
   $('tTitle').textContent = st.t; $('tText').textContent = st.p;
+  $('tCard').dataset.step = T('DICA') + ' ' + (tut.i + 1) + ' ' + T('DE') + ' ' + TUT.length;
   $('tNext').textContent = st.btn || 'Próximo';
   $('tSkip').style.display = tut.i === TUT.length - 1 ? 'none' : '';
   $('tDots').innerHTML = TUT.map((_, i) => `<i class="${i === tut.i ? 'on' : ''}"></i>`).join('');
@@ -6141,12 +6172,12 @@ function setTitle() { $('title').textContent = curProj ? curProj.name : 'Posei';
 // foto do personagem sem bolinhas nem guias
 const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 }));
 shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.receiveShadow = true; shadowPlane.visible = false; scene.add(shadowPlane);
-function renderShot(w, h, bg = 'scene', frame = false) {
+function renderShot(w, h, bg = 'scene', frame = false, yawDeg = 0) {
   const cam = camera.clone(); cam.clearViewOffset(); cam.zoom = 1; cam.aspect = w / h;
   if (photoView) cam.fov = 38 + persp * 0.8;
   if (frame) {
     const t = bpos('pelvis'); t.y = Math.max(0.85, t.y);
-    const d = camera.position.clone().sub(orbit.target).setY(0); if (d.lengthSq() < 0.01) d.set(0, 0, 1); d.normalize(); d.y = 0.18;
+    const d = camera.position.clone().sub(orbit.target).setY(0); if (d.lengthSq() < 0.01) d.set(0, 0, 1); d.normalize(); if (yawDeg) d.applyAxisAngle(new THREE.Vector3(0, 1, 0), yawDeg * D2R); d.y = 0.18;
     cam.position.copy(t).add(d.normalize().multiplyScalar(3.1)); cam.lookAt(t);
   }
   cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
@@ -6214,7 +6245,11 @@ function renderHome() {
   try { renderHome2(); } catch (e) { console.error(e); }
   const L = $('hmList'), all = loadProjs(); L.innerHTML = '';
   $('hmCount').textContent = all.length ? all.length + (all.length > 1 ? ' poses' : ' pose') : '';
-  if (!all.length) { L.innerHTML = `<div class="empty">${ic('pose', 34)}<b style="color:var(--ink);font-size:14px">Nenhuma pose ainda</b>Crie a primeira no botão de cima.</div>`; return; }
+  if (!all.length) {
+    L.innerHTML = `<div class="empty2"><div class="art"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#FFC94A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.2" fill="#FFC94A"/><path d="M12 7v7M6.5 8.5 12 9.5l5.5-2.5M12 14l-3 7M12 14l3 7"/></svg></div><b>${T('Nenhum projeto ainda')}</b><p>${T('Seu primeiro boneco tá esperando uma pose.')}</p><button class="go">${ic('plus', 18)} ${T('Criar pose')}</button><button class="lnk">${T('ou começar de uma pose pronta')}</button></div>`;
+    L.querySelector('.go').onclick = () => newProject(); L.querySelector('.lnk').onclick = () => newProject(() => setTab('poses'));
+    return;
+  }
   for (const p of all) {
     const b = document.createElement('button'); b.className = 'pj';
     b.innerHTML = `<img alt="" src="${p.thumb || ''}"><div><b data-raw></b><small>${fmtDate(p.t)}</small></div><span class="del" role="button" aria-label="Apagar">${ic('trash', 16)}</span>`;
@@ -6343,46 +6378,70 @@ function segUI(opts, val, onPick) {
   return sg;
 }
 const lbl = t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t; return d; };
-const expOpt = { bg: 'transparent', size: 1 };
+const expOpt = { bg: 'transparent', size: 1, three: false, wm: false };
 window.openExport = function () {
   $('mMenu').style.display = 'none';
-  openSheet('Exportar imagem', b => {
+  openSheet(T('Exportar'), b => {
     const img = document.createElement('img'); img.className = 'prev'; b.appendChild(img);
-    if (cr) { const n = document.createElement('small'); n.className = 'note'; n.style.cssText = 'display:block;margin:-2px 0 8px;color:#c9cbff'; n.textContent = 'Você está no modo criador: só o objeto sai na imagem. Toque em Concluir pra exportar com o personagem.'; b.appendChild(n); }
+    if (cr) { const n = document.createElement('small'); n.className = 'note'; n.style.cssText = 'display:block;margin:-2px 0 8px;color:#c9cbff'; n.textContent = T('Você está no modo criador: só o objeto sai na imagem. Toque em Concluir pra exportar com o personagem.'); b.appendChild(n); }
     let blobP = null;
     const make = () => {
-      const W = 1080 * expOpt.size, H = 1440 * expOpt.size;
-      const cv = renderShot(W, H, expOpt.bg, true);
+      const k = expOpt.size, W = Math.round(1080 * k), Hh = Math.round(1440 * k);
+      let cv;
+      if (expOpt.three) {   // frente, lado e costas numa folha só
+        const w1 = Math.round(W / 2), h1 = Math.round(Hh / 1.5);
+        cv = document.createElement('canvas'); cv.width = w1 * 3; cv.height = h1; const g = cv.getContext('2d');
+        if (expOpt.bg === 'white') { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); }
+        [0, 90, 180].forEach((a, i) => { const c1 = renderShot(w1, h1, expOpt.bg, true, a); g.drawImage(c1, i * w1, 0); });
+        g.font = `600 ${Math.round(h1 * 0.028)}px system-ui,sans-serif`; g.fillStyle = expOpt.bg === 'scene' ? '#ffffffcc' : '#00000088'; g.textAlign = 'center';
+        [T('Frente'), T('Lado'), T('Costas')].forEach((t, i) => g.fillText(t, i * w1 + w1 / 2, h1 * 0.96));
+      } else cv = renderShot(W, Hh, expOpt.bg, true);
+      if (expOpt.wm) {
+        const g = cv.getContext('2d'), fs = Math.round(cv.height * 0.022);
+        g.font = `800 ${fs}px system-ui,sans-serif`; g.textAlign = 'right'; g.fillStyle = expOpt.bg === 'scene' ? '#ffffffb0' : '#0000006a';
+        g.fillText('Posei', cv.width - fs, cv.height - fs);
+      }
       img.src = cv.toDataURL('image/png');
       blobP = new Promise(r => cv.toBlob(r, 'image/png'));
     };
     b.appendChild(lbl('Fundo'));
-    b.appendChild(segUI([['transparent', 'Transparente'], ['white', 'Branco'], ['scene', 'Com chão']], expOpt.bg, k => { expOpt.bg = k; make(); }));
+    b.appendChild(segUI([['transparent', T('Transparente')], ['white', T('Branco')], ['scene', T('Cena')]], expOpt.bg, k => { expOpt.bg = k; make(); }));
     b.appendChild(lbl('Tamanho'));
-    b.appendChild(segUI([[1, 'Normal (1080 px)'], [2, 'Grande (2160 px)']], expOpt.size, k => { expOpt.size = k; make(); }));
+    b.appendChild(segUI([[1, '1080 px'], [2, '2160 px'], [8 / 3, '4K']], expOpt.size, k => { expOpt.size = k; make(); }));
+    const swRow = (t, d, key) => { const r = document.createElement('div'); r.className = 'swr'; r.innerHTML = `<div><strong>${T(t)}</strong><small>${T(d)}</small></div>`; const k = document.createElement('button'); k.className = 'sw' + (expOpt[key] ? ' on' : ''); k.onclick = () => { expOpt[key] = !expOpt[key]; k.classList.toggle('on', expOpt[key]); make(); }; r.appendChild(k); b.appendChild(r); };
+    swRow('Frente, lado e costas', 'Os 3 ângulos numa folha só', 'three');
+    swRow('Marca d’água Posei', 'Pequena, no canto', 'wm');
     const name = () => ((curProj ? curProj.name : 'pose').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'pose') + '.png';
     const go = document.createElement('button'); go.className = 'big';
     const exKey = () => { try { return JSON.stringify([snapshot(), light]); } catch (e) { return ''; } };
     const unlocked = () => { const k = exKey(); return !!k && window.__expOk === k; };
     const note = document.createElement('small'); note.className = 'note'; note.style.cssText = 'display:block;text-align:center;color:var(--mut);margin-top:6px;font-size:11.5px';
-    const lab = () => { const u = unlocked(); go.textContent = u ? 'Salvar imagem' : '▶ Salvar imagem (1 anúncio)'; note.textContent = u ? 'Liberado: salve essa pose quantas vezes quiser' : 'Salvar no app é grátis. Exportar pede 1 anúncio — depois salve essa pose quantas vezes quiser.'; };
+    const lab = () => { const u = unlocked(); go.innerHTML = ic('load', 18) + ' ' + (u ? T('Salvar na galeria') : T('Salvar na galeria (1 anúncio)')); note.textContent = u ? T('Liberado: salve essa pose quantas vezes quiser') : T('Salvar no app é grátis. Exportar pede 1 anúncio — depois salva quantas vezes quiser até mudar a pose.'); };
     lab();
+    const getFile = async () => new File([await blobP], name(), { type: 'image/png' });
     go.onclick = async () => {
       if (!unlocked()) { const k = exKey(); return watchAd(() => { window.__expOk = k; lab(); go.click(); }); }
-      const blob = await blobP, f = new File([blob], name(), { type: 'image/png' });
+      const f = await getFile();
       let dl = null; try { dl = window.claude && await claude.use('downloads'); } catch (e) { }
       if (dl) {
-        try { await dl.save({ filename: name(), data: blob }); toast('Imagem salva'); return; }
-        catch (e) {
-          if (e && e.code === 'declined') return;
-          if (e && e.code === 'rate_limited') { toast('Espere um instante e tente de novo'); return; }
-        }
+        try { await dl.save({ filename: name(), data: f }); toast(T('Imagem salva')); return; }
+        catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') { toast(T('Espere um instante e tente de novo')); return; } }
       }
-      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name() }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-      toast('Segure o dedo na imagem para salvar');
+      try { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(T('Imagem salva')); return; } catch (e) { }
+      toast(T('Segure o dedo na imagem para salvar'));
     };
     b.appendChild(go); b.appendChild(note);
-    const hint = document.createElement('div');
+    const two = document.createElement('div'); two.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px';
+    const sh = document.createElement('button'); sh.className = 'ghost2'; sh.innerHTML = svgI('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>', 18) + T('Compartilhar');
+    sh.onclick = async () => {
+      if (!unlocked()) { const k = exKey(); return watchAd(() => { window.__expOk = k; lab(); sh.click(); }); }
+      const f = await getFile();
+      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name() }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+      toast(T('Seu celular não deixou compartilhar daqui. Use "Salvar na galeria".'));
+    };
+    const pb = document.createElement('button'); pb.className = 'ghost2'; pb.innerHTML = svgI(HN_IC.exp, 18) + T('Publicar');
+    pb.onclick = () => { closeSheet(); cmPublishPose(); };
+    two.append(sh, pb); b.appendChild(two);
     make();
   });
 };

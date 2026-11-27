@@ -338,6 +338,33 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+DICA|TIP|CONSEJO|ヒント|팁
+DE|OF|DE|/|/
+Frente, lado e costas|Front, side and back|Frente, lado y espalda|正面・横・背面|앞, 옆, 뒤
+Os 3 ângulos numa folha só|All 3 angles on one sheet|Los 3 ángulos en una hoja|3方向を1枚に|3개 각도를 한 장에
+Marca d’água Posei|Posei watermark|Marca de agua Posei|Poseiの透かし|Posei 워터마크
+Pequena, no canto|Small, in the corner|Pequeña, en la esquina|小さく隅に|작게, 모서리에
+Salvar na galeria|Save to gallery|Guardar en la galería|ギャラリーに保存|갤러리에 저장
+Salvar na galeria (1 anúncio)|Save to gallery (1 ad)|Guardar en la galería (1 anuncio)|ギャラリーに保存(広告1回)|갤러리에 저장 (광고 1회)
+Salvar no app é grátis. Exportar pede 1 anúncio — depois salva quantas vezes quiser até mudar a pose.|Saving in the app is free. Exporting needs 1 ad — then save as often as you like until you change the pose.|Guardar en la app es gratis. Exportar pide 1 anuncio; luego guardas cuanto quieras hasta cambiar la pose.|アプリ内保存は無料。書き出しは広告1回、ポーズを変えるまで何度でも保存可。|앱 저장은 무료. 내보내기는 광고 1회, 포즈를 바꾸기 전까지 계속 저장 가능.
+Compartilhar|Share|Compartir|共有|공유
+Seu celular não deixou compartilhar daqui. Use "Salvar na galeria".|Your phone didn't allow sharing from here. Use "Save to gallery".|Tu celular no permitió compartir desde aquí. Usa "Guardar en la galería".|ここから共有できませんでした。「ギャラリーに保存」を使って。|여기서 공유할 수 없어요. "갤러리에 저장"을 사용하세요.
+Frente|Front|Frente|正面|앞
+Lado|Side|Lado|横|옆
+Nenhum projeto ainda|No projects yet|Ningún proyecto aún|まだプロジェクトがありません|아직 프로젝트가 없어요
+Seu primeiro boneco tá esperando uma pose.|Your first figure is waiting for a pose.|Tu primer muñeco está esperando una pose.|最初の人形がポーズを待っています。|첫 인형이 포즈를 기다리고 있어요.
+Criar pose|Create pose|Crear pose|ポーズを作る|포즈 만들기
+ou começar de uma pose pronta|or start from a ready-made pose|o empezar con una pose lista|またはポーズ集から始める|또는 기본 포즈로 시작
+Sem internet agora|No internet right now|Sin internet ahora|今はオフラインです|지금 인터넷이 없어요
+O Explorar precisa de internet. Seus projetos continuam salvos aqui no celular.|Explore needs internet. Your projects stay saved on your phone.|Explorar necesita internet. Tus proyectos siguen guardados en el celular.|探すにはインターネットが必要です。プロジェクトは端末に保存されています。|탐색에는 인터넷이 필요해요. 프로젝트는 휴대폰에 저장되어 있어요.
+Tentar de novo|Try again|Intentar de nuevo|再試行|다시 시도
+Ir pros meus projetos|Go to my projects|Ir a mis proyectos|マイプロジェクトへ|내 프로젝트로
+Entrar no Posei|Sign in to Posei|Entrar en Posei|Poseiにログイン|Posei 로그인
+Pra publicar, curtir e seguir você precisa entrar. Montar poses e salvar no celular continua sem conta.|To publish, like and follow you need to sign in. Posing and saving on your phone still needs no account.|Para publicar, dar me gusta y seguir necesitas entrar. Crear poses y guardar sigue sin cuenta.|公開・いいね・フォローにはログインが必要です。ポーズ作成と保存はアカウント不要。|게시, 좋아요, 팔로우는 로그인이 필요해요. 포즈 만들기와 저장은 계정 없이 돼요.
+Pra publicar sua pose na comunidade, entre com o Google. É rápido.|To publish your pose to the community, sign in with Google. It's quick.|Para publicar tu pose en la comunidad, entra con Google. Es rápido.|ポーズを公開するにはGoogleでログイン。すぐ終わります。|포즈를 게시하려면 Google로 로그인하세요. 금방이에요.
+Pra publicar na comunidade, entre com o Google. É rápido.|To publish to the community, sign in with Google. It's quick.|Para publicar en la comunidad, entra con Google. Es rápido.|コミュニティに公開するにはGoogleでログイン。|커뮤니티에 게시하려면 Google로 로그인하세요.
+Pra curtir, entre com o Google.|To like, sign in with Google.|Para dar me gusta, entra con Google.|いいねするにはGoogleでログイン。|좋아요를 누르려면 Google로 로그인하세요.
+Pra salvar, entre com o Google.|To save, sign in with Google.|Para guardar, entra con Google.|保存するにはGoogleでログイン。|저장하려면 Google로 로그인하세요.
 CONTINUAR|CONTINUE|CONTINUAR|続きから|이어서
 Salvo há|Saved|Guardado hace|保存:|저장:
 personagens|characters|personajes|キャラクター|캐릭터
