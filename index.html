@@ -1019,7 +1019,8 @@ function applyTheme(force) {
   const fl = window.__floor; if (fl) fl.material.color.set(light ? (tint ? hsl(h, ts, 84) : '#E2D8C4') : tint ? hsl(h, ts, 15) : '#2A2E3A');
   const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = getComputedStyle(R).getPropertyValue('--bg').trim() || '#161A26';
 }
-const isSub = () => { try { return localStorage.getItem('poseSub') === '1'; } catch (e) { return false; } };
+const ADS_ON = false;   // anúncios desligados até entrar o AdMob de verdade
+const isSub = () => { if (!ADS_ON) return true; try { return localStorage.getItem('poseSub') === '1'; } catch (e) { return false; } };
 const saveTheme = () => { try { localStorage.setItem('poseTheme', JSON.stringify(TH)); } catch (e) { } applyTheme(); };
 applyTheme();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
@@ -4452,13 +4453,13 @@ async function getItem(p, how) {
   if (owns(p)) return true; p = await uFull('pubs', p);
   const price = p.price || 0, st = CM.st || { coins: 0 };
   if (SB_ON) {
-    if (how === 'coins' && (st.coins || 0) < price) { toast(canDaily() ? 'Faltam moedas. Pegue o prêmio diário no Feed ou veja um anúncio' : 'Faltam moedas. Veja um anúncio pra pegar grátis'); return false; }
+    if (how === 'coins' && (st.coins || 0) < price) { toast(!ADS_ON ? (canDaily() ? 'Faltam moedas. Pegue o prêmio diário no Feed' : 'Faltam moedas') : canDaily() ? 'Faltam moedas. Pegue o prêmio diário no Feed ou veja um anúncio' : 'Faltam moedas. Veja um anúncio pra pegar grátis'); return false; }
     const ok = await cmWrite(async () => { await rpc(how === 'ad' ? 'get_with_ad' : 'buy_item', { p: p.id }); await sbLoad(); }, 'É seu! Fica pra sempre no seu inventário');
     if (ok && p.kind === 'obj') { const lib = loadLib().filter(x => x.id !== 'c' + p.id); lib.unshift({ id: 'c' + p.id, name: p.name, parts: p.parts, src: p.id, srcA: p.author }); storeLib(lib.slice(0, 60)); for (const o of objs) if (o.trial && o.src === p.id) o.trial = false; }
     return ok;
   }
   if (how === 'coins') {
-    if ((st.coins || 0) < price) { toast(canDaily() ? 'Faltam moedas. Pegue o prêmio diário no Feed ou veja um anúncio' : 'Faltam moedas. Veja um anúncio pra pegar grátis'); return false; }
+    if ((st.coins || 0) < price) { toast(!ADS_ON ? (canDaily() ? 'Faltam moedas. Pegue o prêmio diário no Feed' : 'Faltam moedas') : canDaily() ? 'Faltam moedas. Pegue o prêmio diário no Feed ou veja um anúncio' : 'Faltam moedas. Veja um anúncio pra pegar grátis'); return false; }
     if (!await cmWrite(() => CM.db.doc('data/users/' + CM.me + '/state').set({ ...st, coins: st.coins - price }))) return false;
   }
   const ok = await cmWrite(() => uPut('gets', p.id, { p: p.id, a: p.author, t: Date.now(), how, price }), 'É seu! Fica pra sempre no seu inventário');
@@ -4466,6 +4467,7 @@ async function getItem(p, how) {
   return ok;
 }
 function watchAd(then) {   // anúncio simulado (no app de verdade: AdMob recompensado)
+  if (!ADS_ON) return then();
   if (CM.adBusy) return; CM.adBusy = true;
   const d = document.createElement('div'); d.id = 'adSim'; d.innerHTML = `<div><b>Anúncio de teste</b><small>No app de verdade aqui passa um vídeo do AdMob</small><div class="adbar"><i></i></div><span>5</span></div>`;
   document.body.appendChild(d); let n = 5; const sp = d.querySelector('span');
@@ -4836,7 +4838,7 @@ function drawItem(B, p) {
     const short = (CM.st && CM.st.coins || 0) < p.price;
     const c = H('button', 'pbtn wide' + (short ? ' ghost' : ''), short ? `🪙 ${p.price} · faltam ${p.price - (CM.st && CM.st.coins || 0)}` : `Pegar · 🪙 ${p.price}`); c.onclick = () => getItem(p, 'coins');
     const ad = H('button', 'pbtn wide' + (short ? '' : ' ghost'), '▶ Pegar grátis vendo um anúncio'); ad.onclick = () => watchAd(() => getItem(p, 'ad'));
-    if (short) { main.appendChild(ad); main.appendChild(c); } else { main.appendChild(c); main.appendChild(ad); }
+    if (!ADS_ON) main.appendChild(c); else if (short) { main.appendChild(ad); main.appendChild(c); } else { main.appendChild(c); main.appendChild(ad); }
   }
   sh.insertBefore(main, sh.querySelector('.crow'));
   if (mine || CM.own) { const del = H('button', 'pbtn ghost wide danger', mine ? 'Apagar publicação' : '🛡 Remover (moderação)'); del.onclick = () => { if (del.dataset.arm) delPub(p); else { del.dataset.arm = 1; del.textContent = 'Toque de novo pra apagar'; } }; sh.appendChild(del); }
@@ -5168,7 +5170,7 @@ function drawArtFeed(B) {
   pager(W, list, 'feed:' + tab, (a, i) => {
     W.appendChild(artCard(a));
     if (i === 3 && hot.length > 2) { W.appendChild(H('div', 'cmH', 'Da loja pra você')); const r = H('div', 'hrow'); for (const p of hot) r.appendChild(shopCard(p)); W.appendChild(r); }
-    if (i % 8 === 7) W.appendChild(adCard());
+    if (ADS_ON && i % 8 === 7) W.appendChild(adCard());
   }, canMore('arts', 'likes', 'cmts'));
   B.appendChild(W);
 }
@@ -5444,7 +5446,7 @@ function openBaseBody() {
   $('cmChat').onclick = () => { if (CM.stack.length && CM.stack[CM.stack.length - 1].v === 'chat') return; CM.chatStick = true; try { localStorage.setItem('chatSeen', Date.now()); } catch (e) { } cmPush({ v: 'chat' }); };
   d.querySelector('.cmPlus').onclick = () => { if (!CM.me) return needLogin('Pra publicar na comunidade, entre com o Google. É rápido.'); cmPush({ v: 'newpub' }); };
   for (const b of d.querySelectorAll('#cmNav button[data-v]')) b.onclick = () => { CM.view = b.dataset.v; CM.stack = []; if (CM.view === 'perfil') CM.pTab = 'art'; $('cmBody').scrollTop = 0; cmRender(); };
-  $('cmCoins').onclick = () => toast('Moedas (não é dinheiro): ganhe entrando todo dia, vendendo itens e quando usam sua pose. Use pra pegar itens sem anúncio.');
+  $('cmCoins').onclick = () => toast('Moedas (não é dinheiro): ganhe entrando todo dia, vendendo itens e quando usam sua pose. Use pra pegar itens da loja.');
   // entrada na tela inicial
   const hb = document.createElement('button'); hb.id = 'hmComm';
   hb.innerHTML = `<span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg></span><div><b>Comunidade e loja</b><small>Poses e objetos de outros criadores</small></div><i class="dot"></i>`;
@@ -6414,9 +6416,9 @@ window.openExport = function () {
     const name = () => ((curProj ? curProj.name : 'pose').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim() || 'pose') + '.png';
     const go = document.createElement('button'); go.className = 'big';
     const exKey = () => { try { return JSON.stringify([snapshot(), light]); } catch (e) { return ''; } };
-    const unlocked = () => { const k = exKey(); return !!k && window.__expOk === k; };
+    const unlocked = () => { if (!ADS_ON) return true; const k = exKey(); return !!k && window.__expOk === k; };
     const note = document.createElement('small'); note.className = 'note'; note.style.cssText = 'display:block;text-align:center;color:var(--mut);margin-top:6px;font-size:11.5px';
-    const lab = () => { const u = unlocked(); go.innerHTML = ic('load', 18) + ' ' + (u ? T('Salvar na galeria') : T('Salvar na galeria (1 anúncio)')); note.textContent = u ? T('Liberado: salve essa pose quantas vezes quiser') : T('Salvar no app é grátis. Exportar pede 1 anúncio — depois salva quantas vezes quiser até mudar a pose.'); };
+    const lab = () => { const u = unlocked(); go.innerHTML = ic('load', 18) + ' ' + (u ? T('Salvar na galeria') : T('Salvar na galeria (1 anúncio)')); note.textContent = u ? T('Salve essa pose quantas vezes quiser') : T('Salvar no app é grátis. Exportar pede 1 anúncio — depois salva quantas vezes quiser até mudar a pose.'); };
     lab();
     const getFile = async () => new File([await blobP], name(), { type: 'image/png' });
     go.onclick = async () => {
@@ -6545,7 +6547,7 @@ function openThemeEditor() {
     const go = document.createElement('button'); go.className = 'big';
     const nt = document.createElement('small'); nt.style.cssText = 'display:block;text-align:center;color:var(--mut);margin-top:6px;font-size:11.5px';
     const key = () => JSON.stringify([TH.ac, TH.base, TH.tint]), same = () => saved && key() === saved, free = () => same() || isSub();
-    lab = () => { go.textContent = T(same() ? 'Pronto' : free() ? 'Salvar meu tema' : '▶ Salvar meu tema (1 anúncio)'); nt.textContent = T(same() ? 'Esse é o seu tema salvo.' : isSub() ? 'Assinante: sem anúncio.' : 'Teste à vontade. Cada cor nova salva = 1 anúncio. Assinantes não veem anúncio.'); };
+    lab = () => { go.textContent = T(same() ? 'Pronto' : free() ? 'Salvar meu tema' : '▶ Salvar meu tema (1 anúncio)'); nt.textContent = T(same() ? 'Esse é o seu tema salvo.' : !ADS_ON ? 'Teste as cores à vontade e salve quando gostar.' : isSub() ? 'Assinante: sem anúncio.' : 'Teste à vontade. Cada cor nova salva = 1 anúncio. Assinantes não veem anúncio.'); };
     lab();
     const done = () => { TH.unlocked = true; TH.mode = 'custom'; saveTheme(); saved = key(); prev = JSON.stringify(TH); closeSheet(); toast(T('Tema salvo 🎨')); };
     go.onclick = () => { if (free()) return done(); watchAd(done); };

@@ -338,6 +338,7 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Teste as cores à vontade e salve quando gostar.|Try colors freely and save when you like it.|Prueba colores libremente y guarda cuando te guste.|自由に色を試して、気に入ったら保存してね。|마음껏 색을 바꿔 보고 마음에 들면 저장하세요.
 DICA|TIP|CONSEJO|ヒント|팁
 DE|OF|DE|/|/
 Frente, lado e costas|Front, side and back|Frente, lado y espalda|正面・横・背面|앞, 옆, 뒤
@@ -479,7 +480,7 @@ dias seguidos|days in a row|días seguidos|日連続|일 연속
 Volte amanhã pra continuar a sequência|Come back tomorrow to keep your streak|Vuelve mañana para seguir la racha|明日も来て連続記録を続けよう|내일 다시 와서 연속 기록을 이어가세요
 Tudo feito! 🎉|All done! 🎉|¡Todo listo! 🎉|全部クリア！🎉|모두 완료! 🎉
 ▶ Salvar imagem (1 anúncio)|▶ Save image (1 ad)|▶ Guardar imagen (1 anuncio)|▶ 画像を保存（広告1回）|▶ 이미지 저장 (광고 1번)
-Liberado: salve essa pose quantas vezes quiser|Unlocked: save this pose as many times as you like|Desbloqueado: guarda esta pose cuantas veces quieras|解除済み：このポーズは何度でも保存できます|잠금 해제: 이 포즈는 몇 번이든 저장할 수 있어요
+Salve essa pose quantas vezes quiser|Save this pose as many times as you like|Desbloqueado: guarda esta pose cuantas veces quieras|解除済み：このポーズは何度でも保存できます|잠금 해제: 이 포즈는 몇 번이든 저장할 수 있어요
 Salvar no app é grátis. Exportar pede 1 anúncio — depois salve essa pose quantas vezes quiser.|Saving in the app is free. Exporting needs 1 ad — then save this pose as many times as you like.|Guardar en la app es gratis. Exportar pide 1 anuncio; después guarda esta pose cuantas veces quieras.|アプリ内保存は無料。書き出しは広告1回で、そのあとこのポーズは何度でも保存できます。|앱 안에 저장은 무료예요. 내보내기는 광고 1번, 그다음엔 이 포즈를 몇 번이든 저장할 수 있어요.
 Criados por mim|Made by me|Creados por mí|自分で作った|내가 만든 것
 Da comunidade 🛍️|From the community 🛍️|De la comunidad 🛍️|コミュニティから 🛍️|커뮤니티에서 🛍️
