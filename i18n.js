@@ -338,6 +338,19 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Aparência|Appearance|Apariencia|外観|모양
+Grafite|Graphite|Grafito|グラファイト|그래파이트
+Papel|Paper|Papel|ペーパー|종이
+Igual ao celular|Same as phone|Igual que el teléfono|端末と同じ|휴대폰과 같게
+"Igual ao celular" troca sozinho entre Grafite e Papel junto com o modo escuro do seu aparelho.|"Same as phone" switches between Graphite and Paper with your device's dark mode.|"Igual que el teléfono" cambia solo entre Grafito y Papel con el modo oscuro del dispositivo.|「端末と同じ」は端末のダークモードに合わせてグラファイトとペーパーを切り替えます。|"휴대폰과 같게"는 기기의 다크 모드에 맞춰 그래파이트와 종이를 바꿉니다.
+Controles|Controls|Controles|操作|조작
+Pegue a perna ou o braço em qualquer lugar, não só na bolinha.|Grab a leg or arm anywhere, not just on the dot.|Toma la pierna o el brazo en cualquier lugar, no solo en el punto.|点だけでなく、脚や腕のどこでもつかめます。|점뿐 아니라 다리나 팔 어디든 잡을 수 있어요.
+As bolinhas coloridas nas juntas do boneco.|The colored dots on the joints.|Los puntos de colores en las articulaciones.|関節のカラーの点。|관절의 색깔 점.
+Menos = a parte anda mais devagar que o dedo, bom pra ajuste fino.|Lower = the part moves slower than your finger, good for fine tuning.|Menos = la parte se mueve más lento que el dedo, ideal para ajuste fino.|低いほど指よりゆっくり動き、微調整に便利です。|낮을수록 손가락보다 느리게 움직여 미세 조정에 좋아요.
+Desempenho|Performance|Rendimiento|パフォーマンス|성능
+Leve tira as sombras e deixa a imagem mais simples, pra rodar liso em celular mais fraco.|Light removes shadows and simplifies the image so it runs smoothly on weaker phones.|Ligero quita las sombras y simplifica la imagen para que vaya fluido en teléfonos más débiles.|軽量は影をなくし画質を簡単にして、性能の低い端末でも滑らかに動かします。|가벼움은 그림자를 없애고 화면을 단순하게 해서 약한 휴대폰에서도 부드럽게 돌아가요.
+Ajuda|Help|Ayuda|ヘルプ|도움말
+Dados|Data|Datos|データ|데이터
 Arrastar pelo corpo|Drag by the body|Arrastrar por el cuerpo|体をドラッグ|몸으로 끌기
 Pegue em qualquer lugar da parte, não só na bolinha|Grab anywhere on the part, not just the dot|Agarra cualquier punto de la parte, no solo el punto|点だけでなく部位のどこでもつかめる|점이 아니어도 부위 아무 곳이나 잡기
 Arraste qualquer parte do corpo|Drag any part of the body|Arrastra cualquier parte del cuerpo|体のどこでもドラッグ|몸 어디든 끌기
