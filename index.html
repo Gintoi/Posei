@@ -2228,7 +2228,7 @@ function updDepthBtn(force) {
   if (!force && (++depthTick % 8)) return;
   const n = drag && drag.n ? drag.n : selected;
   let st = '';
-  if (cur && model && n && DEPTH_OK.test(n) && bones[n] && tab !== 'objetos' && !lockMode && !rotMode && $('home').style.display === 'none') st = depthInfo(n).behind ? 'f' : 't';
+  if (cur && model && n && DEPTH_OK.test(n) && bones[n] && tab !== 'objetos' && !lockMode && !rotMode && !hw.open && $('home').style.display === 'none') st = depthInfo(n).behind ? 'f' : 't';
   if (st === depthSt) return; depthSt = st;
   b.style.display = st ? 'flex' : 'none';
   if (st) b.querySelector('span').textContent = T(st === 't' ? 'Pôr atrás do corpo' : 'Pôr na frente do corpo');
@@ -2288,7 +2288,7 @@ function pathChain(n) {
   return null;
 }
 function pathWanted() {
-  if (!pathOn || !cur || !model || lockMode || tab === 'objetos' || $('home').style.display !== 'none') return null;
+  if (!pathOn || !cur || !model || lockMode || hw.open || tab === 'objetos' || $('home').style.display !== 'none') return null;
   const n = rdrag && rdrag.n ? rdrag.n : drag && drag.n ? drag.n : selected;
   const ch = pathChain(n);
   if (!ch || !bones[ch[0]] || !bones[ch[1]] || !DEF[ch[0]] || isLocked(cur, ch[0])) return null;
@@ -2373,7 +2373,7 @@ function setPathOn(on) {
 $('bPathPin').onclick = () => setPathPinMode(!pathPinMode);
 $('bPathX').onclick = () => clearPathPin();
 $('bPathOff').onclick = () => setPathOn(false);
-window.__dbg = () => ({ select, bones, ang, commitAng, placePathPin, updPath, pathPts, get pathHit() { return pathHit; }, pathGrp, setRotMode, model });
+window.__dbg = () => ({ openHandWin, hw, select, bones, ang, commitAng, placePathPin, updPath, pathPts, get pathHit() { return pathHit; }, pathGrp, setRotMode, model });
 const endPointer = e => {
   pointers.delete(e.pointerId); ptPos.delete(e.pointerId);
   if (down) clearTimeout(down.lp);
@@ -3018,6 +3018,30 @@ hw.yaw = 0; hw.pitch = 0;
     o = { x: e.clientX, y: e.clientY, yaw: hw.yaw, pitch: hw.pitch }; });
   v.addEventListener('pointermove', e => { if (!o) return; hw.yaw = o.yaw - (e.clientX - o.x) * 0.012; hw.pitch = Math.max(-1.45, Math.min(1.45, o.pitch + (e.clientY - o.y) * 0.012)); });
   const end = () => { o = null; }; v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end); }
+// mão de mentirinha só pra janela: cópia do boneco com o braço aberto, em cena própria.
+// Mostra a mão em pé e de frente mesmo se a mão real estiver dentro do corpo; mexer nela muda a real.
+let hwP = null; const hwBg = new THREE.Color();
+const hwScene = new THREE.Scene();
+hwScene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a96, 2.2));
+{ const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(1, 2, 3); hwScene.add(l); const l2 = new THREE.DirectionalLight(0xffffff, 0.8); l2.position.set(-2, -1, -2); hwScene.add(l2); }
+function hwPrev() {
+  const nm = cur && cur.modelName, g = nm && cache[nm];
+  if (!g) return null;
+  if (hwP && hwP.modelName === nm) { hwP.hands = cur.hands; return hwP; }
+  if (hwP) hwScene.remove(hwP.model);
+  const m = SkeletonUtils.clone(g.scene), B = {};
+  m.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = false; } });
+  hwP = { model: m, bones: B, rest: g.userData.rest, modelName: nm, hands: cur.hands };
+  // braços abertos e retos, pulso reto: a mão fica longe do corpo
+  for (const sd of ['l', 'r']) for (const k of ['clavicle_', 'upperarm_', 'lowerarm_', 'hand_']) {
+    const n = k + sd, r = hwP.rest[n]; if (!B[n] || !r) continue;
+    B[n].quaternion.copy(r.local);
+  }
+  hwScene.add(m); applyHands(hwP); m.updateMatrixWorld(true);
+  return hwP;
+}
+function hwUpd() { if (hwP) hwP.model.updateMatrixWorld(true); else model.updateMatrixWorld(true); }
+function hwApply() { applyHands(cur); if (hwP) { hwP.hands = cur.hands; applyHands(hwP); hwP.model.updateMatrixWorld(true); } }
 function hwHand() { return cur.hands[hw.sd]; }
 function hwVals(f) { return f === 'thumb' ? hwHand().th : hwHand().f[f]; }
 const HW_RNG = { thumb: [[-30,70],[-40,70],[-20,80],[-20,80]], f: [[-15,95],[-5,110],[-5,80],[-20,25]] };
@@ -3028,7 +3052,7 @@ function hwFill() {
   ch.innerHTML = '';
   for (const hn in HANDS) {
     const b = document.createElement('button'); b.textContent = T(hn); b.classList.toggle('on', hwHand().name === hn);
-    b.onclick = () => { pushUndo(); cur.hands[hw.sd] = handFrom(hn); applyHands(cur); hwFill(); };
+    b.onclick = () => { pushUndo(); cur.hands[hw.sd] = handFrom(hn); hwApply(); hwFill(); };
     ch.appendChild(b);
   }
   const fg = $('hFing'); fg.innerHTML = '';
@@ -3049,10 +3073,10 @@ function hwRows() {
     const inp = row.querySelector('input'), sp = row.querySelector('span'), [bm, bp] = row.querySelectorAll('.hStep button');
     inp.min = rg[0]; inp.max = rg[1]; inp.value = hwVals(f)[i]; sp.textContent = Math.round(hwVals(f)[i]) + '°';
     inp.addEventListener('pointerdown', () => pushUndo());
-    inp.addEventListener('input', () => { hwSet(f, i, +inp.value); sp.textContent = inp.value + '°'; applyHands(cur); });
+    inp.addEventListener('input', () => { hwSet(f, i, +inp.value); sp.textContent = inp.value + '°'; hwApply(); });
     // − / +: 1° por toque; segurando, vai repetindo
     for (const [btn, d] of [[bm, -1], [bp, 1]]) { let t = null;
-      const step = () => { hwSet(f, i, Math.round(hwVals(f)[i]) + d); applyHands(cur); hwSync(); };
+      const step = () => { hwSet(f, i, Math.round(hwVals(f)[i]) + d); hwApply(); hwSync(); };
       btn.addEventListener('pointerdown', e => { e.preventDefault(); pushUndo(); step(); t = setTimeout(function rep() { step(); t = setTimeout(rep, 70); }, 380); });
       const stop = () => clearTimeout(t); btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop); btn.addEventListener('pointercancel', stop); }
     hw.sliders.push({ inp, sp, i });
@@ -3060,7 +3084,7 @@ function hwRows() {
   });
 }
 function hwSync() { for (const s of hw.sliders || []) { const v = hwVals(hw.sel)[s.i]; s.inp.value = v; s.sp.textContent = Math.round(v) + '°'; } }
-const hwBone = (f, k) => bones[f + (k === 4 ? '_04_leaf_' : '_0' + k + '_') + hw.sd] || (k === 4 ? bones[f + '_03_' + hw.sd] : null);
+const hwBone = (f, k) => { const B = hwP ? hwP.bones : bones; return B[f + (k === 4 ? '_04_leaf_' : '_0' + k + '_') + hw.sd] || (k === 4 ? B[f + '_03_' + hw.sd] : null); };
 const hwScr = b => { const t = b.getWorldPosition(new THREE.Vector3()).project(hw.cam); const r = $('hView').getBoundingClientRect(); return [r.left + (t.x + 1) / 2 * r.width, r.top + (1 - t.y) / 2 * r.height]; };
 // arrastar a ponta do dedo: pra baixo dobra o dedo todo, pros lados abre
 let hwDrag = null;
@@ -3076,10 +3100,10 @@ function hwJointDown(e, j) {
   e.preventDefault(); e.stopPropagation(); pushUndo();
   const f = hw.sel, i = (f === 'thumb' ? JI.thumb : JI.f)[j], jb = hwBone(f, j + 1), cb = hwBone(f, j + 2);
   if (!jb || !cb) return;
-  model.updateMatrixWorld(true);
+  hwUpd();
   const ang = () => { const a = hwScr(jb), c = hwScr(cb); return Math.atan2(c[1] - a[1], c[0] - a[0]); };
-  const a0 = ang(), v0 = hwVals(f)[i]; hwSet(f, i, v0 + 6); applyHands(cur); model.updateMatrixWorld(true);
-  let da = ang() - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); hwVals(f)[i] = v0; applyHands(cur); model.updateMatrixWorld(true);
+  const a0 = ang(), v0 = hwVals(f)[i]; hwSet(f, i, v0 + 6); hwApply();
+  let da = ang() - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); hwVals(f)[i] = v0; hwApply();
   const J = hwScr(jb), sgn = Math.abs(da) < 0.01 ? 0 : Math.sign(da);
   hwDrag = { joint: true, f, i, v0, j, J, p0: Math.atan2(e.clientY - J[1], e.clientX - J[0]), sgn, gain: Math.abs(da) > 0.01 ? 6 / Math.abs(da) : 0, y: e.clientY,
     side: f !== 'thumb' && j === 0 ? 3 : f === 'thumb' && j === 0 ? 1 : -1, x: e.clientX, s0: hwVals(f)[f === 'thumb' ? 1 : 3] };
@@ -3091,7 +3115,7 @@ addEventListener('pointermove', e => {
     const d = hwDrag;
     if (d.sgn) { let p = Math.atan2(e.clientY - d.J[1], e.clientX - d.J[0]) - d.p0; p = Math.atan2(Math.sin(p), Math.cos(p)); hwSet(d.f, d.i, d.v0 + p * d.sgn * d.gain); }
     else hwSet(d.f, d.i, d.v0 + (e.clientY - d.y) * 0.4); // vista de lado: usa só o ↕
-    applyHands(cur); hwSync(); return;
+    hwApply(); hwSync(); return;
   }
   const dx = e.clientX - hwDrag.x, dy = e.clientY - hwDrag.y, f = hwDrag.f, v = hwVals(f), v0 = hwDrag.v0;
   const side = (hw.sd === 'l' ? 1 : -1) * (hw.back ? -1 : 1) * (Math.cos(hw.yaw) < 0 ? -1 : 1);
@@ -3104,21 +3128,23 @@ addEventListener('pointermove', e => {
     v[0] = Math.max(-15, Math.min(95, v0[0] + c * 0.36)); v[1] = Math.max(-5, Math.min(110, v0[1] + c * 0.4)); v[2] = Math.max(-5, Math.min(80, v0[2] + c * 0.26));
     v[3] = Math.max(-20, Math.min(25, v0[3] + dx * 0.25 * side));
   }
-  hwHand().name = ''; applyHands(cur); hwSync();
+  hwHand().name = ''; hwApply(); hwSync();
 });
 addEventListener('pointerup', () => { if (hwDrag) { hwDrag = null; hw.jsel = -1; hwFill(); } });
 addEventListener('pointercancel', () => { hwDrag = null; hw.jsel = -1; });
 // câmera da janela: de frente pra palma (ou costas), dedos pra cima; enquadra a mão toda
 function hwRender() {
-  const sd = hw.sd, h = bones['hand_'+sd], mid = bones['middle_01_'+sd], ix = bones['index_01_'+sd], pk = bones['pinky_01_'+sd];
+  const pv = hwPrev(), B = pv ? pv.bones : bones;
+  const sd = hw.sd, h = B['hand_'+sd], mid = B['middle_01_'+sd], ix = B['index_01_'+sd], pk = B['pinky_01_'+sd];
   if (!h || !mid) return;
-  model.updateMatrixWorld(true);
+  if (pv) { applyHands(pv); pv.model.updateMatrixWorld(true); } else model.updateMatrixWorld(true);
   const P = h.getWorldPosition(new THREE.Vector3()), M = mid.getWorldPosition(new THREE.Vector3());
   const I = ix.getWorldPosition(new THREE.Vector3()), K = pk.getWorldPosition(new THREE.Vector3());
   const up = M.clone().sub(P).normalize();
   let nrm = I.clone().sub(K).cross(up).normalize();
-  const sp = bones.spine_02.getWorldPosition(new THREE.Vector3());
-  if (P.clone().addScaledVector(nrm, 0.26).distanceTo(sp) < P.distanceTo(sp)) nrm.negate();
+  const sp = B.spine_02.getWorldPosition(new THREE.Vector3());
+  if (pv) { if (nrm.y > 0) nrm.negate(); }   // braço aberto: palma pra baixo
+  else if (P.clone().addScaledVector(nrm, 0.26).distanceTo(sp) < P.distanceTo(sp)) nrm.negate();
   if (hw.back) nrm.negate();
   // girar a vista (arrastando o fundo)
   const sideAx = up.clone().cross(nrm).normalize();
@@ -3134,6 +3160,7 @@ function hwRender() {
   const half = Math.min(cam.fov, 2 * Math.atan(Math.tan(cam.fov * D2R / 2) * cam.aspect) / D2R) / 2 * D2R;
   const dist = Math.max(0.08, (rad + 0.015) / Math.sin(half) * 1.08);
   cam.position.copy(ctr).addScaledVector(nrm, dist);
+  if (pv) { cam.near = Math.max(0.005, dist - rad - 0.04); cam.far = dist + rad + 0.04; } else cam.far = 10;
   cam.up.copy(up2); cam.lookAt(ctr); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   // bolinhas: ponta de cada dedo + juntas do dedo escolhido
   const t = new THREE.Vector3(), place = (d, b) => { b.getWorldPosition(t).project(cam); d.style.left = ((t.x+1)/2*r.width) + 'px'; d.style.top = ((1-t.y)/2*r.height) + 'px'; };
@@ -3147,7 +3174,8 @@ function hwRender() {
   const vis = chars.map(c => c.dotGroup.visible); chars.forEach(c => c.dotGroup.visible = false);
   const rv = ring.visible; ring.visible = false;
   renderer.setScissorTest(true); renderer.setScissor(x, y, r.width, r.height); renderer.setViewport(x, y, r.width, r.height);
-  renderer.render(scene, cam);
+  if (pv) { hwScene.background = hwBg.set(document.documentElement.classList.contains('light') ? '#EFE7D6' : '#262B3B'); renderer.render(hwScene, cam); }
+  else renderer.render(scene, cam);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, cr.width, cr.height);
   chars.forEach((c, i) => c.dotGroup.visible = vis[i]); ring.visible = rv;
 }
