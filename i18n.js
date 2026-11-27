@@ -338,6 +338,12 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Política de privacidade completa|Full privacy policy|Política de privacidad completa|プライバシーポリシー全文|전체 개인정보 처리방침
+Conta Google ligada|Google account linked|Cuenta de Google vinculada|Googleアカウント連携済み|Google 계정 연결됨
+Ligue sua conta Google para não perder nada se trocar de celular ou limpar o navegador.|Link your Google account so you don't lose anything if you change phones or clear your browser.|Vincula tu cuenta de Google para no perder nada si cambias de móvil o borras el navegador.|Googleアカウントを連携すると、機種変更やブラウザのデータ削除でも消えません。|Google 계정을 연결하면 휴대폰을 바꾸거나 브라우저를 지워도 사라지지 않아요.
+Entrar com Google|Sign in with Google|Entrar con Google|Googleでログイン|Google로 로그인
+Essa conta Google já tem um perfil no Posei. Entrar nele? (o que você fez sem entrar fica neste aparelho só)|This Google account already has a Posei profile. Sign in to it? (what you did without signing in stays only on this device)|Esta cuenta de Google ya tiene un perfil en Posei. ¿Entrar en él? (lo que hiciste sin entrar queda solo en este dispositivo)|このGoogleアカウントには既にPoseiのプロフィールがあります。ログインしますか?(ログインせずに作ったものはこの端末だけに残ります)|이 Google 계정에는 이미 Posei 프로필이 있어요. 로그인할까요? (로그인 없이 한 것은 이 기기에만 남아요)
+Login com Google ainda não está ativado. Tente mais tarde.|Google sign-in isn't enabled yet. Try again later.|El inicio con Google aún no está activado. Inténtalo más tarde.|Googleログインはまだ有効になっていません。後でお試しください。|Google 로그인이 아직 활성화되지 않았어요. 나중에 다시 시도하세요.
 As peças não se encostam|The parts don't touch|Las piezas no se tocan|パーツが接していません|파츠가 서로 닿지 않아요
 Não deu certo com essas peças|That didn't work with these parts|No funcionó con estas piezas|このパーツではうまくいきませんでした|이 파츠로는 안 돼요
 Fundir|Merge|Fusionar|結合|합치기

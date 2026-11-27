@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Posei</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4a55d6">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{--ac:#4a55d6;--ac2:#eceefc;--ink:#1d1d24;--mut:#72727e;--line:#e7e5e0;--soft:#f3f2ee;--warm:#faf9f6}
@@ -2835,7 +2839,8 @@ async function glbHash(buf) { const d = await crypto.subtle.digest('SHA-256', bu
 const b64of = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
 const bufOf = b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
 const isStr = x => typeof x === 'string', num = (x, d = 0) => typeof x === 'number' && isFinite(x) ? x : d;
-const isImg = x => isStr(x) && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(x);
+const IMG_URL = /^https:\/\/kythpwtmyrubtmeicclg\.supabase\.co\/storage\/v1\/object\/public\/img\/[0-9a-f-]{36}\/[0-9a-z_]{8,40}\.(png|jpg|webp)$/;
+const isImg = x => isStr(x) && (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(x) || IMG_URL.test(x));
 const v3 = (a, d, lo, hi) => Array.isArray(a) && a.length === 3 && a.every(n => typeof n === 'number' && isFinite(n)) ? a.map(n => Math.max(lo, Math.min(hi, n))) : d;
 // GLB seguro: só aceita arquivo que não aponta pra links externos (evita rastrear quem abre)
 function glbSafe(buf) {
@@ -3614,8 +3619,22 @@ async function sbLoad1() {
 
 // ---------- escrita ----------
 const glbHashes = rec => { const s = new Set(); const walk = v => { if (!v || typeof v !== 'object') return; if (v.t === 'glb' && /^[0-9a-f]{20}$/.test(v.h || '') && (!v.u || v.u === CM.me)) s.add(v.h); for (const k in v) walk(v[k]); }; walk(rec); return [...s].slice(0, 20); };
+// imagens vão pro Storage (mais leve); se falhar, fica como antes (dentro do registro)
+async function upImg(d) {
+  if (!isStr(d) || !d.startsWith('data:image/')) return d;
+  try {
+    const m = d.match(/^data:image\/(png|jpe?g|webp);base64,(.*)$/); if (!m) return d;
+    const ext = m[1] === 'png' ? 'png' : m[1] === 'webp' ? 'webp' : 'jpg', bin = atob(m[2]), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const name = CM.me + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + '.' + ext;
+    const r = await sb.storage.from('img').upload(name, new Blob([u8], { type: 'image/' + (ext === 'jpg' ? 'jpeg' : ext) }), { cacheControl: '31536000', upsert: false });
+    if (r.error) return d;
+    return sb.storage.from('img').getPublicUrl(name).data.publicUrl;
+  } catch (e) { return d; }
+}
 async function sbAdd(k, rec) {
   let row, tbl;
+  if (k === 'pubs' || k === 'arts') { rec = { ...rec }; if (rec.img) rec.img = await upImg(rec.img); if (rec.pimg) rec.pimg = await upImg(rec.pimg); }
   if (k === 'pubs') {
     const { kind, sub, name, desc, price, cx, img, data, cam, light, parts, author, t, v, id, ...meta } = rec; tbl = 'pubs';
     const heavy = {}; for (const [f, x] of Object.entries({ data, cam, light, parts })) if (x !== undefined) heavy[f] = x;
@@ -3698,11 +3717,17 @@ async function sbInit() {
   try { CM.own = !!(await rpc('is_admin')); } catch (e) { CM.own = false; }
   await sbLoad();
   // atualiza sozinho: chat aberto a cada 5s, resto a cada 20s
-  let lastFull = Date.now();
+  let lastFull = Date.now(), live = false;
+  // chat e comentários chegam na hora (tempo real); o resto atualiza a cada 20s
+  try { sb.channel('posei-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat' }, () => sbLoad())
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, () => sbLoad())
+    .subscribe(st => { live = st === 'SUBSCRIBED'; }); } catch (e) { }
   setInterval(() => { if (document.hidden || !$('comm').classList.contains('on')) return;
-    if (CM.view === 'chat' || Date.now() - lastFull > 20000) { lastFull = Date.now(); sbLoad(); } }, 5000);
+    if ((CM.view === 'chat' && !live) || Date.now() - lastFull > 20000) { lastFull = Date.now(); sbLoad(); } }, 5000);
+  CM.acct = session.user; sb.auth.onAuthStateChange((ev, ss) => { if (ss && ss.user) CM.acct = ss.user; });
 }
 
+if (!window.claude && 'serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
 async function cmInit() {
   if (CM.init) return; CM.init = true;
   if (SB_ON) { const t0 = setTimeout(() => { CM.slow = true; cmRender(); }, 10000);
@@ -4197,7 +4222,13 @@ function drawEdit(B) {
       newName = n; }
     if (await cmWrite(() => CM.db.doc('pr/' + CM.me).set({ ...(newName && newName !== CM.names[CM.me] ? { name: newName } : {}), lt: Date.now(), bio: ta.value.slice(0, 200), links, color: col, com: f.querySelector('.comChk').checked, comTxt: cleanTxt(f.querySelector('.comTxt').value.trim()).slice(0, 60) }), 'Perfil salvo')) cmBack();
   };
-  f.appendChild(sv); B.appendChild(f);
+  f.appendChild(sv);
+  if (SB_ON) { const acc = CM.acct || {}, g = (acc.identities || []).find(i => i.provider === 'google'), box = H('div', 'gBox');
+    if (g) box.innerHTML = `<small class="note">✅ ${T('Conta Google ligada')}: ${esc(acc.email || '')}</small>`;
+    else { box.innerHTML = `<small class="note">${T('Ligue sua conta Google para não perder nada se trocar de celular ou limpar o navegador.')}</small>`;
+      const gb = H('button', 'pbtn wide gBtn', T('Entrar com Google')); gb.onclick = googleLogin; box.appendChild(gb); }
+    f.appendChild(box); }
+  B.appendChild(f);
   const ex = H('div', 'acctBox');
   const r = H('button', 'pbtn ghost wide', '📜 ' + T('Regras e termos de uso')); r.onclick = () => cmPush({ v: 'rules' });
   const d = H('button', 'pbtn ghost wide danger', T('Apagar minha conta')); d.onclick = askDeleteAccount;
@@ -4231,9 +4262,22 @@ function drawRules(B) {
   for (const [i, t, d] of RULES) w.appendChild(H('div', 'rule', `<span>${i}</span><div><b>${T(t)}</b><small>${T(d)}</small></div>`));
   w.appendChild(H('h3', '', T('Termos de uso')));
   const ul = H('ul', 'terms'); for (const t of TERMS) ul.appendChild(H('li', '', T(t))); w.appendChild(ul);
+  if (SB_ON) w.appendChild(H('p', 'note', `<a href="privacidade.html" target="_blank" rel="noopener">${T('Política de privacidade completa')}</a>`));
   if (termsOk()) w.appendChild(H('p', 'rulesOk', '✓ ' + T('Você já aceitou')));
   else { const ok = H('button', 'pbtn wide', T('Li e aceito')); ok.onclick = () => { try { localStorage.setItem(termsKey(), TERMS_V); } catch (e) { } if (SB_ON) rpc('accept_terms', { v: 1 }).catch(() => { }); toast('Pronto! Agora você pode publicar'); cmBack(); }; w.appendChild(ok); }
   B.appendChild(w);
+}
+async function googleLogin() {
+  const to = location.origin + location.pathname;
+  try {
+    const r = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: to } });
+    if (r.error) throw r.error;
+  } catch (e) {
+    const m = String(e && e.message || e);
+    if (/already|exists|linked/i.test(m)) { // essa conta Google já tem perfil: entra nela
+      if (confirm(T('Essa conta Google já tem um perfil no Posei. Entrar nele? (o que você fez sem entrar fica neste aparelho só)'))) await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: to } });
+    } else toast(T('Login com Google ainda não está ativado. Tente mais tarde.'));
+  }
 }
 async function deleteMyData() {
   const me = CM.me; if (!me) return;
