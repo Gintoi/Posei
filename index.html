@@ -102,6 +102,15 @@
     #hTitle{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #pName{font-size:16px}
     .fdot{width:24px;height:24px;margin:-12px 0 0 -12px}
   }
+  .lPick{flex-wrap:wrap}.lPick button{display:inline-flex;align-items:center;gap:5px}.lDot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid #0003}
+  .lAdd{border-style:dashed!important;color:var(--ac)!important}
+  .lPad{position:relative;height:130px;margin:8px 4px 10px;border-radius:14px;background:linear-gradient(#2b3a6b,#6d84c4 70%,#c9b28a);touch-action:none;overflow:hidden;cursor:crosshair;user-select:none}
+  .lGround{position:absolute;left:0;right:0;top:75%;bottom:0;background:#0003;border-top:1px dashed #fff6}
+  .lHz{position:absolute;bottom:3px;transform:translateX(-50%);font-size:9px;color:#fffb;pointer-events:none;white-space:nowrap}.lHz:first-child{transform:none;left:3px}.lHz:nth-child(5){transform:translateX(-100%);left:auto!important;right:3px}
+  .lMan{position:absolute;left:50%;top:44%;height:46%;transform:translate(-50%,0);fill:none;stroke:#fffd;stroke-width:2.4;stroke-linecap:round;pointer-events:none}.lMan circle{fill:#fffd;stroke:none}
+  .lSun{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--c);box-shadow:0 0 14px 4px var(--c);display:grid;place-items:center;font-size:11px;font-weight:800;color:#0009;pointer-events:none;opacity:.55;transition:transform .1s}
+  .lSun.main{font-size:14px}.lSun.on,.lPad:not(:has(.lSun.on)) .lSun.main{opacity:1;transform:scale(1.25);outline:2px solid #fff}
+  .lDel{margin:6px 4px;color:#ff6b6b!important;display:inline-flex;align-items:center;gap:6px}
   .sub{font-size:11px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 2px}
   #bEye.off{background:var(--ac);color:#fff}
   #refPh{position:fixed;left:8px;top:92px;z-index:7;display:none;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px #0004;border:2px solid #fff;background:#fff}
@@ -2081,6 +2090,41 @@ function buildPartPanel() {
     list.push({ lab:'Força do impacto', get:()=>phys.force, set:v=>{phys.force=v;}, min:0, max:300, unit:'%' });
   } else
   if (selected === '__luz') {
+    if (lightSel >= light.ex.length) lightSel = -1;
+    // escolher qual luz: Sol, Luz 2, Luz 3… e "+ Luz"
+    const pick = document.createElement('div'); pick.className = 'chips lPick';
+    const mk = (t, i) => { const b = document.createElement('button'); b.innerHTML = t; b.classList.toggle('on', lightSel === i); b.onclick = () => { lightSel = i; placeLight(); buildPanel(); }; pick.appendChild(b); };
+    mk('☀️ ' + T('Sol'), -1); light.ex.forEach((x, i) => mk(`<i class="lDot" style="background:${x.col || '#fff'}"></i>${T('Luz')} ${i + 2}`, i));
+    if (light.ex.length < EX_MAX) { const b = document.createElement('button'); b.className = 'lAdd'; b.textContent = '+ ' + T('Luz'); b.onclick = () => {
+      const s0 = light.az; light.ex.push({ az: ((s0 + 360) % 360) - 180 + (light.ex.length * 50), el: 25, d: 150, pow: 70, col: '#ffc27a' }); light.ex = normEx(light.ex.map(x => ({ ...x, az: ((x.az + 540) % 360) - 180 })));
+      lightSel = light.ex.length - 1; placeLight(); buildPanel(); toast(T('Arraste o solzinho pra posicionar a luz')); }; pick.appendChild(b); }
+    rows.appendChild(pick);
+    const L = lightSel < 0 ? light : light.ex[lightSel], elMin = lightSel < 0 ? -10 : -30;
+    // mini quadro: X = volta ao redor do boneco, Y = altura
+    const pad = document.createElement('div'); pad.className = 'lPad';
+    pad.innerHTML = `<span class="lHz">${T('atrás')}</span><span class="lHz" style="left:25%">${T('esquerda')}</span><span class="lHz" style="left:50%">${T('frente')}</span><span class="lHz" style="left:75%">${T('direita')}</span><span class="lHz" style="left:100%">${T('atrás')}</span><svg class="lMan" viewBox="0 0 24 40"><circle cx="12" cy="5" r="4"/><path d="M12 10v14M12 13l-8 6M12 13l8 6M12 24l-6 14M12 24l6 14"/></svg><div class="lGround"></div>`;
+    const dots = [];
+    const allL = [light, ...light.ex];
+    allL.forEach((x, j) => { const d = document.createElement('div'); d.className = 'lSun' + (j - 1 === lightSel ? ' on' : '') + (j === 0 ? ' main' : ''); d.style.setProperty('--c', j === 0 ? (light.col || '#ffd54a') : (x.col || '#fff')); d.textContent = j === 0 ? '☀' : j + 1; pad.appendChild(d); dots.push(d); });
+    const elTop = 90, toXY = x => [((x.az + 180) / 360) * 100, (1 - (x.el - (-30)) / (elTop + 30)) * 100];
+    const upd = window.__padUpd = () => { if (!pad.isConnected) { if (window.__padUpd === upd && !$('rows').contains(pad) && pad.dataset.seen) window.__padUpd = null; return; } pad.dataset.seen = 1; [light, ...light.ex].forEach((x, j) => { const d = dots[j]; if (!d) return; const [px, py] = toXY(x); d.style.left = px + '%'; d.style.top = py + '%'; }); };
+    const drag = ev => { const r = pad.getBoundingClientRect(), fx = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
+      L.az = Math.round(fx * 360 - 180); L.el = Math.round(Math.max(elMin, elTop - fy * (elTop + 30))); placeLight(); refreshSliders(); };
+    pad.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); pad.setPointerCapture(ev.pointerId); drag(ev); const mv = e => drag(e), up = () => { pad.removeEventListener('pointermove', mv); pad.removeEventListener('pointerup', up); pad.removeEventListener('pointercancel', up); }; pad.addEventListener('pointermove', mv); pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); });
+    rows.appendChild(pad); requestAnimationFrame(() => window.__padUpd && window.__padUpd());
+    if (lightSel >= 0) {
+      const x = L, del = document.createElement('button'); del.className = 'lDel'; del.innerHTML = ic('trash', 16) + ' ' + T('Apagar esta luz');
+      del.onclick = () => { light.ex.splice(lightSel, 1); lightSel = -1; placeLight(); buildPanel(); };
+      const lab = document.createElement('div'); lab.className = 'sub'; lab.innerHTML = `${T('Cor da luz')} · <span style="color:var(--ink)">${T((EX_COLS.find(c => c[1] === x.col) || EX_COLS[0])[0])}</span>`; rows.appendChild(lab);
+      const box = document.createElement('div'); box.className = 'chips sw2';
+      for (const [t, c] of EX_COLS) { const b = document.createElement('button'); b.classList.toggle('on', x.col === c); b.innerHTML = `<i style="background:${c || 'linear-gradient(135deg,#fff 50%,#bbb 50%)'}"></i>`; b.title = T(t); b.setAttribute('aria-label', T(t)); b.onclick = () => { x.col = c; placeLight(); buildPanel(); }; box.appendChild(b); }
+      rows.appendChild(box);
+      list.push({ lab: T('Força'), get: () => x.pow, set: v => { x.pow = v; placeLight(); }, min: 0, max: 300, unit: '%' });
+      list.push({ lab: T('Distância'), get: () => x.d, set: v => { x.d = v; placeLight(); }, min: 50, max: 400, unit: 'cm' });
+      list.push({ lab: T('Ângulo horizontal'), get: () => x.az, set: v => { x.az = v; placeLight(); }, min: -180, max: 180 });
+      list.push({ lab: T('Altura'), get: () => x.el, set: v => { x.el = v; placeLight(); }, min: -30, max: 90 });
+      queueMicrotask(() => rows.appendChild(del));
+    } else {
     list.push({ lab:'Ângulo horizontal', get:()=>light.az, set:v=>{light.az=v; placeLight();}, min:-180, max:180 });
     list.push({ lab:'Ângulo vertical', get:()=>light.el, set:v=>{light.el=v; placeLight();}, min:-10, max:90 });
     list.push({ lab:'Força', get:()=>light.pow, set:v=>{light.pow=v; placeLight();}, min:0, max:200, unit:'%' });
@@ -2101,6 +2145,7 @@ function buildPartPanel() {
     list.push({ lab:'Reflexo', get:()=>light.refl, set:v=>{light.refl=v; applyLook();}, min:0, max:100, unit:'%' });
     list.push({ lab:'Cor (fria ↔ quente)', get:()=>light.warm, set:v=>{light.warm=v; light.col=null; placeLight();}, min:-100, max:100, unit:'' });
     list.push({ lab:'Luz ambiente', get:()=>light.amb, set:v=>{light.amb=v; placeLight();}, min:0, max:200, unit:'%' });
+    }
   } else if (selected === '__cam') {
     {
       const lab = document.createElement('div'); lab.className = 'sub'; lab.textContent = 'Lente'; rows.appendChild(lab);
@@ -2227,7 +2272,7 @@ $('bMove').onclick = () => {
 };
 $('bZero').onclick = () => {
   if (!selected) return;
-  if (selected === '__luz') { Object.assign(light, LIGHT0); placeLight(); refreshSliders(); return; }
+  if (selected === '__luz') { resetLight(); placeLight(); buildPanel(); return; }
   if (selected === '__cam') { setPersp(0); refreshSliders(); return; }
   if (selected === '__fis') { phys.sens = 100; phys.force = 100; setPhys('encostar'); buildPanel(); return; }
   if (selected === '__todo') { pushUndo(); cur.yaw = 0; ang.pelvis = [0,0,0]; rootOff.y = 0; applyAll(); refreshSliders(); return; }
@@ -2291,7 +2336,28 @@ document.querySelectorAll('#cams button').forEach(b => b.onclick = () => {
 });
 // ---------- Luz ajustável ----------
 const LIGHT0 = { az:35, el:50, pow:100, warm:0, amb:100, col:null, mat:null, shine:35, refl:20 };
-const light = { ...LIGHT0 };
+const light = { ...LIGHT0, ex: [] };
+// luzes extras (luminária, contraluz…): até 4, cada uma com posição, distância, força e cor
+const EX_MAX = 4; let lightSel = -1; // -1 = sol (principal)
+const hexOk = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : null;
+const clampN = (v, a, b, d) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+const normEx = a => (Array.isArray(a) ? a : []).slice(0, EX_MAX).filter(x => x && typeof x === 'object').map(x => ({ az: clampN(x.az, -180, 180, -120), el: clampN(x.el, -30, 90, 25), d: clampN(x.d, 50, 400, 150), pow: clampN(x.pow, 0, 300, 70), col: hexOk(x.col) }));
+function normLight(p) {
+  const L = {}; for (const k of Object.keys(LIGHT0)) { if (k === 'col' || k === 'mat') L[k] = hexOk(p[k]); else if (typeof p[k] === 'number' && isFinite(p[k])) L[k] = p[k]; }
+  L.ex = normEx(p.ex); return L;
+}
+function resetLight() { Object.assign(light, LIGHT0); light.ex = []; lightSel = -1; }
+function setLight(p) { resetLight(); if (p && typeof p === 'object') Object.assign(light, normLight(p)); }
+const exPool = []; // {pl, g, line}
+function exObj(i) {
+  if (exPool[i]) return exPool[i];
+  const pl = new THREE.PointLight(0xffffff, 1, 0, 2); scene.add(pl);
+  const gm = new THREE.MeshBasicMaterial({ color: 0xffe9a8 }), g = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), gm);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 }))); scene.add(g);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xaaaaaa, dashSize: 0.05, gapSize: 0.05 })); scene.add(line);
+  return exPool[i] = { pl, g, gm, line };
+}
+const EX_COLS = [['Branca', null], ['Luminária', '#ffc27a'], ['Vela', '#ff9a3c'], ['Lua', '#a9c4ff'], ['Neon rosa', '#ff4fb0'], ['Neon azul', '#3fd0ff'], ['Verde', '#5fd07a'], ['Vermelha', '#ff4a3d']];
 const lampMat = new THREE.MeshBasicMaterial({ color:0xffd54a });
 const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 18, 12), lampMat);
 const lampGlow = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12), new THREE.MeshBasicMaterial({ color:0xffe58a, transparent:true, opacity:0.35 }));
@@ -2313,6 +2379,19 @@ function placeLight() {
   sun.intensity = 2.2 * light.pow/100;
   hemi.intensity = 1.6 * light.amb/100; fill.intensity = 0.6 * light.amb/100;
   lampLine.geometry.setFromPoints([pos, c]); lampLine.computeLineDistances();
+  if (!Array.isArray(light.ex)) light.ex = [];
+  for (let i = 0; i < Math.max(exPool.length, light.ex.length); i++) {
+    const o = exObj(i), x = light.ex[i];
+    if (!x) { o.pl.visible = o.g.visible = o.line.visible = false; o.pl.intensity = 0; continue; }
+    const a = x.az * D2R, e = x.el * D2R, d = x.d / 100;
+    const p = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d).add(c);
+    o.pl.position.copy(p); o.g.position.copy(p); o.pl.visible = true;
+    const cc = new THREE.Color(x.col || '#ffffff'); o.pl.color.copy(cc); o.gm.color.copy(cc).lerp(new THREE.Color('#ffffff'), 0.35);
+    o.pl.intensity = 2.4 * (x.pow / 100) * d * d; // mesma força no boneco, seja perto ou longe
+    o.line.geometry.setFromPoints([p, c]); o.line.computeLineDistances();
+    o.g.scale.setScalar(i === lightSel ? 1.35 : 1);
+  }
+  if (window.__padUpd) window.__padUpd();
 }
 scene.add(sun.target);
 // reflexo: um ambiente de estúdio pra os materiais refletirem
@@ -3835,7 +3914,7 @@ function safePose(p) {
       d.q = Array.isArray(d.q) && d.q.length === 4 && d.q.every(n => typeof n === 'number' && isFinite(n)) ? d.q : [0, 0, 0, 1]; d.name = isStr(d.name) ? d.name.slice(0, 60) : 'Objeto'; if (d.hold && (typeof d.hold !== 'object' || !Number.isInteger(d.hold.c) || !isStr(d.hold.b))) delete d.hold; } }
   const out = { ...p, data: JSON.stringify(o), bodies: Array.isArray(p.bodies) ? p.bodies.filter(okBody).slice(0, 10) : [] };
   out.cam = p.cam && typeof p.cam === 'object' && v3(p.cam.p, null, -500, 500) && v3(p.cam.t, null, -500, 500) ? { p: v3(p.cam.p, 0, -500, 500), t: v3(p.cam.t, 0, -500, 500), persp: typeof p.cam.persp === 'boolean' ? p.cam.persp : undefined } : null;
-  if (p.light && typeof p.light === 'object') { const L = {}; for (const k of Object.keys(light)) if (typeof p.light[k] === typeof light[k] && (typeof light[k] !== 'number' || isFinite(p.light[k]))) L[k] = p.light[k]; out.light = L; } else out.light = null;
+  out.light = p.light && typeof p.light === 'object' && !Array.isArray(p.light) ? normLight(p.light) : null;
   return out;
 }
 async function useItem(p, trial) {
@@ -5289,7 +5368,7 @@ function loop() {
   }
   orbit.update();
   if (show) showTick();
-  lampLine.visible = selected === '__luz' && !show; comLine.visible = hullLine.visible = !show && !cr; comDisc.visible = !cr;
+  lampLine.visible = selected === '__luz' && !show; for (const o of exPool) { const on = o.pl.visible && !show; o.g.visible = on; o.line.visible = on && selected === '__luz'; } comLine.visible = hullLine.visible = !show && !cr; comDisc.visible = !cr;
   if (model) { updateDots(); updateBalance(); updateRing(); }
   renderer.render(scene, camera);
   if (hw.open && model) hwRender();
@@ -5316,7 +5395,7 @@ function renderShot(w, h, bg = 'scene', frame = false) {
     cam.position.copy(t).add(d.normalize().multiplyScalar(3.1)); cam.lookAt(t);
   }
   cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-  const hide = [gizmo, ring, lamp, lampLine, comDisc, comLine, hullLine, grid, ...chars.map(c => c.dotGroup)];
+  const hide = [gizmo, ring, lamp, lampLine, comDisc, comLine, hullLine, grid, ...chars.map(c => c.dotGroup), ...exPool.flatMap(o => [o.g, o.line])];
   if (bg !== 'scene') hide.push(floor);
   const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false);
   const bg0 = scene.background, fog0 = scene.fog, sp0 = shadowPlane.visible;
@@ -5333,7 +5412,7 @@ function renderShot(w, h, bg = 'scene', frame = false) {
   cx.putImageData(id, 0, 0); return cv;
 }
 function projData() {
-  return { data: snapshot(), cam: { p: camera.position.toArray(), t: orbit.target.toArray(), persp }, light: { ...light } };
+  return { data: snapshot(), cam: { p: camera.position.toArray(), t: orbit.target.toArray(), persp }, light: JSON.parse(JSON.stringify(light)) };
 }
 function saveProject(silent) {
   if (!curProj) return;
@@ -5352,7 +5431,7 @@ async function openProject(p) {
   exitPhotoView(); closeHandWin(true);
   restore(p.data); undoStack.length = 0; redoStack.length = 0; updUndo();
   if (p.cam) { camAnim = null; if (p.cam.persp != null) setPersp(p.cam.persp); camera.position.fromArray(p.cam.p); orbit.target.fromArray(p.cam.t); orbit.update(); }
-  if (p.light) { Object.assign(light, p.light); placeLight(); }
+  setLight(p.light); placeLight();
   curProj = { id: p.id, name: p.name }; dirty = false; setTitle();
   hideHome(); select(null); setTab('posar');
 }
@@ -5362,7 +5441,7 @@ function newProject(then) {
   while (chars.length > 1) removeChar(chars[chars.length - 1], true);
   if (cur.modelName !== 'masculino') setCharModel(cur, 'masculino');
   cur.yaw = 0; cur.hands = normHands(); cur.segOpt = {}; cur.hair = null; buildHair(cur);
-  setPose(PRESETS['Em pé'], false); Object.assign(light, LIGHT0); placeLight(); clearObjs();
+  setPose(PRESETS['Em pé'], false); resetLight(); placeLight(); clearObjs();
   undoStack.length = 0; redoStack.length = 0; updUndo();
   camAnim = null; setPersp(0); camera.position.set(0.9, 1.35, 3.6); orbit.target.set(0, 0.95, 0); orbit.update();
   const n = loadProjs().length + 1;

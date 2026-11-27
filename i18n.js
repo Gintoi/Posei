@@ -338,6 +338,17 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Sol|Sun|Sol|太陽|태양
+atrás|behind|detrás|後ろ|뒤
+frente|front|frente|前|앞
+Arraste o solzinho pra posicionar a luz|Drag the little sun to place the light|Arrastra el solecito para colocar la luz|小さな太陽をドラッグしてライトを配置|작은 태양을 끌어서 조명 위치를 정하세요
+Apagar esta luz|Delete this light|Borrar esta luz|このライトを削除|이 조명 삭제
+Distância|Distance|Distancia|距離|거리
+Luminária|Lamp|Lámpara|ランプ|스탠드
+Vela|Candle|Vela|ろうそく|촛불
+Lua|Moon|Luna|月|달
+Neon rosa|Pink neon|Neón rosa|ピンクネオン|핑크 네온
+Neon azul|Blue neon|Neón azul|ブルーネオン|블루 네온
 Política de privacidade completa|Full privacy policy|Política de privacidad completa|プライバシーポリシー全文|전체 개인정보 처리방침
 Conta Google ligada|Google account linked|Cuenta de Google vinculada|Googleアカウント連携済み|Google 계정 연결됨
 Ligue sua conta Google para não perder nada se trocar de celular ou limpar o navegador.|Link your Google account so you don't lose anything if you change phones or clear your browser.|Vincula tu cuenta de Google para no perder nada si cambias de móvil o borras el navegador.|Googleアカウントを連携すると、機種変更やブラウザのデータ削除でも消えません。|Google 계정을 연결하면 휴대폰을 바꾸거나 브라우저를 지워도 사라지지 않아요.
