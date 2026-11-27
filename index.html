@@ -245,6 +245,7 @@
   #fab{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:26px;padding:5px;border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:0 6px 18px #0006;gap:4px!important}
   #fab .round{background:transparent;box-shadow:none;border:0}
   #fab #bLock.on{background:#e5484d;color:#fff;border-radius:50%}
+  #bDepth{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:7;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--sun);color:#12151F;font-weight:700;font-size:14px;box-shadow:0 6px 18px #0005;white-space:nowrap}
   #fab #bRot.on{background:var(--ac);color:var(--onac);border-radius:50%}
   #cams,.menu{background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:0 10px 30px #0008}
   .menu button,#cams button{background:transparent;color:var(--ink);border-color:color-mix(in srgb,var(--ink) 5%,transparent)}
@@ -678,6 +679,7 @@
   <button id="bRot" class="round" aria-label="Modo girar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg></button>
   <button id="bCamV" class="round" aria-label="Mais"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </div>
+<button id="bDepth" style="display:none" aria-label="Frente ou trás do corpo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span></span></button>
 <div class="menu" id="mPoses"></div>
 <div id="cams">
   <button data-v="frente"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Vista de frente</button>
@@ -1513,6 +1515,7 @@ function setRotMode(on, quiet) {
   if (!quiet) toast(on ? T('Modo girar: arraste uma parte pra girar') : T('Modo mover'));
 }
 $('bRot').onclick = () => setRotMode(!rotMode);
+$('bDepth').onclick = () => flipDepth();
 // eixo de "girar/virar" de cada parte (índice em [x,y,z])
 const TWIST_AX = { spine_01:1, spine_02:1, spine_03:1, neck_01:1, Head:1, clavicle:1, upperarm:1, lowerarm:0, hand:1, thigh:1, foot:2 };
 function rotStep(dx, dy) {
@@ -2178,12 +2181,66 @@ canvas.addEventListener('pointermove', e => {
       rootOff.copy(drag.off0).add(drag.target.clone().sub(drag.start));
       rootChanged();
     } else {
+      // sem pulo: se a parte "teleportar" de uma vez, fica onde estava (a não ser que insista)
+      const ch = [drag.n, ...(DRAG[drag.n] || []), 'clavicle_l', 'clavicle_r', 'spine_01', 'spine_02', 'spine_03'];
+      const keep = {}; for (const m of ch) if (ang[m]) keep[m] = ang[m].slice();
+      model.updateMatrixWorld(true);
+      const eff = bones[drag.n], e0 = eff.getWorldPosition(new THREE.Vector3());
       followIK(drag.n, drag.target);
+      model.updateMatrixWorld(true);
+      const jump = eff.getWorldPosition(new THREE.Vector3()).distanceTo(e0);
+      if (jump > Math.max(0.12, step.length() * 4) && (drag.held = (drag.held || 0) + 1) < 14) {
+        for (const m in keep) { ang[m] = keep[m]; applyBone(m); }
+        model.updateMatrixWorld(true);
+      } else if (jump <= 0.12) drag.held = 0;
     }
     if (physMode === 'empurrar') resolvePush(drag);
     refreshSliders();
   }
 }, { capture:true });
+// ---------- Frente ⇄ Trás: passa mão/pé pro outro lado do corpo ----------
+const DEPTH_OK = /^(hand|lowerarm|foot|calf)_[lr]$/;
+function depthInfo(n) {
+  model.updateMatrixWorld(true);
+  const dir = camera.getWorldDirection(new THREE.Vector3());
+  const tor = bones[/^(foot|calf)_/.test(n) ? 'pelvis' : 'spine_02'].getWorldPosition(new THREE.Vector3());
+  const p = bones[n].getWorldPosition(new THREE.Vector3());
+  const dT = tor.clone().sub(camera.position).dot(dir), dP = p.clone().sub(camera.position).dot(dir);
+  return { dir, tor, p, dT, dP, behind: dP > dT + 0.02 };
+}
+let depthSt = '', depthTick = 0;
+function updDepthBtn(force) {
+  const b = $('bDepth'); if (!b) return;
+  if (!force && (++depthTick % 8)) return;
+  const n = drag && drag.n ? drag.n : selected;
+  let st = '';
+  if (cur && model && n && DEPTH_OK.test(n) && bones[n] && tab !== 'objetos' && !lockMode && !rotMode && $('home').style.display === 'none') st = depthInfo(n).behind ? 'f' : 't';
+  if (st === depthSt) return; depthSt = st;
+  b.style.display = st ? 'flex' : 'none';
+  if (st) b.querySelector('span').textContent = T(st === 't' ? 'Pôr atrás do corpo' : 'Pôr na frente do corpo');
+}
+function flipDepth() {
+  const n = drag && drag.n && DEPTH_OK.test(drag.n) ? drag.n : selected;
+  if (!n || !DEPTH_OK.test(n) || !bones[n]) return;
+  if (isLocked(cur, n)) { toast(T(LOCK_NM[lockGroup(n)]) + ' ' + T('travado')); return; }
+  const I = depthInfo(n), back = !I.behind;
+  const shift = I.dir.clone().multiplyScalar((back ? I.dT + (/^(foot|calf)_/.test(n) ? 0.22 : 0.24) : I.dT - 0.24) - I.dP);
+  if (drag) { drag.target.add(shift); drag.last.add(shift); drag.plane.translate(shift); followIK(drag.n, drag.target); refreshSliders(); updDepthBtn(true); return; }
+  pushUndo();
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+  const side = Math.sign(I.p.clone().sub(I.tor).dot(right)) || 1;
+  const lat = Math.abs(I.p.clone().sub(I.tor).dot(right));
+  const out = right.clone().multiplyScalar(side * 0.22);
+  // atrás: além de ir pra trás, puxa um pouco pro meio das costas (como mão na lombar)
+  const tgt = I.p.clone().add(shift).add(right.clone().multiplyScalar(-side * lat * (back && !/^(foot|calf)_/.test(n) ? 0.55 : 0)));
+  let from = I.p.clone();
+  for (const w of [I.p.clone().add(out), I.p.clone().add(out).add(shift), tgt]) {   // dá a volta por fora do corpo
+    for (let i = 1; i <= 5; i++) { followIK(n, from.clone().lerp(w, i / 5)); model.updateMatrixWorld(true); }
+    from = w;
+  }
+  refreshSliders(); updDepthBtn(true);
+  toast(T(back ? 'Atrás do corpo · arraste pra ajustar' : 'Na frente do corpo'));
+}
 const endPointer = e => {
   pointers.delete(e.pointerId); ptPos.delete(e.pointerId);
   if (down) clearTimeout(down.lp);
@@ -5613,6 +5670,7 @@ function tipOnce(k) { if (!TAB_TIPS[k]) return; try { if (localStorage.getItem('
 
 function loop() {
   requestAnimationFrame(loop);
+  try { updDepthBtn(); } catch (e) {}
   if (camAnim) {
     camAnim.k = Math.min(1, camAnim.k + 0.08);
     const e = 1 - Math.pow(1 - camAnim.k, 3);

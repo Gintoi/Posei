@@ -338,6 +338,10 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Pôr atrás do corpo|Put behind the body|Poner detrás del cuerpo|体の後ろへ|몸 뒤로
+Pôr na frente do corpo|Put in front of the body|Poner delante del cuerpo|体の前へ|몸 앞으로
+Atrás do corpo · arraste pra ajustar|Behind the body · drag to adjust|Detrás del cuerpo · arrastra para ajustar|体の後ろ・ドラッグで調整|몸 뒤 · 끌어서 조정
+Na frente do corpo|In front of the body|Delante del cuerpo|体の前|몸 앞
 Modo girar|Rotate mode|Modo girar|回転モード|회전 모드
 Modo girar: arraste uma parte pra girar|Rotate mode: drag a part to rotate it|Modo girar: arrastra una parte para girarla|回転モード：パーツをドラッグして回転|회전 모드: 부위를 끌어서 돌려요
 Modo mover|Move mode|Modo mover|移動モード|이동 모드
