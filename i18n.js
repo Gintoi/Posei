@@ -800,6 +800,16 @@ Denunciou|Reported|Denunció|通報数|신고함
 posts. Denúncias em massa não contam.|posts. Mass reports don't count.|publicaciones. Las denuncias masivas no cuentan.|件。大量通報はカウントされません。|개 게시물. 대량 신고는 반영되지 않아요.
 Denúncias falsas em massa|Mass false reports|Denuncias falsas masivas|大量の虚偽通報|대량 허위 신고
 Banir|Ban|Banear|BAN|차단
+Seu nome|Your name|Tu nombre|あなたの名前|이름
+Como quer ser chamado|What should we call you|Cómo quieres que te llamen|呼ばれたい名前|불리고 싶은 이름
+Escreva seu nome|Write your name|Escribe tu nombre|名前を入力してください|이름을 입력하세요
+Sem conexão com o servidor|No connection to the server|Sin conexión con el servidor|サーバーに接続できません|서버에 연결할 수 없어요
+Você chegou no limite de hoje|You reached today's limit|Llegaste al límite de hoy|今日の上限に達しました|오늘 한도에 도달했어요
+Faltam moedas|Not enough coins|Te faltan monedas|コインが足りません|코인이 부족해요
+Você já pegou hoje|You already claimed today|Ya lo reclamaste hoy|今日はもう受け取りました|오늘 이미 받았어요
+Esse modelo já foi publicado por outra pessoa|This model was already published by someone else|Este modelo ya fue publicado por otra persona|このモデルはすでに他の人が公開しています|이 모델은 이미 다른 사람이 올렸어요
+Esse item não está mais disponível|This item is no longer available|Este artículo ya no está disponible|このアイテムはもう利用できません|이 아이템은 더 이상 없어요
+Dados inválidos|Invalid data|Datos inválidos|無効なデータ|잘못된 데이터
 `;
 export const DICT = {};
 for (const line of RAW.split('\n')) { const p = line.split('|'); if (p.length === 5) DICT[p[0]] = { en: p[1], es: p[2], ja: p[3], ko: p[4] }; }
