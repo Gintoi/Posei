@@ -338,6 +338,10 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Arrastar pelo corpo|Drag by the body|Arrastrar por el cuerpo|体をドラッグ|몸으로 끌기
+Pegue em qualquer lugar da parte, não só na bolinha|Grab anywhere on the part, not just the dot|Agarra cualquier punto de la parte, no solo el punto|点だけでなく部位のどこでもつかめる|점이 아니어도 부위 아무 곳이나 잡기
+Arraste qualquer parte do corpo|Drag any part of the body|Arrastra cualquier parte del cuerpo|体のどこでもドラッグ|몸 어디든 끌기
+Só as bolinhas movem o corpo|Only the dots move the body|Solo los puntos mueven el cuerpo|点だけで体を動かす|점으로만 몸 움직이기
 travado|locked|bloqueado|ロック|잠김
 destravado|unlocked|desbloqueado|ロック解除|잠금 해제
 Toque numa parte pra travar ou destravar|Tap a body part to lock or unlock it|Toca una parte para bloquear o desbloquear|部位をタップしてロック/解除|부위를 눌러 잠그거나 풀기

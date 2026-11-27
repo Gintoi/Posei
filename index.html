@@ -641,7 +641,7 @@
 </div>
 <div id="hidden">
   <button id="bWhole"></button><button id="bAdd"></button><button id="bModel"></button><button id="bPhys"></button>
-  <button id="bPoses"></button><button id="bPin" class="on"></button><button id="bFollow" class="on"></button>
+  <button id="bPoses"></button><button id="bPin" class="on"></button><button id="bFollow" class="on"></button><button id="bBody" class="on"></button>
   <button id="bRings"></button><button id="bMove"></button><button id="bLimit" class="on"></button>
   <button id="bFloor"></button><button id="bCam"></button><button id="bLight"></button><button id="bDots" class="on"></button>
 </div>
@@ -1470,6 +1470,34 @@ function setLockMode(on) {
   toast(on ? T('Toque numa parte pra travar ou destravar') : T('Cadeado desligado'));
 }
 $('bLock').onclick = () => { if (moveMode && $('bMove')) $('bMove').onclick(); setLockMode(!lockMode); };
+// ---------- Arrastar pelo corpo: tocar em qualquer lugar da parte ----------
+let bodyDrag = true; try { bodyDrag = localStorage.getItem('bodyDrag') !== '0'; } catch (e) {}
+// parte tocada → ponto que o arrasto puxa (coxa puxa o joelho, canela puxa o pé...)
+function bodyEff(n) {
+  const s = n.slice(-1);
+  if (/^thigh_/.test(n)) return 'calf_' + s;
+  if (/^(calf|foot|ball)_/.test(n)) return 'foot_' + s;
+  if (/^upperarm_/.test(n)) return 'lowerarm_' + s;
+  if (/^(lowerarm|hand)_/.test(n)) return 'hand_' + s;
+  if (/^clavicle_/.test(n)) return 'spine_03';
+  if (n === 'spine_01') return 'spine_02';
+  if (/^spine_0[23]$/.test(n)) return 'spine_03';
+  if (/^(neck|Head)/.test(n)) return 'Head';
+  if (n === 'pelvis') return 'pelvis';
+  return null;
+}
+function bodyHit(x, y) {
+  const rect = canvas.getBoundingClientRect(), rc = new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1, -(y-rect.top)/rect.height*2+1), camera);
+  const all = chars.flatMap(c => c.model && c.model.visible ? c.skinned : []);
+  if (!all.length) return null;
+  all.forEach(s => s.computeBoundingSphere());
+  const hit = rc.intersectObjects(all, false)[0]; if (!hit) return null;
+  const hc = hit.object.userData.char; if (!hc) return null;
+  const seg = withChar(hc, () => nearestBone(hit.point)); if (!seg) return null;
+  const n = bodyEff(seg); if (!n || !DRAG[n]) return null;
+  return { c: hc, n, seg };
+}
 function pickJoint(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   // 1) ponto mais perto na tela (bom pra dedo)
@@ -1969,7 +1997,7 @@ canvas.addEventListener('pointerdown', e => {
     const d0 = down;
     if (d0) clearTimeout(d0.lp);
     if (twist && twist.mode === 'hold') endTwist();
-    const tgt = d0 && (d0.whole ? { c: d0.whole.c, n: '__todo' } : (d0.joint || d0.part) ? { c: d0.char, n: d0.joint || d0.part } : null);
+    const tgt = d0 && (d0.whole ? { c: d0.whole.c, n: '__todo' } : (d0.seg || d0.joint || d0.part) ? { c: d0.char, n: d0.seg || d0.joint || d0.part } : null);
     if (tgt && pointers.size === 2 && !twist) {
       e.stopImmediatePropagation();
       const a = ptPos.get(d0.id), b = ptPos.get(e.pointerId);
@@ -1988,7 +2016,7 @@ canvas.addEventListener('pointerdown', e => {
     let tgt = null;
     if (d0.whole) tgt = { c: d0.whole.c, n: '__todo' };
     else if (selected !== '__todo') {
-      if (d0.joint || d0.part) tgt = { c: d0.char, n: d0.joint || d0.part };
+      if (d0.seg || d0.joint || d0.part) tgt = { c: d0.char, n: d0.seg || d0.joint || d0.part };
       else { const pk = pickJoint(d0.x, d0.y); if (pk) tgt = pk; }
     }
     if (!tgt) return;
@@ -2004,6 +2032,10 @@ canvas.addEventListener('pointerdown', e => {
     down.joint = du.n; down.char = du.c;
     orbit.enabled = false; gizmo.enabled = false;
   } else if (du) { down.part = du.n; down.char = du.c; }   // ponto pequeno: só para torcer
+  else if (bodyDrag) {                 // tocou no corpo (sem bolinha): pega a parte inteira
+    const bh = bodyHit(e.clientX, e.clientY);
+    if (bh) { down.joint = bh.n; down.seg = bh.seg; down.char = bh.c; orbit.enabled = false; gizmo.enabled = false; }
+  }
 }, { capture:true });
 canvas.addEventListener('pointermove', e => {
   if (ptPos.has(e.pointerId)) ptPos.set(e.pointerId, { x:e.clientX, y:e.clientY });
@@ -2410,6 +2442,8 @@ $('bDown').onclick = () => { const c = childJoint(selected); if (c) select(c); }
 $('bSide').onclick = () => { const m = mirrorOf(selected); if (m) select(m); };
 $('bRings').onclick = () => { ringsOn = !ringsOn; $('bRings').classList.toggle('on', ringsOn); select(selected); toast(ringsOn ? 'Anéis de rotação ligados' : 'Anéis desligados'); };
 $('bFollow').onclick = () => { followOn = !followOn; $('bFollow').classList.toggle('on', followOn); toast(followOn ? 'Ombro, costas e quadril acompanham' : 'Só a parte puxada se mexe'); };
+$('bBody').classList.toggle('on', bodyDrag);
+$('bBody').onclick = () => { bodyDrag = !bodyDrag; try { localStorage.setItem('bodyDrag', bodyDrag ? '1' : '0'); } catch (e) {} $('bBody').classList.toggle('on', bodyDrag); toast(bodyDrag ? 'Arraste qualquer parte do corpo' : 'Só as bolinhas movem o corpo'); };
 $('bFold').onclick = () => { $('panel').classList.toggle('mini'); };
 $('grab').onclick = () => $('bFold').onclick();
 $('bPin').onclick = () => { pinOn = !pinOn; pins = null; $('bPin').classList.toggle('on', pinOn); toast(pinOn ? 'Pés presos no chão' : 'Pés soltos'); };
@@ -5348,6 +5382,7 @@ function renderAjustes() {
     ['bLimit','Limite humano','Juntas só dobram até onde o corpo aguenta'],
     ['bPin','Pés presos no chão','Ao mexer o quadril, os pés ficam no lugar'],
     ['bFollow','Corpo acompanha','Ombro, costas e quadril ajudam o movimento'],
+    ['bBody','Arrastar pelo corpo','Pegue em qualquer lugar da parte, não só na bolinha'],
     ['bDots','Mostrar bolinhas','Pontos das articulações'],
     ['bRings','Anéis de rotação','Argolas pra girar a parte selecionada'],
     ['bMove','Setas de mover','Setas 3D pra mover o corpo todo'],
