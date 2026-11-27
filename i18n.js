@@ -338,6 +338,15 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Marcar alvo|Mark target|Marcar objetivo|目標を置く|목표 표시
+Mudar alvo|Move target|Cambiar objetivo|目標を変更|목표 변경
+Toque no lugar…|Tap the spot…|Toca el lugar…|場所をタップ…|위치를 탭…
+Mostrar caminho|Show path|Mostrar camino|軌道を表示|경로 표시
+Ao escolher braço ou perna, mostra uma linha de até onde a mão/pé vai pra frente (A) e pra trás (B). Gire o braço e veja a linha mudar.|When you pick an arm or leg, a line shows how far the hand/foot goes forward (A) and back (B). Twist the arm and watch the line change.|Al elegir brazo o pierna, una línea muestra hasta dónde va la mano/pie hacia adelante (A) y atrás (B). Gira el brazo y mira cómo cambia.|腕や脚を選ぶと、手/足が前(A)と後ろ(B)にどこまで行けるか線で表示します。腕をひねると線が変わります。|팔이나 다리를 고르면 손/발이 앞(A)과 뒤(B)로 어디까지 가는지 선으로 보여줘요. 팔을 비틀면 선이 바뀌어요.
+Pode parar de girar · arraste pela linha até o alvo|You can stop twisting · drag along the line to the target|Puedes dejar de girar · arrastra por la línea hasta el objetivo|ひねるのはここまで · 線に沿って目標へドラッグ|이제 그만 돌려도 돼요 · 선을 따라 목표로 드래그
+Toque onde você quer a mão (ou o pé)|Tap where you want the hand (or foot)|Toca donde quieres la mano (o el pie)|手(または足)を置きたい場所をタップ|손(또는 발)을 둘 곳을 탭하세요
+Alvo marcado · agora gire o braço até a linha ficar verde|Target set · now twist the arm until the line turns green|Objetivo marcado · gira el brazo hasta que la línea se ponga verde|目標を設定 · 線が緑になるまで腕をひねって|목표 표시됨 · 선이 초록색이 될 때까지 팔을 돌려요
+Caminho desligado · ligue de novo em Ajustes|Path hidden · turn it back on in Settings|Camino oculto · actívalo de nuevo en Ajustes|軌道を非表示 · 設定で再表示|경로 숨김 · 설정에서 다시 켜기
 Pôr atrás do corpo|Put behind the body|Poner detrás del cuerpo|体の後ろへ|몸 뒤로
 Pôr na frente do corpo|Put in front of the body|Poner delante del cuerpo|体の前へ|몸 앞으로
 Atrás do corpo · arraste pra ajustar|Behind the body · drag to adjust|Detrás del cuerpo · arrastra para ajustar|体の後ろ・ドラッグで調整|몸 뒤 · 끌어서 조정
