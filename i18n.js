@@ -338,6 +338,22 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Salvo|Saved|Guardado|保存済み|저장됨
+Voltar ao início|Back to home|Volver al inicio|ホームへ戻る|홈으로
+Bolinhas|Dots|Puntos|ドット|점
+Travar|Lock|Bloquear|ロック|잠금
+Fotos|Photos|Fotos|写真|사진
+partes travadas|parts locked|partes bloqueadas|か所ロック中|부위 잠김
+Adicionar ou trocar|Add or switch|Añadir o cambiar|追加・切り替え|추가 또는 변경
+Mandar pra comunidade|Share with the community|Enviar a la comunidad|コミュニティへ送る|커뮤니티에 보내기
+Poses e desenhos|Poses and drawings|Poses y dibujos|ポーズとイラスト|포즈와 그림
+Voltar o boneco em pé|Stand the figure back up|Volver el muñeco de pie|人形を立ち姿に戻す|인형을 다시 세우기
+Física, limites, anéis|Physics, limits, rings|Física, límites, anillos|物理・制限・リング|물리, 제한, 링
+Tema, controles|Theme, controls|Tema, controles|テーマ・操作|테마, 조작
+Ver o tutorial de novo|See the tutorial again|Ver el tutorial otra vez|チュートリアルをもう一度|튜토리얼 다시 보기
+PNG pra desenhar por cima|PNG to draw over|PNG para dibujar encima|上から描くためのPNG|위에 그릴 PNG
+Copiar ou colar|Copy or paste|Copiar o pegar|コピー・貼り付け|복사 또는 붙여넣기
+Adicionar|Add|Añadir|追加|추가
 Não reconheci ninguém nessa imagem. Ela fica aqui como referência pra você posar olhando.|I couldn't find anyone in this image. It stays here as a reference to pose by.|No reconocí a nadie en esta imagen. Queda aquí como referencia para posar mirándola.|この画像から人物を見つけられませんでした。参考用にここに残します。|이 이미지에서 사람을 찾지 못했어요. 보고 포즈를 잡을 수 있게 참고로 남겨둘게요.
 Pose criada. Toque na foto pequena pra ver as opções.|Pose created. Tap the small photo for options.|Pose creada. Toca la foto pequeña para ver las opciones.|ポーズを作成しました。小さい写真をタップでオプション。|포즈를 만들었어요. 작은 사진을 탭하면 옵션이 나와요.
 Achei 2 pessoas: posei os dois personagens.|Found 2 people: posed both characters.|Encontré 2 personas: posé a los dos personajes.|2人見つけました:両方のキャラをポーズ。|2명을 찾았어요: 두 캐릭터 모두 포즈를 잡았어요.
