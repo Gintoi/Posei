@@ -5762,6 +5762,22 @@ function fitPhotoPose(W) {
   pins = keep; capturePins();
   return Rt;
 }
+// gira o personagem ativo (no lugar) até o corpo olhar pra direção t
+function hipFwd() {
+  model.updateMatrixWorld(true);
+  const L = bpos('thigh_l').sub(bpos('thigh_r')), f = new THREE.Vector3().crossVectors(L, new THREE.Vector3(0, 1, 0)); f.y = 0;
+  return f.normalize();
+}
+function faceDir(t) {
+  const sgn0 = (() => { const y0 = cur.yaw || 0, a = hipFwd(); cur.yaw = y0 + 10; applyBone('pelvis'); applyRoot(); const b = hipFwd(); cur.yaw = y0; applyBone('pelvis'); applyRoot();
+    return Math.sign(a.x * b.z - a.z * b.x) || 1; })();
+  for (let k = 0; k < 3; k++) {
+    const f = hipFwd(), ang = Math.atan2(f.x * t.z - f.z * t.x, f.x * t.x + f.z * t.z) * R2D;
+    if (Math.abs(ang) < 1) break;
+    cur.yaw = (((cur.yaw || 0) + ang * sgn0) + 540) % 360 - 180; applyBone('pelvis'); applyRoot();
+  }
+  model.updateMatrixWorld(true);
+}
 // tenta achar gente na foto; desenhos às vezes só funcionam com borda branca em volta
 function padImg(img, k, gray) {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, m = Math.round(Math.max(w, h) * k);
@@ -5845,10 +5861,15 @@ async function poseFromRef(i) {
     if (!o) { const nm = main.modelName === 'masculino' ? 'feminino' : 'masculino'; try { await ensureModel(nm); } catch (e) {} o = createChar(nm); }
     activate(o); fitPhotoPose(p1.W);
     const d = Rt.clone().multiplyScalar((p1.hx - p0.hx) * A * sc);
+    const close = d.length() < 0.45;   // muito juntos na foto (abraço, dança): um de frente pro outro
+    if (close) d.copy(Rt).multiplyScalar(0.34);
     rootOff.x = off0.x + d.x; rootOff.z = off0.z + d.z;
     rootOff.y = off0.y + (p0.hy - p1.hy) * sc;
-    applyRoot(); model.updateMatrixWorld(true); capturePins();
+    applyRoot(); model.updateMatrixWorld(true);
+    if (close) faceDir(Rt.clone().negate());
+    capturePins();
     activate(main);
+    if (close) { faceDir(Rt); capturePins(); }
     msg = T('Achei 2 pessoas: posei os dois personagens.');
   }
   buildPanel();
@@ -6554,7 +6575,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v25';
+const APP_V = 'v26';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
