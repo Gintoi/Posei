@@ -3393,7 +3393,7 @@ const profOf = uid => { const p = CM.profList.find(p => p.id === uid); if (!p) r
   for (const [k, v] of Object.entries(p)) o[k] = typeof v === 'string' ? v.slice(0, 600) : typeof v === 'number' || typeof v === 'boolean' ? v : Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 20) : undefined;
   return o; };
 function nameOf(uid) {
-  if (CM.names[uid] !== undefined) return CM.names[uid] || 'Criador';
+  if (CM.names[uid] !== undefined) return (CM.names[uid] || 'Criador') + (CM.admins && CM.admins.has(uid) ? ' ✓' : '');
   CM.names[uid] = ''; CM.needNames = true; return 'Criador';
 }
 async function fetchNames() {
@@ -3518,7 +3518,7 @@ async function uAdd(k, rec) {
   if (isBan(CM.me)) throw { code: 'banned' };
   if (!termsOk()) throw { code: 'terms' };
   if ((k === 'chat' || k === 'cmts') && rec && typeof rec.txt === 'string') { const bad = chatCheck(rec.txt); if (bad) throw { code: 'filter', msg: bad }; }
-  if (SB_ON) return sbAdd(k, rec);
+  if (SB_ON) { if (!CM.names[CM.me]) throw { code: 'noname' }; return sbAdd(k, rec); }
   const id = newId(), meta = { ...rec }, heavy = pickH(k, rec); delete meta[UC[k][1]];
   for (const f of Object.keys(heavy)) delete meta[f];
   if (Object.keys(heavy).length) { await CM.db.doc('bl/' + CM.me + '/i/' + id).set(heavy); CM.blob[id] = heavy; }
@@ -3542,7 +3542,7 @@ const SB_FILTER = { link: 'Links não são permitidos no chat', phone: 'Não man
 function sbErr(e) {
   const m = String((e && (e.message || e.msg)) || e || '');
   if (m.startsWith('filter:')) return { code: 'filter', msg: SB_FILTER[m.slice(7)] || 'Mensagem bloqueada' };
-  for (const c of ['banned', 'slow', 'limit', 'coins', 'done', 'young', 'copy', 'notyet', 'notwinner', 'gone', 'own', 'readonly', 'admin', 'auth'])
+  for (const c of ['name_bad', 'name_taken', 'name_reserved', 'noname', 'banned', 'slow', 'limit', 'coins', 'done', 'young', 'copy', 'notyet', 'notwinner', 'gone', 'own', 'readonly', 'admin', 'auth'])
     if (m === c) return { code: c };
   if (/row-level security|permission denied/i.test(m)) return { code: 'invalid_argument' };
   if (/violates check constraint/i.test(m)) return { code: 'bad' };
@@ -3560,7 +3560,7 @@ function sbLoad() {
 }
 async function sbLoad1() {
   const me = CM.me, wk = 7 * 864e5;
-  const [pubs, arts, likes, favs, gets, fol, cmts, chat, profs, bans, mok, reps, claims, saves, wal, earn] = await Promise.all([
+  const [pubs, arts, likes, favs, gets, fol, cmts, chat, profs, bans, adms, mok, reps, claims, saves, wal, earn] = await Promise.all([
     sq(sb.from('pubs').select('id,author,kind,sub,name,descr,price,cx,v,flag,meta,created_at').order('created_at', { ascending: false }).limit(1000)),
     sq(sb.from('arts').select('id,user_id,txt,ar,wk,pid,pa,hidden_cmts,created_at').order('created_at', { ascending: false }).limit(600)),
     sq(sb.from('likes').select('user_id,art_id,created_at').order('created_at', { ascending: false }).limit(5000)),
@@ -3571,6 +3571,7 @@ async function sbLoad1() {
     sq(sb.from('chat').select('id,room,user_id,txt,created_at').gt('created_at', new Date(Date.now() - wk).toISOString()).order('created_at', { ascending: false }).limit(600)),
     sq(sb.from('profiles').select('id,name,bio,color,com,com_txt,links,terms_v,since,updated_at').limit(3000)),
     sq(sb.from('bans').select('user_id,why,at')),
+    sq(sb.from('admins').select('user_id')),
     sq(sb.from('mod_ok').select('target')),
     sq(sb.from('reports').select('reporter,target,reason')),
     sq(sb.from('claims').select('claimant,pub_id,why,link,created_at')),
@@ -3593,6 +3594,7 @@ async function sbLoad1() {
   CM.raw = raw;
   CM.profList = profs.map(p => ({ id: p.id, bio: p.bio, links: p.links, color: p.color || undefined, com: p.com, comTxt: p.com_txt, lt: ms(p.updated_at) }));
   for (const p of profs) CM.names[p.id] = p.name || null;
+  CM.admins = new Set(adms.map(a => a.user_id));
   CM.ban = {}; for (const b of bans) CM.ban[b.user_id] = { why: b.why, t: ms(b.at) };
   CM.mok = {}; for (const m of mok) CM.mok[m.target] = 1;
   const rp = {}; for (const r of reps) (rp[r.reporter] = rp[r.reporter] || {})[r.target] = r.reason; CM.reps = Object.entries(rp).map(([id, ids]) => ({ id, ids }));
@@ -3729,7 +3731,8 @@ async function cmWrite1(fn, okMsg) {
   cmBusy = true;
   try { await fn(); if (okMsg) toast(okMsg); return true; }
   catch (e) { if (e && e.code === 'terms') { toast('Aceite as regras da comunidade pra publicar'); cmPush({ v: 'rules' }); return false; } if (e && e.code === 'filter') { toast(T(e.msg)); return false; }
-    const SBM = { slow: 'Calma, espere uns segundos', limit: 'Você chegou no limite de hoje', coins: 'Faltam moedas', done: 'Você já pegou hoje', young: 'Contas com menos de 3 dias só publicam modelos importados de graça', copy: 'Esse modelo já foi publicado por outra pessoa', gone: 'Esse item não está mais disponível', bad: 'Dados inválidos' };
+    const SBM = { slow: 'Calma, espere uns segundos', limit: 'Você chegou no limite de hoje', coins: 'Faltam moedas', done: 'Você já pegou hoje', young: 'Contas com menos de 3 dias só publicam modelos importados de graça', copy: 'Esse modelo já foi publicado por outra pessoa', gone: 'Esse item não está mais disponível', bad: 'Dados inválidos', name_taken: 'Esse nome já está em uso. Escolha outro', name_bad: 'Use só letras, números, espaço, _ . -', name_reserved: 'Esse nome é reservado' };
+    if (e && e.code === 'noname') { toast(T('Escolha seu nome antes de publicar')); cmPush({ v: 'edit' }); return false; }
     if (e && SBM[e.code]) { toast(T(SBM[e.code])); return false; } toast(e && e.code === 'quota_exceeded' ? 'A loja de teste está cheia' : e && e.code === 'banned' ? 'Sua conta foi suspensa por quebrar as regras' : e && e.code === 'invalid_argument' ? 'Você não tem permissão pra isso' : 'Não deu certo, tente de novo'); return false; }
   finally { cmBusy = false; }
 }
@@ -4175,8 +4178,8 @@ function drawEdit(B) {
     <label>Links (Instagram, X, site…)</label><input type="url" placeholder="instagram.com/seunome"><input type="url" placeholder="x.com/seunome"><input type="url" placeholder="seusite.com">
     <label>Cor do perfil</label><div class="cols">${AV_COL.map(c => `<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>
     <label class="chkRow"><input type="checkbox" class="comChk"> <span>🟢 Comissões abertas (aceito pedidos de desenho)</span></label><input class="comTxt" maxlength="60" placeholder="Ex.: a partir de R$ 30 · chame no Instagram">
-    <small class="note">Seu nome e foto vêm da sua conta. No app de verdade, da conta Google. Combine pagamentos fora do app, com cuidado.</small>`;
-  const ta = f.querySelector('textarea'), ins = f.querySelectorAll('input[type=url]'), nm = f.querySelector('.nmIn'); if (nm) nm.value = nameOf(CM.me) === 'Criador' ? '' : nameOf(CM.me); ta.value = pr.bio || ''; (pr.links || []).forEach((u, i) => { if (ins[i]) ins[i].value = u; });
+    <small class="note">${SB_ON ? T('Cada nome é único. Combine pagamentos fora do app, com cuidado.') : T('Seu nome e foto vêm da sua conta. No app de verdade, da conta Google. Combine pagamentos fora do app, com cuidado.')}</small>`;
+  const ta = f.querySelector('textarea'), ins = f.querySelectorAll('input[type=url]'), nm = f.querySelector('.nmIn'); if (nm) nm.value = CM.names[CM.me] || ''; ta.value = pr.bio || ''; (pr.links || []).forEach((u, i) => { if (ins[i]) ins[i].value = u; });
   f.querySelector('.comChk').checked = !!pr.com; f.querySelector('.comTxt').value = pr.comTxt || '';
   let col = pr.color || ''; const cb = f.querySelectorAll('.cols button'); const mark = () => cb.forEach(b => b.classList.toggle('on', b.dataset.c === col)); mark();
   cb.forEach(b => b.onclick = () => { col = b.dataset.c; mark(); });
@@ -4185,8 +4188,14 @@ function drawEdit(B) {
     const fixed = [...ins].map(i => fix(i.value));
     const bad = fixed.findIndex(u => u === null); if (bad >= 0) { ins[bad].focus(); ins[bad].style.outline = '2px solid #ff6b6b'; toast('Esse link não parece certo. Ex.: instagram.com/seunome'); return; }
     const links = fixed.filter(Boolean);
-    if (nm) { const n = cleanTxt(nm.value.trim()).slice(0, 30); if (n.length < 2) { nm.focus(); nm.style.outline = '2px solid #ff6b6b'; toast('Escreva seu nome'); return; } const bad = chatCheck(n); if (bad) { toast(T(bad)); return; } CM.names[CM.me] = n; }
-    if (await cmWrite(() => CM.db.doc('pr/' + CM.me).set({ ...(nm ? { name: CM.names[CM.me] } : {}), lt: Date.now(), bio: ta.value.slice(0, 200), links, color: col, com: f.querySelector('.comChk').checked, comTxt: cleanTxt(f.querySelector('.comTxt').value.trim()).slice(0, 60) }), 'Perfil salvo')) cmBack();
+    let newName = null;
+    if (nm) { const n = nm.value.trim().replace(/\s+/g, ' ').slice(0, 30), no = m => { nm.focus(); nm.style.outline = '2px solid #ff6b6b'; toast(T(m)); };
+      if (n.length < 2) return no('Escreva seu nome');
+      if (!/^[\p{L}\p{N} _.\-]+$/u.test(n)) return no('Use só letras, números, espaço, _ . -');
+      const bad = chatCheck(n); if (bad) return no(bad);
+      if (n !== CM.names[CM.me]) { try { if (!(await rpc('name_free', { n }))) return no('Esse nome já está em uso. Escolha outro'); } catch (e) { } }
+      newName = n; }
+    if (await cmWrite(() => CM.db.doc('pr/' + CM.me).set({ ...(newName && newName !== CM.names[CM.me] ? { name: newName } : {}), lt: Date.now(), bio: ta.value.slice(0, 200), links, color: col, com: f.querySelector('.comChk').checked, comTxt: cleanTxt(f.querySelector('.comTxt').value.trim()).slice(0, 60) }), 'Perfil salvo')) cmBack();
   };
   f.appendChild(sv); B.appendChild(f);
   const ex = H('div', 'acctBox');

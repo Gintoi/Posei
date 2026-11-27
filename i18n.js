@@ -810,6 +810,11 @@ Você já pegou hoje|You already claimed today|Ya lo reclamaste hoy|今日はも
 Esse modelo já foi publicado por outra pessoa|This model was already published by someone else|Este modelo ya fue publicado por otra persona|このモデルはすでに他の人が公開しています|이 모델은 이미 다른 사람이 올렸어요
 Esse item não está mais disponível|This item is no longer available|Este artículo ya no está disponible|このアイテムはもう利用できません|이 아이템은 더 이상 없어요
 Dados inválidos|Invalid data|Datos inválidos|無効なデータ|잘못된 데이터
+Escolha seu nome antes de publicar|Choose your name before posting|Elige tu nombre antes de publicar|投稿する前に名前を決めてください|게시하기 전에 이름을 정하세요
+Esse nome já está em uso. Escolha outro|That name is taken. Choose another|Ese nombre ya está en uso. Elige otro|その名前は使われています。別の名前にしてください|이미 사용 중인 이름이에요. 다른 이름을 고르세요
+Use só letras, números, espaço, _ . -|Use only letters, numbers, space, _ . -|Usa solo letras, números, espacio, _ . -|文字、数字、スペース、_ . - のみ使えます|글자, 숫자, 공백, _ . - 만 쓸 수 있어요
+Esse nome é reservado|That name is reserved|Ese nombre está reservado|その名前は予約されています|예약된 이름이에요
+Cada nome é único. Combine pagamentos fora do app, com cuidado.|Every name is unique. Arrange payments outside the app, carefully.|Cada nombre es único. Acuerda los pagos fuera de la app, con cuidado.|名前は一人ひとつだけです。支払いはアプリの外で慎重に。|이름은 모두 하나뿐이에요. 결제는 앱 밖에서 조심히 하세요.
 `;
 export const DICT = {};
 for (const line of RAW.split('\n')) { const p = line.split('|'); if (p.length === 5) DICT[p[0]] = { en: p[1], es: p[2], ja: p[3], ko: p[4] }; }
