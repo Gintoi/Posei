@@ -338,6 +338,49 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Publicar meu desenho|Post my drawing|Publicar mi dibujo|自分の絵を投稿|내 그림 올리기
+Adicionar fotos|Add photos|Añadir fotos|写真を追加|사진 추가
+Anterior|Previous|Anterior|前へ|이전
+Apagar foto|Delete photo|Borrar foto|写真を削除|사진 삭제
+Aumentar|Increase|Aumentar|増やす|늘리기
+Copiar pose desta foto|Copy pose from this photo|Copiar pose de esta foto|この写真からポーズをコピー|이 사진에서 포즈 복사
+Câmera igual à foto|Match camera to photo|Cámara igual a la foto|カメラを写真に合わせる|카메라를 사진에 맞추기
+Esconder caminho|Hide path|Ocultar camino|軌跡を隠す|경로 숨기기
+Favoritar|Favorite|Marcar favorito|お気に入り|즐겨찾기
+Fotos de referência|Reference photos|Fotos de referencia|参考写真|참고 사진
+Frente ou trás do corpo|Front or back of body|Frente o espalda del cuerpo|体の前か後ろ|몸 앞쪽 또는 뒤쪽
+Próxima|Next|Siguiente|次へ|다음
+Tirar alvo|Remove target|Quitar objetivo|ターゲットを外す|목표 제거
+Travar partes|Lock parts|Bloquear partes|パーツをロック|부위 잠금
+mais|more|más|増やす|더
+menos|less|menos|減らす|덜
+Missão completa|Mission complete|Misión completa|ミッション達成|미션 완료
+em breve|coming soon|próximamente|近日公開|곧 출시
+Quando essa ferramenta abrir, aparece aqui.|It'll show up here when this tool opens.|Aparecerá aquí cuando abra esta herramienta.|このツールが公開されたらここに表示されます。|이 도구가 열리면 여기에 표시돼요.
+faltam|left|faltan|残り|남음
+Pose|Pose|Pose|ポーズ|포즈
+Desenhe essa pose e depois publique em Comunidade › +|Draw this pose, then post it in Community › +|Dibuja esta pose y luego publícala en Comunidad › +|このポーズを描いて、コミュニティ › + で投稿しよう|이 포즈를 그리고 커뮤니티 › + 에 올려 보세요
+Dica: abra o projeto com a pose antes, aí o post mostra a pose 3D junto do desenho.|Tip: open the project with the pose first, so the post shows the 3D pose next to the drawing.|Consejo: abre primero el proyecto con la pose y la publicación mostrará la pose 3D junto al dibujo.|ヒント：先にポーズのプロジェクトを開くと、投稿に3Dポーズも一緒に表示されます。|팁: 먼저 포즈가 있는 프로젝트를 열면 게시물에 3D 포즈가 그림과 함께 표시돼요.
+No app de verdade aqui aparece um anúncio do AdMob|In the real app, an AdMob ad shows here|En la app real aquí aparece un anuncio de AdMob|実際のアプリではここにAdMob広告が表示されます|실제 앱에서는 여기에 AdMob 광고가 나와요
+Só desenhos seus. Conteúdo adulto, violento ou copiado é removido depois de denúncias.|Only your own drawings. Adult, violent or copied content is removed after reports.|Solo dibujos tuyos. El contenido adulto, violento o copiado se elimina tras las denuncias.|自分の絵だけ。成人向け・暴力的・盗用の内容は通報後に削除されます。|본인 그림만 올려 주세요. 성인용, 폭력적이거나 베낀 콘텐츠는 신고 후 삭제돼요.
+Tema salvo 🎨|Theme saved 🎨|Tema guardado 🎨|テーマを保存しました 🎨|테마 저장됨 🎨
+Confira sua internet e abra de novo.|Check your internet and open it again.|Revisa tu internet y ábrelo de nuevo.|インターネット接続を確認して、もう一度開いてください。|인터넷을 확인하고 다시 열어 주세요.
+Desenhou usando uma pose do app? Toque no + e mostre pra todo mundo.|Drew something with a pose from the app? Tap + and show everyone.|¿Dibujaste usando una pose de la app? Toca + y muéstralo a todos.|アプリのポーズで描いた？ + をタップしてみんなに見せよう。|앱 포즈로 그렸나요? + 를 눌러 모두에게 보여 주세요.
+Escolha a imagem do desenho primeiro|Choose the drawing image first|Elige primero la imagen del dibujo|先に絵の画像を選んでください|먼저 그림 이미지를 골라 주세요
+Essa pose não veio junto|This pose wasn't included|Esta pose no vino incluida|このポーズは含まれていません|이 포즈는 포함되지 않았어요
+Esse post não está disponível|This post isn't available|Esta publicación no está disponible|この投稿は利用できません|이 게시물은 볼 수 없어요
+Limite de 10 desenhos por dia|Limit of 10 drawings per day|Límite de 10 dibujos por día|1日10枚までです|하루 10개까지 올릴 수 있어요
+Nada salvo|Nothing saved|Nada guardado|保存したものはありません|저장한 항목 없음
+Ninguém desenhou essa ainda|No one has drawn this yet|Nadie ha dibujado esta todavía|まだ誰も描いていません|아직 아무도 그리지 않았어요
+Ninguém que você segue postou ainda|No one you follow has posted yet|Nadie a quien sigues ha publicado todavía|フォロー中の人はまだ投稿していません|팔로우한 사람이 아직 올리지 않았어요
+Não deu pra abrir essa imagem|Couldn't open this image|No se pudo abrir esta imagen|この画像を開けませんでした|이 이미지를 열 수 없어요
+Não deu pra baixar agora|Couldn't download right now|No se pudo descargar ahora|今はダウンロードできません|지금은 다운로드할 수 없어요
+Toque no + pra publicar um desenho feito com uma pose.|Tap + to post a drawing made with a pose.|Toca + para publicar un dibujo hecho con una pose.|+ をタップして、ポーズで描いた絵を投稿しよう。|+ 를 눌러 포즈로 그린 그림을 올려 보세요.
+Toque no nome de alguém e depois em Seguir.|Tap someone's name, then Follow.|Toca el nombre de alguien y luego Seguir.|誰かの名前をタップして、フォローを押そう。|누군가의 이름을 누르고 팔로우를 누르세요.
+Você já denunciou essa mensagem. Cada pessoa conta uma vez.|You already reported this message. Each person counts once.|Ya denunciaste este mensaje. Cada persona cuenta una vez.|このメッセージはすでに通報済みです。1人1回まで有効です。|이미 이 메시지를 신고했어요. 한 사람당 한 번만 반영돼요.
+Você já denunciou esse item. Cada pessoa conta uma vez.|You already reported this item. Each person counts once.|Ya denunciaste este elemento. Cada persona cuenta una vez.|この項目はすでに通報済みです。1人1回まで有効です。|이미 이 항목을 신고했어요. 한 사람당 한 번만 반영돼요.
+Você não vai mais ver as mensagens dessa pessoa|You won't see this person's messages anymore|Ya no verás los mensajes de esta persona|この人のメッセージは表示されなくなります|이 사람의 메시지가 더 이상 보이지 않아요
+Seu nome e foto vêm da sua conta. No app de verdade, da conta Google. Combine pagamentos fora do app, com cuidado.|Your name and photo come from your account. In the real app, from your Google account. Arrange payments outside the app, carefully.|Tu nombre y foto vienen de tu cuenta. En la app real, de tu cuenta de Google. Acuerda los pagos fuera de la app, con cuidado.|名前と写真はアカウントから取得します。実際のアプリではGoogleアカウントから。支払いはアプリ外で慎重にやり取りしてください。|이름과 사진은 계정에서 가져와요. 실제 앱에서는 Google 계정에서 가져와요. 결제는 앱 밖에서 조심해서 하세요.
 Algo deu errado.|Something went wrong.|Algo salió mal.|問題が発生しました。|문제가 생겼어요.
 Relatar|Report|Reportar|報告|신고
 O app anotou o erro e o que você fez antes dele. Só conte com suas palavras o que estava tentando fazer.|The app saved the error and what you did before it. Just tell us in your own words what you were trying to do.|La app guardó el error y lo que hiciste antes. Solo cuenta con tus palabras qué intentabas hacer.|アプリがエラーと直前の操作を記録しました。何をしようとしていたか、あなたの言葉で書いてください。|앱이 오류와 그 전에 한 동작을 기록했어요. 무엇을 하려고 했는지 직접 적어 주세요.

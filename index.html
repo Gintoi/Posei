@@ -4482,9 +4482,9 @@ const mDone = k => CM.st && CM.st.md === today() && (CM.st.m || []).includes(k);
 async function mission(k) {
   if (!CM.st || !CM.me || mDone(k)) return;
   const mi = MISSIONS.find(m => m[0] === k), st = CM.st, m = st.md === today() ? [...(st.m || []), k] : [k];
-  if (SB_ON) { try { await rpc('complete_mission', { m: k }); await sbLoad(); toast('Missão completa: ' + mi[1] + ' · +' + mi[2] + ' moedas'); if ($('comm').classList.contains('on')) fx(mi[2]); } catch (e) { } return; }
+  if (SB_ON) { try { await rpc('complete_mission', { m: k }); await sbLoad(); toast(T('Missão completa') + ': ' + T(mi[1]) + ' · +' + mi[2] + ' ' + T('moedas')); if ($('comm').classList.contains('on')) fx(mi[2]); } catch (e) { } return; }
   const ok = await cmWrite(() => CM.db.doc('data/users/' + CM.me + '/state').set({ ...st, coins: (st.coins || 0) + mi[2], m, md: today() }));
-  if (ok) { toast('Missão completa: ' + mi[1] + ' · +' + mi[2] + ' moedas'); if ($('comm').classList.contains('on')) fx(mi[2]); }
+  if (ok) { toast(T('Missão completa') + ': ' + T(mi[1]) + ' · +' + mi[2] + ' ' + T('moedas')); if ($('comm').classList.contains('on')) fx(mi[2]); }
 }
 // ---- nível do criador (calculado, ninguém digita) ----
 function xpOf(uid) {
@@ -4776,7 +4776,7 @@ function drawFeed(B) {
   else if (CM.fCat !== 'tudo') list = list.filter(p => p.kind === CM.fCat);
   if (!list.length && CM.loaded.pubs) {
     B.appendChild(CM.fCat === 'seg' ? emptyBox('Você ainda não segue ninguém', 'Toque no nome de um criador e depois em Seguir.')
-      : CATS[CM.fCat] && CATS[CM.fCat].soon ? emptyBox(CATS[CM.fCat].n + ' chegam em breve', 'Quando o criador de ' + CATS[CM.fCat].n.toLowerCase() + ' abrir, aparece aqui.')
+      : CATS[CM.fCat] && CATS[CM.fCat].soon ? emptyBox(T(CATS[CM.fCat].n) + ' · ' + T('em breve'), T('Quando essa ferramenta abrir, aparece aqui.'))
       : emptyBox('Nada publicado ainda', 'Seja o primeiro! Em Objetos, escolha um objeto e toque em "Publicar na comunidade".'));
     return;
   }
@@ -4811,7 +4811,7 @@ function drawShop(B) {
   for (const k in sorts) { const o = document.createElement('option'); o.value = k; o.textContent = sorts[k][0]; sel.appendChild(o); } sel.value = CM.sSort; sel.onchange = () => { CM.sSort = sel.value; cmRender(); };
   hd.appendChild(sel); B.appendChild(hd);
   list.sort(sorts[CM.sSort][1]);
-  if (!list.length) { B.appendChild(C && C.soon ? emptyBox(C.n + ' chegam em breve', 'Os criadores vão poder publicar aqui quando essa ferramenta abrir.') : emptyBox(q ? 'Nada encontrado' : 'Nenhum item aqui ainda', q ? 'Tente outra palavra.' : '')); return; }
+  if (!list.length) { B.appendChild(C && C.soon ? emptyBox(T(C.n) + ' · ' + T('em breve'), 'Os criadores vão poder publicar aqui quando essa ferramenta abrir.') : emptyBox(q ? 'Nada encontrado' : 'Nenhum item aqui ainda', q ? 'Tente outra palavra.' : '')); return; }
   const g = H('div', 'sgrid'); B.appendChild(g); pager(B, list, 'shop:' + (CM.sCat || '') + (CM.q || ''), p => g.appendChild(shopCard(p)), canMore('pubs', 'gets', 'favs'));
 }
 function drawProfile(B, uid) {
@@ -4891,7 +4891,7 @@ function drawItem(B, p) {
   else if (!p.price) { const g = H('button', 'pbtn wide', 'Pegar grátis'); g.onclick = () => getItem(p, 'free'); main.appendChild(g); }
   else {
     const short = (CM.st && CM.st.coins || 0) < p.price;
-    const c = H('button', 'pbtn wide' + (short ? ' ghost' : ''), short ? `🪙 ${p.price} · faltam ${p.price - (CM.st && CM.st.coins || 0)}` : `Pegar · 🪙 ${p.price}`); c.onclick = () => getItem(p, 'coins');
+    const c = H('button', 'pbtn wide' + (short ? ' ghost' : ''), short ? `🪙 ${p.price} · ${T('faltam')} ${p.price - (CM.st && CM.st.coins || 0)}` : `Pegar · 🪙 ${p.price}`); c.onclick = () => getItem(p, 'coins');
     const ad = H('button', 'pbtn wide' + (short ? '' : ' ghost'), '▶ Pegar grátis vendo um anúncio'); ad.onclick = () => watchAd(() => getItem(p, 'ad'));
     if (!ADS_ON) main.appendChild(c); else if (short) { main.appendChild(ad); main.appendChild(c); } else { main.appendChild(c); main.appendChild(ad); }
   }
@@ -5217,7 +5217,7 @@ function drawArtFeed(B) {
   if (!CM.loaded.arts) return;
   if (!list.length) {
     B.appendChild(tab === 'seg' ? emptyBox('Ninguém que você segue postou ainda', 'Toque no nome de alguém e depois em Seguir.') : tab === 'chal' ? emptyBox('Ninguém desenhou essa ainda', 'Abra a pose, desenhe e seja o primeiro!') : emptyBox('Nenhum desenho ainda', 'Desenhou usando uma pose do app? Toque no + e mostre pra todo mundo.'));
-    if (tab === 'pra') { const b = H('button', 'pbtn wide', '+ Publicar meu desenho'); b.onclick = () => cmPush({ v: 'newart' }); B.appendChild(b); }
+    if (tab === 'pra') { const b = H('button', 'pbtn wide', '+ ' + T('Publicar meu desenho')); b.onclick = () => cmPush({ v: 'newart' }); B.appendChild(b); }
     return;
   }
   const W = H('div', 'arts');
@@ -5572,7 +5572,7 @@ function repeatUI(L) {
   for (const n of [2, 3, 4, 6, 8, 12, 16]) { const b = objBtn('', () => { repN = n; buildPanel(); }); b.textContent = '×' + n; b.classList.toggle('on', repN === n); q.appendChild(b); }
   rows.appendChild(q);
   const a = document.createElement('div'); a.className = 'acts';
-  for (const [md, t] of [['circ', '⟳ Em círculo'], ['x', '→ Em linha'], ['y', '↑ Empilhar'], ['z', '↗ Pra trás']]) a.appendChild(objBtn(t, () => { pushUndo(); const out = repeatParts(L, md, repN); if (crMulti) crMulti = new Set([...L, ...out]); buildPanel(); toast(repN + ' cópias'); }));
+  for (const [md, t] of [['circ', '⟳ Em círculo'], ['x', '→ Em linha'], ['y', '↑ Empilhar'], ['z', '↗ Pra trás']]) a.appendChild(objBtn(t, () => { pushUndo(); const out = repeatParts(L, md, repN); if (crMulti) crMulti = new Set([...L, ...out]); buildPanel(); toast(repN + ' ' + T('cópias')); }));
   rows.appendChild(a);
 }
 // várias peças: um "pivô" invisível no meio delas leva todas juntas
@@ -6300,7 +6300,8 @@ function newProject(then) {
   hideHome(); select(null); setTab('posar');
   if (then) then(); else setTimeout(() => startTutorial(false), 500);
 }
-function fmtDate(t) { const d = new Date(t); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+function fmtLoc() { return ({ pt: 'pt-BR', en: 'en-US', es: 'es', ja: 'ja-JP', ko: 'ko-KR' })[LANG] || 'pt-BR'; }
+function fmtDate(t) { const d = new Date(t); return d.toLocaleDateString(fmtLoc(), { day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString(fmtLoc(), { hour: '2-digit', minute: '2-digit' }); }
 function renderHome() {
   try { renderHome2(); } catch (e) { console.error(e); }
   const L = $('hmList'), all = loadProjs(); L.innerHTML = '';
@@ -6525,7 +6526,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v23';
+const APP_V = 'v24';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
