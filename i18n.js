@@ -338,6 +338,11 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Algo deu errado.|Something went wrong.|Algo salió mal.|問題が発生しました。|문제가 생겼어요.
+Relatar|Report|Reportar|報告|신고
+O app anotou o erro e o que você fez antes dele. Só conte com suas palavras o que estava tentando fazer.|The app saved the error and what you did before it. Just tell us in your own words what you were trying to do.|La app guardó el error y lo que hiciste antes. Solo cuenta con tus palabras qué intentabas hacer.|アプリがエラーと直前の操作を記録しました。何をしようとしていたか、あなたの言葉で書いてください。|앱이 오류와 그 전에 한 동작을 기록했어요. 무엇을 하려고 했는지 직접 적어 주세요.
+tela, últimos passos no app e erros técnicos|screen, last steps in the app and technical errors|pantalla, últimos pasos en la app y errores técnicos|画面、アプリでの直近の操作、技術的なエラー|화면, 앱에서의 최근 동작, 기술 오류
+Detalhes técnicos|Technical details|Detalles técnicos|技術的な詳細|기술 세부 정보
 Falar com a gente|Contact us|Contáctanos|お問い合わせ|문의하기
 Relatar problema|Report a problem|Reportar un problema|問題を報告|문제 신고
 Conte o que aconteceu e o que você estava fazendo na hora. O modelo do celular vai junto, pra ajudar a achar o erro.|Tell us what happened and what you were doing. Your phone model is sent too, to help find the bug.|Cuenta qué pasó y qué estabas haciendo. El modelo del teléfono se envía también, para ayudar a encontrar el error.|何が起きたか、その時何をしていたかを書いてください。原因を探すため端末の機種も送信されます。|무슨 일이 있었는지, 그때 무엇을 하고 있었는지 알려 주세요. 오류를 찾기 위해 휴대폰 기종도 함께 전송돼요.

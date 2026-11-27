@@ -710,6 +710,10 @@
   #hmNav button[data-n]:not([data-n=""])::after{content:'';position:absolute;top:-2px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#ff5c7a;border:2px solid var(--card)}
   #hmNav .sp{grid-column:3}
 
+  #errBar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:18px;background:#2a1d24;color:#fff;box-shadow:0 10px 30px #0006;font-size:14px;font-weight:600}
+  #errBar span{flex:1} #errBar .go{border:0;border-radius:999px;background:#ff5c7a;color:#14161E;font-weight:800;padding:9px 16px} #errBar .x{border:0;background:none;color:#fff9;font-size:16px;padding:6px 8px}
+  .bugInfo{margin-top:8px;display:flex;flex-direction:column;gap:4px} .bugInfo .bErr{color:#ff7a8a} .bugInfo pre{white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:260px;overflow:auto;background:var(--soft);border-radius:10px;padding:8px;margin:6px 0 0}
+
   /* comunidade no estilo novo */
   #cmNav{display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr;align-items:center;height:66px;padding:0;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));border-radius:24px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px #0004;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
   #cmNav button{color:var(--mut);font-size:11.5px;font-weight:600;gap:3px;padding:0;height:100%;justify-content:center}
@@ -879,6 +883,17 @@
 </div>
 <div id="dial"><div id="dialNeedle"></div><div id="dialTxt"></div></div>
 
+<script>
+// registro de passos e erros (vai junto quando a pessoa relata um problema)
+window.__pz = { c: [], e: [] };
+window.crumb = m => { try { const c = __pz.c; const t = String(m).slice(0, 80); if (c.length && c[c.length - 1].m === t) return; c.push({ t: Date.now(), m: t }); if (c.length > 25) c.shift(); } catch (_) { } };
+(() => {
+  const bad = m => !m || /ResizeObserver loop|^Script error\.?$/.test(m);
+  const add = (m, src, st) => { if (bad(m)) return; const e = __pz.e; e.push({ t: Date.now(), m: String(m).slice(0, 200), s: String(src || '').slice(0, 120), st: String(st || '').slice(0, 700) }); if (e.length > 8) e.shift(); try { dispatchEvent(new CustomEvent('pz-err')); } catch (_) { } };
+  addEventListener('error', ev => { if (ev.target && ev.target !== window) return; add(ev.message, (ev.filename || '').split('/').pop() + ':' + ev.lineno + ':' + ev.colno, ev.error && ev.error.stack); }, true);
+  addEventListener('unhandledrejection', ev => { const r = ev.reason; add('Promise: ' + (r && (r.message || r.code) || r), '', r && r.stack); });
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1582,6 +1597,7 @@ function updateDots() {
 
 // ---------- Seleção ----------
 function select(name) {
+  crumb('parte: ' + name);
   selected = name;
   if (name === '__todo') tab = 'corpo';
   else if (name && name.startsWith('__')) { tab = 'cena'; sceneSub = name; }
@@ -2784,7 +2800,7 @@ function refreshSliders() {
 }
 
 // ---------- Botões ----------
-const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(()=>el.style.opacity=0, 1600); };
+const toast = (t) => { crumb('aviso: ' + t); const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(()=>el.style.opacity=0, 1600); };
 $('bUndo').onclick = () => { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); updUndo(); };
 $('bRedo').onclick = () => { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); updUndo(); };
 $('bLimit').onclick = () => {
@@ -3330,6 +3346,7 @@ for (const [k, icn, lab] of TABS) {
 }
 function updDock() { document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); }
 function setTab(t) {
+  crumb('aba: ' + t);
   if (tab === 'objetos' && t !== 'objetos') { gizmo.detach(); objEdit = false; }
   if (moveMode && t !== 'posar') { moveMode = false; $('bMove').classList.remove('on'); }
   $('panel').classList.toggle('mini', t === 'corpo');      // no modo corpo, gaveta baixa pra deixar o círculo livre
@@ -4650,11 +4667,12 @@ async function doPublish(dr) {
 }
 // ---- navegação ----
 function cmOpen(view) {
+  crumb('abriu comunidade: ' + (view || CM.view));
   cmInit(); if (view) { CM.view = view; CM.stack = []; }
   $('comm').classList.add('on'); cmRender();
 }
 function cmClose() { $('comm').classList.remove('on'); }
-function cmPush(s) { CM.stack.push(s); $('cmBody').scrollTop = 0; cmRender(); }
+function cmPush(s) { crumb('comunidade › ' + (s && s.v)); CM.stack.push(s); $('cmBody').scrollTop = 0; cmRender(); }
 function cmBack() { CM.stack.pop(); cmRender(); }
 let cmRaf = 0;
 function cmRender() { if (cmRaf || !$('comm').classList.contains('on')) return; cmRaf = requestAnimationFrame(() => { cmRaf = 0; cmDraw(); fetchNames(); }); }
@@ -6268,6 +6286,7 @@ async function openProject(p) {
   hideHome(); select(null); setTab('posar');
 }
 function newProject(then) {
+  crumb('novo projeto');
   stopShow(false);
   exitPhotoView(); closeHandWin(true);
   while (chars.length > 1) removeChar(chars[chars.length - 1], true);
@@ -6354,11 +6373,12 @@ function homeNav() {
 // atualiza "Em alta" quando a comunidade terminar de carregar
 setInterval(() => { if ($('home').style.display === 'block' && !$('hmTrend').childElementCount && typeof CM !== 'undefined' && CM.pubs && CM.pubs.length) homeTrend(); }, 2000);
 function showHome() {
+  crumb('tela inicial');
   if (curProj && dirty) saveProject(true);
   $('mMenu').style.display = 'none'; closeHandWin(true); exitPhotoView();
   renderHome(); $('home').style.display = 'block'; startShow();
 }
-function hideHome() { stopShow(true); $('home').style.display = 'none'; setTimeout(() => { try { fabLabels(); } catch (e) {} }, 300); }
+function hideHome() { crumb('editor'); stopShow(true); $('home').style.display = 'none'; setTimeout(() => { try { fabLabels(); } catch (e) {} }, 300); }
 // ---------- Vitrine da tela inicial: boneco girando e trocando de pose ----------
 let show = null;
 const SHOW_POSES = () => Object.keys(PRESETS).filter(k => k !== 'Em pé');
@@ -6409,7 +6429,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && curProj && d
 addEventListener('visibilitychange', () => { if (!document.hidden) { try { applyTheme(); chars.forEach(buildDots); } catch (e) {} } });
 canvas.addEventListener('webglcontextrestored', () => { try { applyTheme(); chars.forEach(buildDots); } catch (e) {} });
 // folha de baixo (exportar, configurações, renomear)
-function openSheet(title, build) { $('shT').textContent = title; const b = $('shB'); b.innerHTML = ''; build(b); $('sheet').style.display = 'flex'; }
+function openSheet(title, build) { crumb('janela: ' + title); $('shT').textContent = title; const b = $('shB'); b.innerHTML = ''; build(b); $('sheet').style.display = 'flex'; }
 function closeSheet() { $('sheet').style.display = 'none'; }
 $('shX').onclick = closeSheet;
 $('sheet').addEventListener('pointerdown', e => { if (e.target.id === 'sheet') closeSheet(); });
@@ -6505,18 +6525,43 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v22';
+const APP_V = 'v23';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
 }
-function openBugReport() {
+function appState() {
+  const o = {};
+  try {
+    const comm = $('comm') && $('comm').classList.contains('on');
+    o.tela = comm ? 'comunidade:' + CM.view + (CM.stack.length ? '›' + CM.stack.map(x => x.v).join('›') : '') : $('home').style.display === 'block' ? 'inicio' : 'editor';
+    o.aba = tab; o.parte = selected; o.pers = chars.length; o.modelo = cur && cur.modelName;
+    o.modos = [rotMode && 'girar', lockMode && 'travar', pathOn && 'caminho', bodyDrag && 'corpo'].filter(Boolean).join(',');
+    o.tema = TH.mode; o.idioma = LANG; o.online = navigator.onLine; o.mem = navigator.deviceMemory || null;
+    o.qualidade = CFG.quality; o.tela_px = innerWidth + 'x' + innerHeight + '@' + devicePixelRatio;
+    o.logado = !!(CM.acct && !CM.acct.is_anonymous);
+  } catch (e) { o.erroEstado = String(e.message || e).slice(0, 100); }
+  return o;
+}
+function bugInfo() { const now = Date.now(); return { estado: appState(), passos: __pz.c.slice(-15).map(c => Math.round((now - c.t) / 1000) + 's atrás: ' + c.m), erros: __pz.e.slice(-5).map(e => ({ ...e, t: Math.round((now - e.t) / 1000) + 's atrás' })) }; }
+// erro aconteceu → oferece relatar (no máximo 1 vez por minuto)
+let errBarT = 0;
+addEventListener('pz-err', () => {
+  if (Date.now() - errBarT < 60000 || $('sheet').style.display === 'flex') return; errBarT = Date.now();
+  let bar = $('errBar'); if (!bar) { bar = document.createElement('div'); bar.id = 'errBar'; document.body.appendChild(bar); }
+  bar.innerHTML = `<span>${T('Algo deu errado.')}</span><button class="go">${T('Relatar')}</button><button class="x" aria-label="${T('Fechar')}">✕</button>`;
+  bar.querySelector('.go').onclick = () => { bar.remove(); openBugReport(true); };
+  bar.querySelector('.x').onclick = () => bar.remove();
+  setTimeout(() => bar.isConnected && bar.remove(), 12000);
+});
+function openBugReport(auto) {
   openSheet(T('Relatar problema'), b => {
+    if (auto && __pz.e.length) { const w = document.createElement('div'); w.className = 'setDesc'; w.style.cssText = 'background:color-mix(in srgb,#ff5c7a 14%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:10px'; w.textContent = T('O app anotou o erro e o que você fez antes dele. Só conte com suas palavras o que estava tentando fazer.'); b.appendChild(w); }
     const p = document.createElement('div'); p.className = 'setDesc'; p.textContent = T('Conte o que aconteceu e o que você estava fazendo na hora. O modelo do celular vai junto, pra ajudar a achar o erro.'); b.appendChild(p);
     const ta = document.createElement('textarea'); ta.maxLength = 1500; ta.rows = 6; ta.placeholder = T('Ex.: abri um projeto, toquei no braço e o app travou.');
     ta.style.cssText = 'width:100%;box-sizing:border-box;margin:12px 0 6px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;resize:vertical';
     b.appendChild(ta);
-    const dv = document.createElement('small'); dv.style.cssText = 'display:block;color:var(--mut);font-size:11.5px;margin-bottom:12px'; dv.setAttribute('data-raw', ''); dv.textContent = T('Vai junto') + ': ' + devInfo() + ' · ' + APP_V; b.appendChild(dv);
+    const dv = document.createElement('small'); dv.style.cssText = 'display:block;color:var(--mut);font-size:11.5px;margin-bottom:12px'; dv.setAttribute('data-raw', ''); dv.textContent = T('Vai junto') + ': ' + devInfo() + ' · ' + APP_V + ' · ' + T('tela, últimos passos no app e erros técnicos'); b.appendChild(dv);
     const go = document.createElement('button'); go.className = 'big'; go.textContent = T('Enviar'); b.appendChild(go);
     go.onclick = async () => {
       const txt = ta.value.trim();
@@ -6528,7 +6573,7 @@ function openBugReport() {
         cmInit();
         for (let i = 0; i < 60 && !(sb && CM.me); i++) { if (CM.off) break; await new Promise(r => setTimeout(r, 250)); }
         if (!sb || !CM.me) throw new Error('off');
-        const { error } = await sb.from('bug_reports').insert({ txt: txt.slice(0, 1500), device: devInfo(), app_v: APP_V, lang: (LANG || '').slice(0, 12) });
+        const { error } = await sb.from('bug_reports').insert({ txt: txt.slice(0, 1500), device: devInfo(), app_v: APP_V, lang: (LANG || '').slice(0, 12), info: bugInfo(), auto: !!auto });
         if (error) throw error;
         closeSheet(); toast(T('Obrigado! Seu relato chegou.'));
       } catch (e) {
@@ -6540,9 +6585,14 @@ function openBugReport() {
   });
 }
 async function loadBugs() {
-  try { CM.bugs = await sq(sb.from('bug_reports').select('id,user_id,txt,device,app_v,lang,done,created_at').eq('done', false).order('created_at', { ascending: false }).limit(200)); }
+  try { CM.bugs = await sq(sb.from('bug_reports').select('id,user_id,txt,device,app_v,lang,done,created_at,info,auto').eq('done', false).order('created_at', { ascending: false }).limit(200)); }
   catch (e) { CM.bugs = []; toast(T('Não foi possível carregar')); }
   cmRender();
+}
+function bugDetails(i) {
+  const st = i.estado || {}, er = (i.erros || [])[0];
+  const head = [st.tela && '📍 ' + st.tela, st.aba && 'aba ' + st.aba, st.parte && 'parte ' + st.parte].filter(Boolean).join(' · ');
+  return `<div class="bugInfo">${head ? `<small data-raw>${esc(head)}</small>` : ''}${er ? `<small data-raw class="bErr">⚠️ ${esc(er.m)}</small>` : ''}<details><summary>${T('Detalhes técnicos')}</summary><pre data-raw>${esc(JSON.stringify(i, null, 1))}</pre></details></div>`;
 }
 function drawBugs(B) {
   if (!SB_ON || !sb) { B.appendChild(emptyBox('Só funciona no app publicado')); return; }
@@ -6551,7 +6601,7 @@ function drawBugs(B) {
   const rf = H('button', 'pbtn ghost wide', T('Atualizar')); rf.onclick = () => { CM.bugs = null; cmRender(); }; B.appendChild(rf);
   if (!CM.bugs.length) { B.appendChild(emptyBox('Nenhum problema relatado', 'Quando alguém usar Ajustes › Relatar problema, aparece aqui.')); return; }
   for (const g of CM.bugs) {
-    const c = H('div', 'modCard', `<b data-raw>🐞 ${esc(nameOf(g.user_id))}</b><small>${ago(Date.parse(g.created_at))} · <span data-raw>${esc(g.app_v || '')} · ${esc(g.lang || '')}</span></small><p data-raw style="margin:8px 0;white-space:pre-wrap;font-size:14px">${esc(g.txt)}</p><small data-raw style="opacity:.7">${esc(g.device || '')}</small>`);
+    const c = H('div', 'modCard', `<b data-raw>🐞 ${esc(nameOf(g.user_id))}</b><small>${ago(Date.parse(g.created_at))} · <span data-raw>${esc(g.app_v || '')} · ${esc(g.lang || '')}</span></small><p data-raw style="margin:8px 0;white-space:pre-wrap;font-size:14px">${esc(g.txt)}</p><small data-raw style="opacity:.7">${esc(g.device || '')}</small>${g.info ? bugDetails(g.info) : ''}`);
     const ok = H('button', 'pbtn ghost', T('Resolvido ✓'));
     ok.onclick = async () => { ok.disabled = true; try { const { error } = await sb.from('bug_reports').update({ done: true }).eq('id', g.id); if (error) throw error; CM.bugs = CM.bugs.filter(x => x.id !== g.id); toast(T('Marcado como resolvido')); cmRender(); } catch (e) { ok.disabled = false; toast(T('Não deu certo. Tente de novo.')); } };
     c.appendChild(ok); B.appendChild(c);
