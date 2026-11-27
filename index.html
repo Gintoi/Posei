@@ -1513,21 +1513,24 @@ function setRotMode(on, quiet) {
   if (!quiet) toast(on ? T('Modo girar: arraste uma parte pra girar') : T('Modo mover'));
 }
 $('bRot').onclick = () => setRotMode(!rotMode);
+// eixo de "girar/virar" de cada parte (índice em [x,y,z])
+const TWIST_AX = { spine_01:1, spine_02:1, spine_03:1, neck_01:1, Head:1, clavicle:1, upperarm:1, lowerarm:0, hand:1, thigh:1, foot:2 };
 function rotStep(dx, dy) {
-  const n = rdrag.n, k = 0.012 * phys.sens / 100;
-  if (n === '__todo') {
-    cur.yaw = (((cur.yaw || 0) + dx * k * R2D) + 540) % 360 - 180;
+  const n = rdrag.n, k = 0.6 * phys.sens / 100;           // graus por pixel, só movimento pro lado
+  if (n === '__todo' || n === 'pelvis') {
+    cur.yaw = (((cur.yaw || 0) + dx * k) + 540) % 360 - 180;
     applyBone('pelvis'); model.updateMatrixWorld(true); return;
   }
-  const b = bones[n]; if (!b) return;
-  model.updateMatrixWorld(true);
-  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
-  const rw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * k)
-    .multiply(new THREE.Quaternion().setFromAxisAngle(right, dy * k));
-  const pw = b.parent.getWorldQuaternion(new THREE.Quaternion());
-  const nl = pw.clone().invert().multiply(rw).multiply(pw).multiply(b.quaternion);
-  commitAng(n, localToAnat(n, nl));
-  if (n === 'pelvis') rootChanged();
+  const base = n.replace(/_[lr]$/, ''), ax = TWIST_AX[base];
+  if (ax == null) return;
+  const sg = /_r$/.test(n) ? -1 : 1;
+  // tronco: divide o giro entre as 3 partes da coluna, pra virar mais sem quebrar
+  const list = /^spine_0[123]$/.test(n) ? ['spine_01', 'spine_02', 'spine_03'] : [n];
+  for (const m of list) {
+    const a = (ang[m] || [0, 0, 0]).slice();
+    a[ax] += dx * k * sg / list.length;
+    commitAng(m, a);
+  }
   model.updateMatrixWorld(true);
 }
 // ---------- Arrastar pelo corpo: tocar em qualquer lugar da parte ----------
