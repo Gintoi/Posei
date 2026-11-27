@@ -338,6 +338,26 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Falar com a gente|Contact us|Contáctanos|お問い合わせ|문의하기
+Relatar problema|Report a problem|Reportar un problema|問題を報告|문제 신고
+Conte o que aconteceu e o que você estava fazendo na hora. O modelo do celular vai junto, pra ajudar a achar o erro.|Tell us what happened and what you were doing. Your phone model is sent too, to help find the bug.|Cuenta qué pasó y qué estabas haciendo. El modelo del teléfono se envía también, para ayudar a encontrar el error.|何が起きたか、その時何をしていたかを書いてください。原因を探すため端末の機種も送信されます。|무슨 일이 있었는지, 그때 무엇을 하고 있었는지 알려 주세요. 오류를 찾기 위해 휴대폰 기종도 함께 전송돼요.
+Ex.: abri um projeto, toquei no braço e o app travou.|E.g.: I opened a project, tapped the arm and the app froze.|Ej.: abrí un proyecto, toqué el brazo y la app se congeló.|例：プロジェクトを開いて腕をタップしたら固まった。|예: 프로젝트를 열고 팔을 눌렀더니 앱이 멈췄어요.
+Vai junto|Also sent|También se envía|一緒に送信|함께 전송
+Escreva o que aconteceu|Write what happened|Escribe qué pasó|何が起きたか書いてください|무슨 일인지 적어 주세요
+Relatos só funcionam no app publicado|Reports only work in the published app|Los reportes solo funcionan en la app publicada|報告は公開版アプリでのみ使えます|신고는 배포된 앱에서만 작동해요
+Sem internet. Tente de novo quando conectar.|No internet. Try again when you're connected.|Sin internet. Inténtalo de nuevo al conectarte.|インターネットに接続されていません。接続後にもう一度。|인터넷이 없어요. 연결되면 다시 시도하세요.
+Enviando…|Sending…|Enviando…|送信中…|보내는 중…
+Obrigado! Seu relato chegou.|Thanks! Your report was received.|¡Gracias! Recibimos tu reporte.|ありがとう！報告が届きました。|고마워요! 신고가 접수됐어요.
+Muitos relatos seguidos. Espere um pouco.|Too many reports in a row. Wait a bit.|Demasiados reportes seguidos. Espera un poco.|続けて送りすぎです。少し待ってください。|연속으로 너무 많이 보냈어요. 잠시 기다려 주세요.
+Não deu pra enviar agora. Tente de novo.|Couldn't send right now. Try again.|No se pudo enviar ahora. Inténtalo de nuevo.|今は送信できませんでした。もう一度お試しください。|지금은 보낼 수 없어요. 다시 시도하세요.
+Problemas|Problems|Problemas|問題|문제
+Atualizar|Refresh|Actualizar|更新|새로고침
+Nenhum problema relatado|No problems reported|No hay problemas reportados|報告された問題はありません|신고된 문제가 없어요
+Quando alguém usar Ajustes › Relatar problema, aparece aqui.|When someone uses Settings › Report a problem, it shows up here.|Cuando alguien use Ajustes › Reportar un problema, aparece aquí.|誰かが設定 › 問題を報告を使うとここに表示されます。|누군가 설정 › 문제 신고를 사용하면 여기에 나타나요.
+Resolvido ✓|Resolved ✓|Resuelto ✓|解決済み ✓|해결됨 ✓
+Marcado como resolvido|Marked as resolved|Marcado como resuelto|解決済みにしました|해결됨으로 표시했어요
+Não deu certo. Tente de novo.|That didn't work. Try again.|No funcionó. Inténtalo de nuevo.|うまくいきませんでした。もう一度。|실패했어요. 다시 시도하세요.
+Só funciona no app publicado|Only works in the published app|Solo funciona en la app publicada|公開版アプリでのみ使えます|배포된 앱에서만 작동해요
 Ligue o Girar|Turn on Twist|Activa Girar|回転をオン|회전 켜기
 Toque no botão Girar (a setinha redonda do lado) e arraste a cabeça. Com ele ligado, a parte gira em vez de mover.|Tap the Twist button (the round arrow on the side) and drag the head. While it is on, parts turn instead of moving.|Toca el botón Girar (la flecha redonda al lado) y arrastra la cabeza. Con él activado, la parte gira en vez de moverse.|横の丸い矢印「回転」をタップして頭をドラッグ。オンの間はパーツが動かずに回転します。|옆의 둥근 화살표 '회전' 버튼을 누르고 머리를 드래그하세요. 켜져 있으면 부위가 이동 대신 회전해요.
 Mensagens|Messages|Mensajes|メッセージ|메시지
