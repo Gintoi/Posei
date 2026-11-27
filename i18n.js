@@ -338,6 +338,17 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+travado|locked|bloqueado|ロック|잠김
+destravado|unlocked|desbloqueado|ロック解除|잠금 해제
+Toque numa parte pra travar ou destravar|Tap a body part to lock or unlock it|Toca una parte para bloquear o desbloquear|部位をタップしてロック/解除|부위를 눌러 잠그거나 풀기
+Cadeado desligado|Lock mode off|Candado desactivado|ロックモード終了|잠금 모드 끔
+toque no cadeado pra soltar|tap the lock to release|toca el candado para soltar|鍵をタップで解除|자물쇠를 눌러 풀기
+Tronco|Torso|Torso|胴体|몸통
+Cabeça|Head|Cabeza|頭|머리
+Braço esquerdo|Left arm|Brazo izquierdo|左腕|왼팔
+Braço direito|Right arm|Brazo derecho|右腕|오른팔
+Perna esquerda|Left leg|Pierna izquierda|左脚|왼다리
+Perna direita|Right leg|Pierna derecha|右脚|오른다리
 Bolinha grande: dedo todo · pequenas: cada junta · fundo: girar|Big dot: whole finger · small: each joint · background: rotate|Punto grande: dedo entero · pequeños: cada articulación · fondo: girar|大きい点:指全体・小さい点:各関節・背景:回転|큰 점: 손가락 전체 · 작은 점: 각 관절 · 배경: 회전
 Sol|Sun|Sol|太陽|태양
 atrás|behind|detrás|後ろ|뒤
