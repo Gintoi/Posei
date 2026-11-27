@@ -1782,7 +1782,7 @@ const DRAG = {
 // dobradiças (cotovelo/joelho): eixo e sinal da dobra
 const HINGE = { calf_l:[0,1], calf_r:[0,1], lowerarm_l:[1,-1], lowerarm_r:[1,1] };
 const _bp = new THREE.Vector3(), _ep = new THREE.Vector3(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
-const _pw = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _qid = new THREE.Quaternion();
+const _pw = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _qid = new THREE.Quaternion(), _qt = new THREE.Quaternion();
 
 function aimBone(name, effBone, target, maxStep = 0.5) {
   const b = bones[name];
@@ -1792,7 +1792,7 @@ function aimBone(name, effBone, target, maxStep = 0.5) {
   if (_v1.lengthSq() < 1e-8 || _v2.lengthSq() < 1e-8) return;
   _qr.setFromUnitVectors(_v1.normalize(), _v2.normalize());
   const a = 2 * Math.acos(Math.min(1, Math.abs(_qr.w)));
-  if (a > maxStep) _qr.copy(_qid).slerp(_qr, maxStep / a);
+  if (a > maxStep) { _qt.copy(_qr); _qr.copy(_qid).slerp(_qt, maxStep / a); }
   b.parent.getWorldQuaternion(_pw);
   const nl = _pw.clone().invert().multiply(_qr).multiply(_pw).multiply(b.quaternion);
   commitAng(name, localToAnat(name, nl));
@@ -5762,6 +5762,31 @@ function fitPhotoPose(W) {
   pins = keep; capturePins();
   return Rt;
 }
+// braço escondido atrás do outro (detector chuta errado): abraça as costas do parceiro
+function hugArms(cA, pA, cB, pB) {
+  const vis = (P, i) => P.N[i].visibility ?? 1;
+  const backOf = c => { activate(c); model.updateMatrixWorld(true);
+    return { sp: bpos('spine_03'), nk: bpos('neck_01'), bk: hipFwd().negate() }; };
+  const fix = (c, P, o) => {
+    const B = backOf(o); activate(c); model.updateMatrixWorld(true);
+    let did = false;
+    for (const [s, e, w] of [['l', 13, 15], ['r', 14, 16]]) {
+      const hp = bpos('hand_' + s), sh = bpos('upperarm_' + s);
+      const near = Math.min(hp.distanceTo(B.sp), hp.distanceTo(B.nk));
+      if (vis(P, e) > 0.35 && vis(P, w) > 0.35 && near < 0.22) continue;   // mão já está no outro
+      const side = sh.clone().sub(bpos('pelvis')); side.y = 0; side.normalize();
+      const hi = hp.y > sh.y;   // mão pra cima: vai no ombro/nuca do outro; senão, meio das costas
+      const t = B.sp.clone().lerp(B.nk, hi ? 0.85 : 0.2).addScaledVector(B.bk, hi ? 0.06 : 0.11).addScaledVector(side, hi ? 0.05 : 0.08);
+      for (const n of ['upperarm_' + s, 'lowerarm_' + s]) { ang[n] = [0, 0, 0]; applyBone(n); }
+      for (let k = 0; k < 3; k++) solveIK('hand_' + s, ['lowerarm_' + s, 'upperarm_' + s], t);
+      did = true;
+    }
+    if (did) { model.updateMatrixWorld(true); capturePins(); }
+  };
+  const col0 = collideOn; collideOn = false;
+  fix(cB, pB, cA); fix(cA, pA, cB); activate(cA);
+  collideOn = col0;
+}
 // gira o personagem ativo (no lugar) até o corpo olhar pra direção t
 function hipFwd() {
   model.updateMatrixWorld(true);
@@ -5869,7 +5894,7 @@ async function poseFromRef(i) {
     if (close) faceDir(Rt.clone().negate());
     capturePins();
     activate(main);
-    if (close) { faceDir(Rt); capturePins(); }
+    if (close) { faceDir(Rt); capturePins(); hugArms(main, p0, o, p1); }
     msg = T('Achei 2 pessoas: posei os dois personagens.');
   }
   buildPanel();
@@ -6575,7 +6600,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v26';
+const APP_V = 'v27';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
