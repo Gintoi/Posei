@@ -511,6 +511,45 @@
   .terms{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5;opacity:.85} .terms li{margin-bottom:6px} .rulesOk{color:#4cd08a;font-weight:700;text-align:center;margin-top:14px} .rules .pbtn{margin-top:14px}
   .acctBox{display:flex;flex-direction:column;gap:8px;margin:22px 0 30px;padding-top:16px;border-top:1px solid var(--line)} .delIn{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit;font-size:16px;margin:4px 0 10px;box-sizing:border-box}
   .bodyChk{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;font-size:14px;line-height:1.35} .bodyChk .ok{color:#4cd08a} .bodyChk .bad{color:#ff6b6b} .bodyChk .warn{color:#f2c14b}
+  /* ---- editar perfil (novo) ---- */
+  .edForm{padding-bottom:8px} .edForm svg{margin:0;flex:none}
+  .edHero{position:relative;margin:-2px -10px 54px}
+  .edCover{display:block;width:100%;height:150px;border:0;border-radius:0 0 26px 26px;position:relative;cursor:pointer;background-size:cover!important}
+  .edChip{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#0008;color:#fff;font-weight:700;font-size:13px;backdrop-filter:blur(6px)}
+  .edX{position:absolute;width:30px;height:30px;border-radius:50%;border:0;background:#0009;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+  .edXc{right:12px;top:12px}
+  .edAvW{position:absolute;left:18px;bottom:-46px}
+  .edAv{border:0;padding:4px;border-radius:50%;background:linear-gradient(135deg,#FFC93D,#FF7A59,#B69CFF);display:block}
+  .edAv .av{display:flex;border:4px solid var(--bg);box-sizing:content-box}
+  .edCamB{position:absolute;right:-2px;bottom:4px;width:34px;height:34px;border-radius:50%;border:3px solid var(--bg);background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;padding:0}
+  .edXa{left:-4px;top:-2px;width:26px;height:26px}
+  .edCard{background:var(--card);border-radius:20px;padding:14px 14px 10px;margin:0 0 12px;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 5%,transparent)}
+  .edCard h4{margin:0 0 6px;font-family:'Bricolage Grotesque',system-ui;font-size:16px}
+  .edCard label{display:flex;justify-content:space-between;margin:10px 0 5px}
+  .edCard .bioN{font-size:11.5px}
+  .edCard input,.edCard textarea{background:var(--soft);border-color:transparent}
+  .edBgRow{display:flex;gap:12px;align-items:center;margin:6px 0 10px}
+  .edBgTh{width:58px;height:92px;flex:none;border-radius:14px;border:0;background-size:cover!important;cursor:pointer}
+  .edBgTh.none{background:repeating-linear-gradient(45deg,var(--soft) 0 8px,color-mix(in srgb,var(--ink) 6%,var(--soft)) 8px 16px)!important}
+  .edBgTx{display:flex;flex-direction:column;gap:3px} .edBgTx small{color:var(--mut);font-size:12.5px}
+  .edBgBt{display:flex;gap:8px;margin-bottom:4px} .edBgBt .pbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;border-radius:14px;padding:10px;max-width:none}
+  .edCard .cols{gap:10px;padding:4px 0 6px} .edCard .cols button{width:36px;height:36px;border:3px solid var(--card);box-shadow:0 0 0 2px transparent}
+  .edCard .cols button.on{border-color:var(--card);box-shadow:0 0 0 2.5px var(--ink)}
+  .edLk{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:0 0 0 12px;margin-bottom:8px;color:var(--mut)}
+  .edLk input{margin:0!important;background:transparent!important;border:0!important;padding-left:0!important}
+  .edSw{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px!important;color:var(--ink)!important;font-size:14px!important;cursor:pointer}
+  .edSw span{display:flex;flex-direction:column;gap:2px} .edSw small{color:var(--mut);font-size:12.5px}
+  .edSw input{appearance:none;-webkit-appearance:none;width:50px!important;height:30px;flex:none;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 18%,transparent)!important;border:0!important;position:relative;margin:0!important;padding:0!important;transition:background .2s}
+  .edSw input::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+  .edSw input:checked{background:var(--ac)!important} .edSw input:checked::after{transform:translateX(20px)}
+  .edSaveW{position:sticky;bottom:-18px;z-index:3;margin:14px 0 4px;padding-top:6px}
+  .edBgBt .pbtn b{flex:none;font-weight:700}
+  .edSave{box-shadow:0 8px 24px color-mix(in srgb,var(--ac) 35%,transparent)}
+  .chkRow input{width:auto!important}
+  .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .av{overflow:hidden}
+  .pcover.img::after{display:none}
+  #cmBody.hasBg{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--pbg) center/cover no-repeat}
   .chkRow{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:2px 0 12px} .chkRow input{margin-top:3px} .modMsg a{color:var(--ac);word-break:break-all}
   #cmBell{position:relative;font-size:17px} #cmBell[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:2px;right:0;min-width:16px;height:16px;border-radius:8px;background:#ff4d79;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 3px}
   .ntRow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 6px;color:inherit;font:inherit} .ntRow.new{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:12px} .ntRow div{display:flex;flex-direction:column;gap:2px;font-size:14px;min-width:0;flex:1} .ntRow span{white-space:normal;overflow-wrap:anywhere} .ntRow small{opacity:.6;font-size:12px}
@@ -4112,9 +4151,33 @@ async function fetchNames() {
   try { const ps = await CM.user.profiles(ids); let ch = false; for (const id of ids) { const n = (ps[id] && ps[id].name) || ''; if (n) { CM.names[id] = n; ch = true; } else CM.names[id] = null; } if (ch) cmRender(); } catch (e) { }
 }
 const AV_COL = ['#FF7A59', '#ff5c7a', '#3dbd8b', '#ffb03d', '#3d8bff', '#b56bff', '#ff7b3d', '#2fc3c9'];
+// fotos do perfil: só aceitamos imagens da pasta da própria pessoa no nosso servidor
+const profImg = (u, uid) => typeof u === 'string' && u.startsWith(SB_URL + '/storage/v1/object/public/img/' + uid + '/') && /^[^"'<>()\s]+$/.test(u) ? u : '';
 function avatar(uid, size = 34) {
   const pr = profOf(uid), n = nameOf(uid), col = /^#[0-9a-f]{6}$/i.test(pr.color || '') ? pr.color : AV_COL[[...uid].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COL.length];
-  return `<span class="av" style="width:${size}px;height:${size}px;background:${col};font-size:${size * 0.42}px">${esc((n[0] || '?').toUpperCase())}</span>`;
+  const im = profImg(pr.av, uid);
+  return `<span class="av" style="width:${size}px;height:${size}px;background:${col};font-size:${size * 0.42}px">${im ? `<img alt="" loading="lazy" src="${im}">` : esc((n[0] || '?').toUpperCase())}</span>`;
+}
+// escolhe uma imagem, corta no formato certo e manda pro servidor
+const PIMG = { av: [400, 400], cover: [1200, 450], bg: [720, 1280] };
+function pickProfImg(kind) {
+  return new Promise(res => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return res(null);
+      toast(T('Enviando imagem…'));
+      try {
+        const url = URL.createObjectURL(f), img = new Image(); img.src = url; await img.decode();
+        const [W, Hh] = PIMG[kind], r = Math.max(W / img.naturalWidth, Hh / img.naturalHeight), sw = W / r, sh = Hh / r;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+        cv.getContext('2d').drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, W, Hh); URL.revokeObjectURL(url);
+        const u = await upImg(cv.toDataURL('image/jpeg', 0.85));
+        if (!profImg(u, CM.me)) { toast(T('Não deu pra enviar a imagem. Tente de novo.')); return res(null); }
+        res(u);
+      } catch (e) { toast(T('Não deu pra abrir essa imagem')); res(null); }
+    };
+    inp.click();
+  });
 }
 // ---- inicia a conexão (uma vez) ----
 // ---- banco protegido: cada pessoa só mexe na própria "pasta"; o dono do app modera ----
@@ -4279,7 +4342,7 @@ async function sbLoad1() {
     sq(sb.from('follows').select('user_id,target,created_at').limit(5000)),
     sq(sb.from('comments').select('id,art_id,user_id,txt,created_at').order('created_at', { ascending: false }).limit(3000)),
     sq(sb.from('chat').select('id,room,user_id,txt,created_at').gt('created_at', new Date(Date.now() - wk).toISOString()).order('created_at', { ascending: false }).limit(600)),
-    sq(sb.from('profiles').select('id,name,bio,color,com,com_txt,links,terms_v,since,updated_at').limit(3000)),
+    sq(sb.from('profiles').select('id,name,bio,color,com,com_txt,links,terms_v,since,updated_at,avatar,cover,bg').limit(3000)),
     sq(sb.from('bans').select('user_id,why,at')),
     sq(sb.from('admins').select('user_id')),
     sq(sb.from('mod_ok').select('target')),
@@ -4302,7 +4365,7 @@ async function sbLoad1() {
   for (const c of cmts) put('cmts', c.user_id, c.id, { a: c.art_id, txt: c.txt, t: ms(c.created_at) });
   for (const c of chat) put('chat', c.user_id, c.id, { r: c.room, txt: c.txt, t: ms(c.created_at) });
   CM.raw = raw;
-  CM.profList = profs.map(p => ({ id: p.id, bio: p.bio, links: p.links, color: p.color || undefined, com: p.com, comTxt: p.com_txt, lt: ms(p.updated_at) }));
+  CM.profList = profs.map(p => ({ id: p.id, bio: p.bio, links: p.links, color: p.color || undefined, com: p.com, comTxt: p.com_txt, av: p.avatar || undefined, cover: p.cover || undefined, bg: p.bg || undefined, lt: ms(p.updated_at) }));
   for (const p of profs) CM.names[p.id] = p.name || null;
   CM.admins = new Set(adms.map(a => a.user_id));
   CM.ban = {}; for (const b of bans) CM.ban[b.user_id] = { why: b.why, t: ms(b.at) };
@@ -4397,7 +4460,7 @@ const sbDoc = path => {
       for (const id of now) if (!have.has(id)) await sq(sb.from('saves').insert({ art_id: id }));
       for (const id of have) if (!now.has(id)) await sq(sb.from('saves').delete().eq('user_id', CM.me).eq('art_id', id));
     } else if (a === 'pr' && b === CM.me) {
-      await sq(sb.from('profiles').update({ ...(v.name ? { name: v.name } : {}), bio: v.bio || '', links: (v.links || []).filter(l => /^https:\/\//.test(l)).slice(0, 5), color: v.color || null, com: !!v.com, com_txt: v.comTxt || '' }).eq('id', CM.me));
+      await sq(sb.from('profiles').update({ ...(v.name ? { name: v.name } : {}), bio: v.bio || '', links: (v.links || []).filter(l => /^https:\/\//.test(l)).slice(0, 5), color: v.color || null, com: !!v.com, com_txt: v.comTxt || '', avatar: v.av || null, cover: v.cover || null, bg: v.bg || null }).eq('id', CM.me));
     } else if (a === 'mod' && b === 'ban') {
       const now = v.u || {}, have = CM.ban || {};
       for (const u of Object.keys(now)) if (!have[u]) await rpc('ban_user', { u, why: String((now[u] && now[u].why) || now[u] || '').slice(0, 200) });
@@ -4725,7 +4788,7 @@ function cmDraw() {
   if (top && top.v === 'chat' && CM.chatFoc) CM.chatFocus = true;
   if (!top || top.v !== 'chat') B.onscroll = null;
   { let cs = 0; try { cs = +localStorage.getItem('chatSeen') || 0; } catch (e) { } if (top && top.v === 'chat') { try { localStorage.setItem('chatSeen', Date.now()); } catch (e) { } cs = Date.now(); } $('cmChat').dataset.n = CM.chat.some(m => m.t > cs && m.u !== CM.me) ? '1' : ''; }
-  B.innerHTML = '';
+  B.innerHTML = ''; B.classList.remove('hasBg'); B.style.removeProperty('--pbg');
   $('cmBack').style.display = top ? 'flex' : 'none';
   $('comm').classList.toggle('imm', !!(top && top.v === 'item'));
   $('cmBell').dataset.n = (top && top.v === 'notif') ? '' : (notifs().filter(n => n.t > ntSeen()).length || '');
@@ -4821,7 +4884,9 @@ function drawProfile(B, uid) {
   $('cmTitle').textContent = me ? T('Perfil') : nameOf(uid);
   const used = CM.gets.filter(g => g.a === uid && g.u !== uid);
   const LV = lvlOf(xpOf(uid)), cov = /^#[0-9a-f]{6}$/i.test(pr.color || '') ? pr.color : '#FF7A59';
-  const hd = H('div', 'phead phead2', `<div class="pcover" style="background:linear-gradient(120deg,#B69CFF,${cov} 58%,#FF8FB1)"></div><div class="pav">${avatar(uid, 84)}</div>
+  const cvI = profImg(pr.cover, uid), bgI = profImg(pr.bg, uid);
+  if (bgI) { B.classList.add('hasBg'); B.style.setProperty('--pbg', `url("${bgI}")`); }
+  const hd = H('div', 'phead phead2', `<div class="pcover${cvI ? ' img' : ''}" style="background:${cvI ? `url(&quot;${cvI}&quot;) center/cover` : `linear-gradient(120deg,#B69CFF,${cov} 58%,#FF8FB1)`}"></div><div class="pav">${avatar(uid, 84)}</div>
     <div class="pnm"><h3 data-raw>${esc(nameOf(uid))}</h3><span class="lvlp">${T('Nível')} ${LV.l}</span>${mine.length ? '<span class="badge">' + T('Criador') + '</span>' : ''}</div>
     <p data-raw>${esc(pr.bio || (me ? T('Toque em Editar perfil pra escrever sua bio.') : ''))}</p>
     <div class="plinks"></div>
@@ -4860,7 +4925,7 @@ function drawProfile(B, uid) {
 function drawTop(B, s) {
   if (s.v === 'item') return drawItem(B, CM.pubs.find(p => p.id === s.id));
   if (s.v === 'prof') { return drawProfile(B, s.uid); }
-  if (s.v === 'edit') return drawEdit(B);
+  if (s.v === 'edit') return drawEdit(B, s);
   if (s.v === 'newpub') return drawNewPub(B);
   if (s.v === 'newart') return drawNewArt(B);
   if (s.v === 'chat') return drawChat(B);
@@ -4908,19 +4973,57 @@ function drawItem(B, p) {
   if (sim.length) { B.appendChild(H('div', 'cmH', 'Mais parecidos')); B.appendChild(masonry(sim)); }
   if (main.children.length === 0) main.remove();
 }
-function drawEdit(B) {
-  $('cmTitle').textContent = 'Editar perfil';
-  const pr = profOf(CM.me), f = H('div', 'form');
-  f.innerHTML = (SB_ON ? `<label>Seu nome</label><input class="nmIn" maxlength="30" placeholder="Como quer ser chamado">` : '') + `<label>Bio</label><textarea maxlength="200" rows="3" placeholder="Fale de você e do que você cria"></textarea>
-    <label>Links (Instagram, X, site…)</label><input type="url" placeholder="instagram.com/seunome"><input type="url" placeholder="x.com/seunome"><input type="url" placeholder="seusite.com">
-    <label>Cor do perfil</label><div class="cols">${AV_COL.map(c => `<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>
-    <label class="chkRow"><input type="checkbox" class="comChk"> <span>🟢 Comissões abertas (aceito pedidos de desenho)</span></label><input class="comTxt" maxlength="60" placeholder="Ex.: a partir de R$ 30 · chame no Instagram">
+function drawEdit(B, st = {}) {
+  $('cmTitle').textContent = T('Editar');
+  const pr = profOf(CM.me), f = H('div', 'form edForm');
+  // o que a pessoa já mudou fica guardado aqui, pra não sumir quando a tela redesenha
+  const D = st.d || (st.d = { av: profImg(pr.av, CM.me), cover: profImg(pr.cover, CM.me), bg: profImg(pr.bg, CM.me), col: pr.color || '', name: CM.names[CM.me] || '', bio: pr.bio || '', links: (pr.links || []).slice(0, 3), com: !!pr.com, comTxt: pr.comTxt || '' });
+  let av = D.av, cover = D.cover, bg = D.bg;
+  const keep = () => { Object.assign(D, { av, cover, bg, col, bio: ta.value, links: [...ins].map(i => i.value), com: chk.checked, comTxt: ctx.value }); if (nm) D.name = nm.value; };
+  const cam = svgI('<path d="M3 8.5h3.2L8 6h8l1.8 2.5H21V19H3z"/><circle cx="12" cy="13.2" r="3.6"/>', 18), x = svgI('<path d="M6 6l12 12M18 6L6 18"/>', 14);
+  const LK = [['instagram.com/seunome', '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>'], ['x.com/seunome', '<path d="M5 4l14 16M19 4L5 20"/>'], ['seusite.com', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>']];
+  f.innerHTML = (SB_ON ? `<div class="edHero"><button class="edCover" type="button"><span class="edChip">${cam}${T('Trocar capa')}</span></button><button class="edX edXc" type="button" aria-label="${T('Tirar capa')}">${x}</button>
+      <div class="edAvW"><button class="edAv" type="button"></button><button class="edCamB" type="button" aria-label="${T('Trocar foto')}">${cam}</button><button class="edX edXa" type="button" aria-label="${T('Tirar foto')}">${x}</button></div></div>` : '') +
+    `<div class="edCard"><h4>${T('Sobre você')}</h4>${SB_ON ? `<label>${T('Seu nome')}</label><input class="nmIn" maxlength="30" placeholder="${T('Como quer ser chamado')}">` : ''}
+      <label>Bio <small class="bioN"></small></label><textarea maxlength="200" rows="3" placeholder="${T('Fale de você e do que você cria')}"></textarea></div>` +
+    (SB_ON ? `<div class="edCard"><h4>${T('Fundo do perfil')}</h4><div class="edBgRow"><button class="edBgTh" type="button"></button><div class="edBgTx"><b class="edBgS"></b><small>${T('Aparece atrás do seu perfil, bem clarinho.')}</small></div></div>
+      <div class="edBgBt"><button class="pbtn ghost edBgPick" type="button"></button><button class="pbtn ghost edBgDel" type="button">${T('Tirar')}</button></div></div>` : '') +
+    `<div class="edCard"><h4>${T('Cor de destaque')}</h4><div class="cols">${AV_COL.map(c => `<button type="button" data-c="${c}" style="background:${c}"></button>`).join('')}</div></div>
+    <div class="edCard"><h4>${T('Links')}</h4>${LK.map(l => `<div class="edLk">${svgI(l[1], 18)}<input type="url" placeholder="${l[0]}"></div>`).join('')}</div>
+    <div class="edCard"><label class="edSw"><span><b>🟢 ${T('Comissões abertas')}</b><small>${T('Aceito pedidos de desenho')}</small></span><input type="checkbox" class="comChk"></label><input class="comTxt" maxlength="60" placeholder="${T('Ex.: a partir de R$ 30 · chame no Instagram')}"></div>
     <small class="note">${SB_ON ? T('Cada nome é único. Combine pagamentos fora do app, com cuidado.') : T('Seu nome e foto vêm da sua conta. No app de verdade, da conta Google. Combine pagamentos fora do app, com cuidado.')}</small>`;
-  const ta = f.querySelector('textarea'), ins = f.querySelectorAll('input[type=url]'), nm = f.querySelector('.nmIn'); if (nm) nm.value = CM.names[CM.me] || ''; ta.value = pr.bio || ''; (pr.links || []).forEach((u, i) => { if (ins[i]) ins[i].value = u; });
-  f.querySelector('.comChk').checked = !!pr.com; f.querySelector('.comTxt').value = pr.comTxt || '';
-  let col = pr.color || ''; const cb = f.querySelectorAll('.cols button'); const mark = () => cb.forEach(b => b.classList.toggle('on', b.dataset.c === col)); mark();
-  cb.forEach(b => b.onclick = () => { col = b.dataset.c; mark(); });
-  const sv = H('button', 'pbtn wide', 'Salvar'); sv.onclick = async () => {
+  const ta = f.querySelector('textarea'), ins = f.querySelectorAll('input[type=url]'), nm = f.querySelector('.nmIn'); if (nm) nm.value = D.name; ta.value = D.bio; D.links.forEach((u, i) => { if (ins[i]) ins[i].value = u || ''; });
+  f.addEventListener('input', () => keep()); f.addEventListener('change', () => keep());
+  const bioN = () => { f.querySelector('.bioN').textContent = ta.value.length + '/200'; }; ta.oninput = bioN; bioN();
+  const chk = f.querySelector('.comChk'), ctx = f.querySelector('.comTxt'); chk.checked = D.com; ctx.value = D.comTxt;
+  const comV = () => { ctx.style.display = chk.checked ? '' : 'none'; }; chk.onchange = comV; comV();
+  let col = D.col; const cb = f.querySelectorAll('.cols button');
+  function paint() {
+    keep();
+    cb.forEach(b => b.classList.toggle('on', b.dataset.c === col));
+    if (!SB_ON) return;
+    const c = /^#[0-9a-f]{6}$/i.test(col) ? col : AV_COL[[...CM.me].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AV_COL.length], n = (nm && nm.value.trim()) || nameOf(CM.me);
+    f.querySelector('.edCover').style.background = cover ? `url("${cover}") center/cover` : `linear-gradient(120deg,#B69CFF,${/^#[0-9a-f]{6}$/i.test(col) ? col : '#FF7A59'} 58%,#FF8FB1)`;
+    f.querySelector('.edAv').innerHTML = `<span class="av" style="width:92px;height:92px;background:${c};font-size:38px">${av ? `<img alt="" src="${av}">` : esc((n[0] || '?').toUpperCase())}</span>`;
+    f.querySelector('.edXc').style.display = cover ? '' : 'none'; f.querySelector('.edXa').style.display = av ? '' : 'none';
+    f.querySelector('.edBgTh').style.background = bg ? `url("${bg}") center/cover` : '';
+    f.querySelector('.edBgTh').classList.toggle('none', !bg);
+    f.querySelector('.edBgS').textContent = bg ? T('Imagem escolhida') : T('Sem imagem');
+    f.querySelector('.edBgPick').innerHTML = cam + '<b>' + esc(bg ? T('Trocar') : T('Escolher imagem')) + '</b>'; f.querySelector('.edBgDel').style.display = bg ? '' : 'none';
+  }
+  cb.forEach(b => b.onclick = () => { col = b.dataset.c; paint(); });
+  if (SB_ON) {
+    const pick = async (k, set) => { const u = await pickProfImg(k); if (u) { set(u); paint(); toast(T('Toque em Salvar pra guardar')); } };
+    f.querySelector('.edCover').onclick = () => pick('cover', u => cover = u);
+    f.querySelector('.edAv').onclick = f.querySelector('.edCamB').onclick = () => pick('av', u => av = u);
+    f.querySelector('.edBgTh').onclick = f.querySelector('.edBgPick').onclick = () => pick('bg', u => bg = u);
+    f.querySelector('.edXc').onclick = () => { cover = ''; paint(); };
+    f.querySelector('.edXa').onclick = () => { av = ''; paint(); };
+    f.querySelector('.edBgDel').onclick = () => { bg = ''; paint(); };
+    if (nm) nm.addEventListener('input', paint);
+  }
+  paint();
+  const sv = H('button', 'pbtn wide edSave', T('Salvar')); sv.onclick = async () => {
     const fix = u => { u = u.trim().replace(/\s+/g, ''); if (!u) return ''; u = u.replace(/^http:\/\//i, 'https://'); if (!/^https:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, ''); return /^https:\/\/[^/\s]+\.[^\s]+$/.test(u) ? u : null; };
     const fixed = [...ins].map(i => fix(i.value));
     const bad = fixed.findIndex(u => u === null); if (bad >= 0) { ins[bad].focus(); ins[bad].style.outline = '2px solid #ff6b6b'; toast('Esse link não parece certo. Ex.: instagram.com/seunome'); return; }
@@ -4932,9 +5035,9 @@ function drawEdit(B) {
       const bad = chatCheck(n); if (bad) return no(bad);
       if (n !== CM.names[CM.me]) { try { if (!(await rpc('name_free', { n }))) return no('Esse nome já está em uso. Escolha outro'); } catch (e) { } }
       newName = n; }
-    if (await cmWrite(() => CM.db.doc('pr/' + CM.me).set({ ...(newName && newName !== CM.names[CM.me] ? { name: newName } : {}), lt: Date.now(), bio: ta.value.slice(0, 200), links, color: col, com: f.querySelector('.comChk').checked, comTxt: cleanTxt(f.querySelector('.comTxt').value.trim()).slice(0, 60) }), 'Perfil salvo')) cmBack();
+    if (await cmWrite(() => CM.db.doc('pr/' + CM.me).set({ ...(newName && newName !== CM.names[CM.me] ? { name: newName } : {}), lt: Date.now(), bio: ta.value.slice(0, 200), links, color: col, ...(SB_ON ? { av, cover, bg } : {}), com: chk.checked, comTxt: cleanTxt(f.querySelector('.comTxt').value.trim()).slice(0, 60) }), 'Perfil salvo')) cmBack();
   };
-  f.appendChild(sv);
+  const svW = H('div', 'edSaveW'); svW.appendChild(sv); f.appendChild(svW);
   if (SB_ON) { const acc = CM.acct || {}, g = (acc.identities || []).find(i => i.provider === 'google'), box = H('div', 'gBox');
     if (g) box.innerHTML = `<small class="note">✅ ${T('Conta Google ligada')}: ${esc(acc.email || '')}</small>`;
     else { box.innerHTML = `<small class="note">${T('Ligue sua conta Google para não perder nada se trocar de celular ou limpar o navegador.')}</small>`;
@@ -6604,7 +6707,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v30';
+const APP_V = 'v31';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);

@@ -338,6 +338,26 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Editar|Edit|Editar|編集|편집
+Enviando imagem…|Uploading image…|Subiendo imagen…|画像をアップロード中…|이미지 업로드 중…
+Não deu pra enviar a imagem. Tente de novo.|Couldn't upload the image. Try again.|No se pudo subir la imagen. Inténtalo de nuevo.|画像をアップロードできませんでした。もう一度お試しください。|이미지를 올리지 못했어요. 다시 시도해 주세요.
+Trocar capa|Change cover|Cambiar portada|カバーを変更|커버 변경
+Tirar capa|Remove cover|Quitar portada|カバーを削除|커버 삭제
+Trocar foto|Change photo|Cambiar foto|写真を変更|사진 변경
+Tirar foto|Remove photo|Quitar foto|写真を削除|사진 삭제
+Sobre você|About you|Sobre ti|あなたについて|내 소개
+Fundo do perfil|Profile background|Fondo del perfil|プロフィールの背景|프로필 배경
+Aparece atrás do seu perfil, bem clarinho.|Shows faintly behind your profile.|Aparece detrás de tu perfil, muy suave.|プロフィールの後ろにうっすら表示されます。|프로필 뒤에 은은하게 보여요.
+Tirar|Remove|Quitar|削除|삭제
+Cor de destaque|Accent color|Color de acento|アクセントカラー|강조 색상
+Links|Links|Enlaces|リンク|링크
+Aceito pedidos de desenho|I take drawing requests|Acepto pedidos de dibujo|イラストの依頼を受け付けています|그림 의뢰 받아요
+Ex.: a partir de R$ 30 · chame no Instagram|E.g.: from $6 · message me on Instagram|Ej.: desde R$ 30 · escríbeme en Instagram|例：R$30〜・Instagramで連絡してください|예: R$ 30부터 · 인스타그램으로 연락
+Imagem escolhida|Image selected|Imagen elegida|画像を選択済み|이미지 선택됨
+Sem imagem|No image|Sin imagen|画像なし|이미지 없음
+Trocar|Change|Cambiar|変更|변경
+Escolher imagem|Choose image|Elegir imagen|画像を選ぶ|이미지 선택
+Toque em Salvar pra guardar|Tap Save to keep it|Toca Guardar para conservarlo|保存をタップして保存しよう|저장을 눌러 보관하세요
 Publicar meu desenho|Post my drawing|Publicar mi dibujo|自分の絵を投稿|내 그림 올리기
 Adicionar fotos|Add photos|Añadir fotos|写真を追加|사진 추가
 Anterior|Previous|Anterior|前へ|이전
