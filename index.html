@@ -245,6 +245,7 @@
   #fab{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:26px;padding:5px;border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:0 6px 18px #0006;gap:4px!important}
   #fab .round{background:transparent;box-shadow:none;border:0}
   #fab #bLock.on{background:#e5484d;color:#fff;border-radius:50%}
+  #fab #bRot.on{background:var(--ac);color:var(--onac);border-radius:50%}
   #cams,.menu{background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:0 10px 30px #0008}
   .menu button,#cams button{background:transparent;color:var(--ink);border-color:color-mix(in srgb,var(--ink) 5%,transparent)}
   .menu button:active,#cams button:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -674,6 +675,7 @@
 <div id="fab">
   <button id="bEye" class="round" aria-label="Mostrar/esconder bolinhas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button id="bLock" class="round" aria-label="Travar partes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  <button id="bRot" class="round" aria-label="Modo girar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg></button>
   <button id="bCamV" class="round" aria-label="Mais"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </div>
 <div class="menu" id="mPoses"></div>
@@ -1502,7 +1504,32 @@ function setLockMode(on) {
   lockMode = on; $('bLock').classList.toggle('on', on);
   toast(on ? T('Toque numa parte pra travar ou destravar') : T('Cadeado desligado'));
 }
-$('bLock').onclick = () => { if (moveMode && $('bMove')) $('bMove').onclick(); setLockMode(!lockMode); };
+$('bLock').onclick = () => { if (moveMode && $('bMove')) $('bMove').onclick(); if (rotMode) setRotMode(false, true); setLockMode(!lockMode); };
+// ---------- Modo girar: arrastar uma parte gira em vez de mover ----------
+let rotMode = false, rdrag = null;
+function setRotMode(on, quiet) {
+  rotMode = on; $('bRot').classList.toggle('on', on);
+  if (on && lockMode) setLockMode(false);
+  if (!quiet) toast(on ? T('Modo girar: arraste uma parte pra girar') : T('Modo mover'));
+}
+$('bRot').onclick = () => setRotMode(!rotMode);
+function rotStep(dx, dy) {
+  const n = rdrag.n, k = 0.012 * phys.sens / 100;
+  if (n === '__todo') {
+    cur.yaw = (((cur.yaw || 0) + dx * k * R2D) + 540) % 360 - 180;
+    applyBone('pelvis'); model.updateMatrixWorld(true); return;
+  }
+  const b = bones[n]; if (!b) return;
+  model.updateMatrixWorld(true);
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+  const rw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * k)
+    .multiply(new THREE.Quaternion().setFromAxisAngle(right, dy * k));
+  const pw = b.parent.getWorldQuaternion(new THREE.Quaternion());
+  const nl = pw.clone().invert().multiply(rw).multiply(pw).multiply(b.quaternion);
+  commitAng(n, localToAnat(n, nl));
+  if (n === 'pelvis') rootChanged();
+  model.updateMatrixWorld(true);
+}
 // ---------- Arrastar pelo corpo: tocar em qualquer lugar da parte ----------
 let bodyDrag = true; try { bodyDrag = localStorage.getItem('bodyDrag') !== '0'; } catch (e) {}
 // parte tocada → ponto que o arrasto puxa (coxa puxa o joelho, canela puxa o pé...)
@@ -2042,6 +2069,16 @@ canvas.addEventListener('pointerdown', e => {
   }
   down = { x:e.clientX, y:e.clientY, t:performance.now(), joint:null, id:e.pointerId };
   if (tab === 'objetos' || lockMode) return;
+  if (rotMode) {
+    if (selected === '__todo') { const w = wholeHit(e.clientX, e.clientY); if (w) { down.rot = { c: w.c, n: '__todo' }; } }
+    else {
+      const du = dotUnder(e.clientX, e.clientY, 26);
+      if (du) down.rot = { c: du.c, n: du.n };
+      else { const bh = bodyHit(e.clientX, e.clientY); if (bh) down.rot = { c: bh.c, n: bh.seg && DEF[bh.seg] ? bh.seg : bh.n }; }
+    }
+    if (down.rot) { orbit.enabled = false; gizmo.enabled = false; }
+    return;
+  }
   // segurar parado ~0,4 s numa parte → modo torcer
   down.lp = setTimeout(() => {
     const d0 = down; if (!d0 || drag || twist || pointers.size !== 1) return;
@@ -2086,6 +2123,18 @@ canvas.addEventListener('pointermove', e => {
     refreshSliders(); return;
   }
   if (drag && drag.id != null && e.pointerId !== drag.id) return;
+  if (rdrag) { if (e.pointerId === rdrag.id) { e.stopImmediatePropagation(); rotStep(e.clientX - rdrag.x, e.clientY - rdrag.y); rdrag.x = e.clientX; rdrag.y = e.clientY; if (physMode === 'empurrar') resolvePush(rdrag.push); refreshSliders(); } return; }
+  if (down && down.rot) {
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 6) return;
+    const { c, n } = down.rot;
+    if (n !== '__todo' && isLocked(c, n)) { toast(T(LOCK_NM[lockGroup(n)]) + ' ' + T('travado') + ' · ' + T('toque no cadeado pra soltar')); down.rot = null; orbit.enabled = true; gizmo.enabled = true; return; }
+    pushUndo();
+    if (c !== cur) { activate(c); placeLight(); }
+    if (n !== '__todo' && selected !== n) select(n);
+    if (n === 'pelvis') capturePins();
+    rdrag = { c, n, id: down.id, x: e.clientX, y: e.clientY, push: { n, speed: 0, moves: 1, touching: new Set() } };
+    e.stopImmediatePropagation(); return;
+  }
   if (down && down.whole) { wholeMove(e); return; }
   if (!down || !down.joint) return;
   const moved = Math.hypot(e.clientX-down.x, e.clientY-down.y);
@@ -2141,6 +2190,7 @@ const endPointer = e => {
     return true;
   }
   orbit.enabled = true; gizmo.enabled = true;
+  if (rdrag) { if (rdrag.id === e.pointerId) { rdrag = null; down = null; refreshSliders(); } return true; }
   if (drag && drag.depthId === e.pointerId) { drag.depthId = null; return true; }
   if (drag) { const dn = drag.n; drag = null; down = null; tutEvent('drag', dn); return true; }
   return false;
