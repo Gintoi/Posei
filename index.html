@@ -2235,6 +2235,7 @@ canvas.addEventListener('pointerdown', e => {
   // segurar parado ~0,4 s numa parte → modo torcer
   down.lp = setTimeout(() => {
     const d0 = down; if (!d0 || drag || twist || pointers.size !== 1) return;
+    return;   // segurar parado não gira mais: girar só com o botão Girar ligado
     const pp = ptPos.get(d0.id); if (pp && Math.hypot(pp.x - d0.x, pp.y - d0.y) > 8) return;   // dedo já andou: é arrasto
     let tgt = null;
     if (d0.whole) tgt = { c: d0.whole.c, n: '__todo' };
@@ -2285,6 +2286,7 @@ canvas.addEventListener('pointermove', e => {
     if (c !== cur) { activate(c); placeLight(); }
     if (n !== '__todo' && selected !== n) select(n);
     if (n === 'pelvis') capturePins();
+    tutEvent('twist');
     rdrag = { c, n, id: down.id, x: e.clientX, y: e.clientY, push: { n, speed: 0, moves: 1, touching: new Set() } };
     e.stopImmediatePropagation(); return;
   }
@@ -6111,8 +6113,8 @@ const TUT = [
   { t:'Bem-vindo ao Posei', p:'Em menos de 1 minuto você aprende o básico. Em cada passo, faça o gesto que a mãozinha mostra.', btn:'Começar' },
   { t:'Arraste pra posar', p:'Arraste a bolinha da mão pra cima. O braço inteiro segue, sempre dentro do limite humano.', at: dotAt('hand_r'), ev:'drag', anim:'drag', setup:() => setTab('posar') },
   { t:'Toque pra ajustar fino', p:'Toque numa parte, como a coxa. Embaixo aparecem os controles precisos dela.', at: dotAt('thigh_l'), ev:'select', anim:'tap' },
-  { t:'Segure e gire', p:'Segure o dedo na cabeça por meio segundo e faça um círculo. A parte torce igual massinha.', at: dotAt('Head'), ev:'twist', anim:'circle' },
-  { t:'Mexa a câmera', p:'Arraste num lugar vazio pra girar a câmera. Com dois dedos você dá zoom.', at: () => ({ x: innerWidth * 0.82, y: innerHeight * 0.38, r:60 }), ev:'cam', anim:'swipe' },
+  { t:'Ligue o Girar', p:'Toque no botão Girar (a setinha redonda do lado) e arraste a cabeça. Com ele ligado, a parte gira em vez de mover.', at: dotAt('Head'), ev:'twist', anim:'drag' },
+  { t:'Mexa a câmera', p:'Arraste num lugar vazio pra girar a câmera. Com dois dedos você dá zoom.', at: () => ({ x: innerWidth * 0.82, y: innerHeight * 0.38, r:60 }), ev:'cam', anim:'swipe', setup:() => { if (rotMode) setRotMode(false, true); } },
   { t:'Edite os dedos', p:'Toque duas vezes na mão. Abre uma janelinha pra dobrar cada dedo ou escolher punho, apontar, paz…', at: dotAt('hand_l'), ev:'hand', anim:'double' },
   { t:'Tudo organizado aqui', p:'Corpo move e gira o personagem, Poses tem poses prontas e pose de foto, Cena tem luz, câmera e pessoas. Dá pra rever o tutorial no menu.', el:'dock', btn:'Concluir' },
 ];

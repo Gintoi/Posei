@@ -338,6 +338,8 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Ligue o Girar|Turn on Twist|Activa Girar|回転をオン|회전 켜기
+Toque no botão Girar (a setinha redonda do lado) e arraste a cabeça. Com ele ligado, a parte gira em vez de mover.|Tap the Twist button (the round arrow on the side) and drag the head. While it is on, parts turn instead of moving.|Toca el botón Girar (la flecha redonda al lado) y arrastra la cabeza. Con él activado, la parte gira en vez de moverse.|横の丸い矢印「回転」をタップして頭をドラッグ。オンの間はパーツが動かずに回転します。|옆의 둥근 화살표 '회전' 버튼을 누르고 머리를 드래그하세요. 켜져 있으면 부위가 이동 대신 회전해요.
 Mensagens|Messages|Mensajes|メッセージ|메시지
 Seu perfil|Your profile|Tu perfil|あなたのプロフィール|내 프로필
 Entre pra publicar seus desenhos, seguir pessoas e ganhar moedas.|Sign in to post your drawings, follow people and earn coins.|Inicia sesión para publicar tus dibujos, seguir a personas y ganar monedas.|ログインして絵を投稿したり、フォローしたり、コインを集めよう。|로그인하고 그림을 올리고, 팔로우하고, 코인을 모아 보세요.
