@@ -338,6 +338,7 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Bolinha grande: dedo todo · pequenas: cada junta · fundo: girar|Big dot: whole finger · small: each joint · background: rotate|Punto grande: dedo entero · pequeños: cada articulación · fondo: girar|大きい点:指全体・小さい点:各関節・背景:回転|큰 점: 손가락 전체 · 작은 점: 각 관절 · 배경: 회전
 Sol|Sun|Sol|太陽|태양
 atrás|behind|detrás|後ろ|뒤
 frente|front|frente|前|앞
