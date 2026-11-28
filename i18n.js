@@ -338,6 +338,17 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Deixa a pose mais dramática|Makes the pose more dramatic|Hace la pose más dramática|ポーズをよりドラマチックに|포즈를 더 극적으로
+Deixa a pose mais calma|Makes the pose calmer|Hace la pose más tranquila|ポーズを落ち着かせる|포즈를 더 차분하게
+Silhueta: ligada|Silhouette: on|Silueta: activada|シルエット：オン|실루엣: 켜짐
+Ver a pose só pela sombra|See the pose as a shadow only|Ver la pose solo como sombra|影だけでポーズを見る|그림자로만 포즈 보기
+Exagerar pose|Exaggerate pose|Exagerar pose|ポーズを誇張|포즈 과장하기
+Suavizar pose|Soften pose|Suavizar pose|ポーズを控えめに|포즈 부드럽게
+Silhueta|Silhouette|Silueta|シルエット|실루엣
+Pose mais exagerada|Pose exaggerated|Pose más exagerada|ポーズを誇張しました|포즈를 과장했어요
+Pose mais suave|Pose softened|Pose más suave|ポーズを控えめにしました|포즈를 부드럽게 했어요
+Silhueta: veja se a pose dá pra entender só pela sombra|Silhouette: check if the pose reads from the shadow alone|Silueta: mira si la pose se entiende solo por la sombra|シルエット：影だけでポーズが伝わるか確認|실루엣: 그림자만으로 포즈가 읽히는지 확인해요
+Silhueta desligada|Silhouette off|Silueta desactivada|シルエットをオフ|실루엣 끔
 Desenhe a linha de ação: da cabeça até os pés|Draw the line of action: from head to feet|Dibuja la línea de acción: de la cabeza a los pies|アクションラインを描いて：頭から足まで|액션 라인을 그려요: 머리부터 발까지
 Linha de ação desligada|Line of action off|Línea de acción desactivada|アクションラインをオフ|액션 라인 끔
 Desenhe uma linha mais longa|Draw a longer line|Dibuja una línea más larga|もっと長い線を描いて|더 길게 그려요

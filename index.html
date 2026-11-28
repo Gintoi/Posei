@@ -160,6 +160,7 @@
   #cams hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
   #cams button{display:flex;align-items:center;gap:10px;font-size:14px}
   #cams button svg{margin:0;color:var(--mut)}
+  #cams button.on,#cams button.on svg{color:var(--ac)}
   #hHead button svg{margin:0}
   #tHand{width:44px;height:44px;border-radius:50%;background:#ffffffd0;border:3px solid var(--ac);font-size:0!important;margin:-22px 0 0 -22px!important;box-shadow:0 0 0 8px #4a55d633}
   .sw div{font-weight:600}
@@ -1243,7 +1244,7 @@ let currentModel = 'masculino';
 let ang = {};          // name -> [x,y,z] graus
 let rootOff = new THREE.Vector3();
 let selected = null;
-let limitsOn = true, dotsOn = true, moveMode = false, ringsOn = false, pinOn = true;
+let silOn = false, limitsOn = true, dotsOn = true, moveMode = false, ringsOn = false, pinOn = true;
 let pins = null;   // posições dos pés presos no chão
 // vários personagens: as variáveis acima sempre apontam pro personagem ativo
 const chars = []; let cur = null; let charSeq = 0;
@@ -1834,7 +1835,7 @@ function updateDots() {
     if (c.dotGroup.parent !== scene) scene.add(c.dotGroup);
     const k0 = Object.keys(c.dots)[0];
     if (!k0 || !c.dots[k0].parent || (c.bones[k0] && !c.model.getObjectById(c.bones[k0].id))) buildDots(c);
-    c.dotGroup.visible = dotsOn && selected !== '__todo' && tab !== 'objetos';
+    c.dotGroup.visible = dotsOn && !silOn && selected !== '__todo' && tab !== 'objetos';
     const active = c === cur;
     for (const n in c.dots) {
       c.bones[n].getWorldPosition(v);
@@ -6851,6 +6852,9 @@ function openMais() {
     card(MAIS_C.b, 'sun', 'Ajustes', 'Tema, controles', () => openSettings());
     card(MAIS_C.c, 'help', 'Ajuda', 'Ver o tutorial de novo', menu('tut'));
     card(MAIS_C.d, 'load', 'Exportar imagem', 'PNG pra desenhar por cima', menu('exp'));
+    card(MAIS_C.b, 'run', 'Exagerar pose', 'Deixa a pose mais dramática', () => scalePose(1.25));
+    card(MAIS_C.e, 'sliders', 'Suavizar pose', 'Deixa a pose mais calma', () => scalePose(0.8));
+    card('#2b2b33', 'body', silOn ? 'Silhueta: ligada' : 'Silhueta', 'Ver a pose só pela sombra', toggleSil);
     b.appendChild(g);
   });
 }
@@ -6899,6 +6903,36 @@ $('bFocus').onclick = () => {
   const t = new THREE.Vector3(); bones.pelvis.getWorldPosition(t); t.y = Math.max(0.8, t.y);
   const dir = camera.position.clone().sub(orbit.target).setY(0).normalize(); if (dir.lengthSq() < 0.1) dir.set(0,0,1);
   dir.y = 0.15; animCam(t, t.clone().add(dir.normalize().multiplyScalar(2.9)));
+};
+// ---------- Exagerar / suavizar: afasta (ou aproxima) a pose do "em pé" ----------
+function scalePose(f) {
+  if (!model) return;
+  const wasDown = Math.min(...contactPoints().map(c => c.low)) < 0.03;
+  pushUndo();
+  for (const n in DEF) {
+    if (!bones[n] || (cur.lockAng && cur.lockAng[n])) continue;
+    const a = ang[n] || [0, 0, 0], b0 = n === 'pelvis' ? [0, 0, 0] : (BASE[n] || [0, 0, 0]);
+    const v = a.map((x, i) => b0[i] + (x - b0[i]) * f);
+    if (n === 'pelvis') { ang[n] = v; applyBone(n); } else commitAng(n, v);
+  }
+  applyAll();
+  if (wasDown) { const low = Math.min(...contactPoints().map(c => c.low)); rootOff.y -= low; applyRoot(); model.updateMatrixWorld(true); }
+  refreshSliders();
+  toast(T(f > 1 ? 'Pose mais exagerada' : 'Pose mais suave'));
+}
+
+// ---------- Silhueta: o personagem fica todo preto pra ver se a pose "lê" bem ----------
+const silMat = new THREE.MeshBasicMaterial({ color: 0x15151a });
+function applySil() {
+  for (const c of chars) for (const m of c.skinned || []) {
+    if (silOn) { if (m.material !== silMat) { m.userData.mat0 = m.material; m.material = silMat; } }
+    else if (m.userData.mat0) { m.material = m.userData.mat0; m.userData.mat0 = null; }
+  }
+}
+setInterval(() => { if (silOn) applySil(); }, 600);     // personagem novo também fica preto
+function toggleSil() {
+  silOn = !silOn; applySil();
+  toast(T(silOn ? 'Silhueta: veja se a pose dá pra entender só pela sombra' : 'Silhueta desligada'));
 };
 $('bChars').onclick = () => { $('cams').classList.remove('open'); sceneSub = '__chars'; setTab('cena'); };
 $('bal').onclick = () => toast($('bal').textContent);
@@ -7407,7 +7441,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v56';
+const APP_V = 'v57';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
