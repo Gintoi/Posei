@@ -1200,7 +1200,7 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x5a5a66, 1.6); scene.add(hemi)
 const rim = new THREE.DirectionalLight(0x9fb4ff, 1.4); rim.position.set(-1.5, 3, -4); scene.add(rim);   // luz de contorno
 const sun = new THREE.DirectionalLight(0xffffff, 2.2);
 sun.position.set(2.5, 5, 3.5); sun.castShadow = true;
-sun.shadow.mapSize.set(1024,1024);
+sun.shadow.mapSize.set(1024,1024); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;   // sem listras de sombra na pele
 Object.assign(sun.shadow.camera, { left:-2, right:2, top:2.5, bottom:-1, near:0.5, far:15 });
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-3, 2, -2); scene.add(fill);
@@ -7572,7 +7572,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v60';
+const APP_V = 'v61';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
