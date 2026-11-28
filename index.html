@@ -3274,7 +3274,7 @@ function distToHull(c, h) {     // <0 dentro, >0 fora (aprox.)
   }
   return inside ? -best : best;
 }
-let balTick = 0;
+let balTick = 0, hullOn = false;   // hullOn: a base dos pés existe (personagem no chão)
 function updateBalance() {
   if (!model || (balTick++ % 3)) return;
   const com = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
@@ -3288,13 +3288,13 @@ function updateBalance() {
   comLine.geometry.setFromPoints([com, new THREE.Vector3(com.x, 0.006, com.z)]);
   if (low > 0.04) {
     el.textContent = 'No ar. Use “Pôr no chão” em Ajustes'; el.style.background = '#9a9a9a';
-    comDisc.material.color.set(0x999999); hullLine.visible = false; return;
+    comDisc.material.color.set(0x999999); hullLine.visible = hullOn = false; return;
   }
   const sup = cps.filter(c => c.low < low + 0.035).map(c => [c.p.x, c.p.z]);
   // sola do pé tem área: abre cada ponto num pequeno círculo
   const ext = []; for (const p of sup) for (let k = 0; k < 6; k++) ext.push([p[0] + Math.cos(k*1.047)*0.035, p[1] + Math.sin(k*1.047)*0.035]);
   const h = hull2(ext);
-  hullLine.geometry.setFromPoints(h.map(p => new THREE.Vector3(p[0], 0.005, p[1]))); hullLine.visible = !cr;
+  hullLine.geometry.setFromPoints(h.map(p => new THREE.Vector3(p[0], 0.005, p[1]))); hullOn = true; hullLine.visible = !cr;
   const d = distToHull([com.x, com.z], h);
   const ok = d < 0.03, edge = !ok && d < 0.09;
   const col = ok ? 0x2ecc71 : edge ? 0xf1c40f : 0xe74c3c;
@@ -6901,7 +6901,7 @@ function loop() {
   }
   orbit.update();
   if (show) showTick();
-  lampLine.visible = selected === '__luz' && !show; for (const o of exPool) { const on = o.pl.visible && !show; o.g.visible = on; o.line.visible = on && selected === '__luz'; } comLine.visible = hullLine.visible = !show && !cr; comDisc.visible = !cr;
+  lampLine.visible = selected === '__luz' && !show; for (const o of exPool) { const on = o.pl.visible && !show; o.g.visible = on; o.line.visible = on && selected === '__luz'; } comLine.visible = !show && !cr; hullLine.visible = hullOn && !show && !cr; comDisc.visible = !cr;
   if (model) { updateDots(); updateBalance(); updateRing(); }
   renderer.render(scene, camera);
   if (hw.open && model) hwRender();
@@ -7294,7 +7294,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v53';
+const APP_V = 'v54';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
