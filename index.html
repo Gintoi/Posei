@@ -1908,8 +1908,16 @@ const TWIST_AX = { spine_01:1, spine_02:1, spine_03:1, neck_01:1, Head:1, clavic
 function rotStep(dx, dy) {
   const n = rdrag.n, k = 0.6 * phys.sens / 100;           // graus por pixel, só movimento pro lado
   if (n === '__todo' || n === 'pelvis') {
-    cur.yaw = (((cur.yaw || 0) + dx * k) + 540) % 360 - 180;
-    applyBone('pelvis'); model.updateMatrixWorld(true); return;
+    if (Math.abs(dx) >= Math.abs(dy) * 0.5) { cur.yaw = (((cur.yaw || 0) + dx * k) + 540) % 360 - 180; applyBone('pelvis'); }
+    if (Math.abs(dy) > Math.abs(dx) * 0.5) {   // pra cima/baixo: tomba o corpo (eixo deitado da tela)
+      model.updateMatrixWorld(true);
+      const b = bones.pelvis, axis = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      const rw = new THREE.Quaternion().setFromAxisAngle(axis, dy * k * D2R);
+      const pw = b.parent.getWorldQuaternion(new THREE.Quaternion());
+      ang.pelvis = localToAnat('pelvis', pw.clone().invert().multiply(rw).multiply(pw).multiply(b.quaternion));
+      applyBone('pelvis');
+    }
+    model.updateMatrixWorld(true); return;
   }
   const base = n.replace(/_[lr]$/, ''), ax = TWIST_AX[base];
   if (ax == null) return;
@@ -7281,7 +7289,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v50';
+const APP_V = 'v51';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
