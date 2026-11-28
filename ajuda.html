@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posei — Guia completo: como montar poses 3D para desenhar</title>
+<meta name="description" content="Guia do Posei: como posar o boneco 3D, girar, usar a linha de ação, manequim, silhueta, luz, câmera e exportar a imagem para desenhar por cima.">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ac:#4a55d6;--ink:#1d1d24;--mut:#72727e;--line:#e7e5e0;--soft:#f3f2ee;--bg:#faf9f6;--hi:#ff7a59}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16.5px}
+header{background:var(--ac);color:#fff;padding:28px 18px 34px}
+header .in,main{max-width:780px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.2}
+header p{margin:0;opacity:.9}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+.top b{font-size:20px;letter-spacing:.3px}
+.open{background:#fff;color:var(--ac);text-decoration:none;font-weight:700;padding:9px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+main{padding:8px 18px 70px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:-22px 0 26px;box-shadow:0 6px 20px #0000000d}
+nav.toc b{display:block;margin-bottom:6px}
+nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav.toc a{color:var(--ink);text-decoration:none}
+nav.toc a:hover{color:var(--ac)}
+h2{font-size:22px;margin:38px 0 8px;padding-top:6px;border-top:1px solid var(--line);scroll-margin-top:12px}
+h3{font-size:17px;margin:20px 0 4px}
+a{color:var(--ac)}
+.tip{background:#eef0fd;border-left:4px solid var(--ac);padding:10px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+.warn{background:#fff1ec;border-left:4px solid var(--hi)}
+kbd{background:#fff;border:1px solid #d9d6cf;border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:13px;font-family:inherit}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+td:first-child{white-space:nowrap;width:1%;padding-right:16px}
+ol.steps li,ul li{margin:4px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{font-weight:600;cursor:pointer}
+footer{max-width:780px;margin:0 auto;padding:20px 18px 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:560px){nav.toc ol{columns:1}header h1{font-size:24px}}
+</style></head>
+<body>
+<header><div class="in">
+  <div class="top"><b>Posei</b><a class="open" href="./">Abrir o Posei</a></div>
+  <h1>Guia completo do Posei</h1>
+  <p>Tudo o que dá pra fazer no app, explicado passo a passo. Se você se perdeu, é aqui que acha o caminho.</p>
+</div></header>
+<main>
+<nav class="toc"><b>Nesta página</b><ol>
+<li><a href="#comecar">Começar um projeto</a></li>
+<li><a href="#posar">Posar o boneco</a></li>
+<li><a href="#girar">Girar uma parte</a></li>
+<li><a href="#todo">Mover e girar o corpo todo</a></li>
+<li><a href="#linha">Linha de ação</a></li>
+<li><a href="#travar">Travar partes</a></li>
+<li><a href="#corpo">Peso, músculo e altura</a></li>
+<li><a href="#poses">Poses prontas e pose de foto</a></li>
+<li><a href="#cena">Luz, câmera e pessoas</a></li>
+<li><a href="#desenho">Ferramentas de desenho</a></li>
+<li><a href="#exportar">Exportar a imagem</a></li>
+<li><a href="#comunidade">Comunidade e loja</a></li>
+<li><a href="#pc">Usando no computador</a></li>
+<li><a href="#problemas">Problemas comuns</a></li>
+</ol></nav>
+
+<h2 id="comecar">1. Começar um projeto</h2>
+<p>O Posei é um boneco 3D que você coloca em qualquer pose pra usar como referência de desenho. Na tela inicial, toque no botão <b>+</b> (Novo projeto) e escolha <b>Novo do zero</b>. Cada projeto guarda os personagens, a pose, a luz e a câmera.</p>
+<p>O projeto é salvo sozinho enquanto você mexe. Pra salvar na hora, toque em <b>Salvar</b>, ao lado do nome do projeto, no topo. Pra trocar o nome, abra o menu <b>Mais</b> (os três pontinhos da barra lateral) e toque em <b>Renomear projeto</b>.</p>
+<div class="tip">Na primeira vez, um tutorial guiado mostra os gestos básicos. Pra ver de novo: menu <b>Mais</b> → <b>Ajuda</b>, ou <b>Ajustes</b> → <b>Ver tutorial de novo</b>.</div>
+
+<h2 id="posar">2. Posar o boneco</h2>
+<p>As bolinhas coloridas no corpo são as juntas. <b>Azul</b> é o lado esquerdo do personagem, <b>vermelho</b> é o direito e <b>roxo</b> é o meio (cabeça, peito, quadril).</p>
+<ol class="steps">
+<li><b>Arraste uma bolinha</b> pra levar aquela parte até onde você quer. Puxando a mão, o braço inteiro acompanha.</li>
+<li><b>Arraste direto no corpo</b> (sem bolinha) pra pegar a parte inteira: tocar na coxa puxa o joelho, tocar na canela puxa o pé.</li>
+<li><b>Toque numa parte</b> pra selecionar. O painel mostra controles deslizantes pra ajuste fino, e as setas no topo do painel pulam pra parte de cima, de baixo ou a mesma do outro lado.</li>
+<li>O botão <b>espelhar</b> copia a pose de um lado pro outro, e o botão de <b>voltar</b> zera só a parte escolhida.</li>
+</ol>
+<h3>A cor da bolinha enquanto você arrasta</h3>
+<p><b>Verde</b>: a parte alcança o seu dedo sozinha. <b>Amarelo</b>: chegou no limite, o braço ou a perna está esticado ao máximo. <b>Vermelho</b>: você está puxando tão longe que o corpo vai inclinar junto pra alcançar.</p>
+<div class="tip">As juntas têm limites de um corpo de verdade: o cotovelo não dobra pra trás e o braço não passa por trás da cabeça. Dá pra desligar em menu <b>Mais</b> → <b>Opções do editor</b> → limites.</div>
+
+<h2 id="girar">3. Girar uma parte</h2>
+<p>Arrastar move a parte de lugar. Pra <b>girar</b> (virar a cabeça, torcer o tronco, girar o pulso), ligue o botão <b>Girar</b> na barra lateral, o ícone de seta redonda. Com ele ligado, arraste a parte pro lado pra girar.</p>
+<p>Também dá pra girar com <b>dois dedos</b>: segure a parte com um dedo, encoste o segundo e gire os dois como se fosse uma tampa.</p>
+
+<h2 id="todo">4. Mover e girar o corpo todo</h2>
+<p>Na aba <b>Personagem</b> (ou no botão <b>Corpo todo</b> da aba Posar) o personagem inteiro fica selecionado. Aparece um círculo azul no chão e três anéis coloridos na cintura.</p>
+<ul>
+<li><b>Meio do círculo do chão</b>: arraste pra andar com o personagem pelo cenário.</li>
+<li><b>Borda do círculo</b> (onde estão as setas): arraste pra virar o personagem pros lados.</li>
+<li><b>Anel vermelho</b>: tomba pra frente ou pra trás (cambalhota, mergulho).</li>
+<li><b>Anel azul</b>: tomba de lado (estrela, queda lateral).</li>
+<li><b>Anel verde</b>: gira em volta de si mesmo.</li>
+</ul>
+<p>Os controles do painel fazem o mesmo com precisão: <b>Girar</b>, <b>Andar frente/trás</b>, <b>Andar p/ os lados</b>, <b>Altura</b> e, em <b>Mais ajustes</b>, inclinar.</p>
+<div class="tip">Personagem flutuando? Em <b>Opções do editor</b> toque em <b>Pôr no chão</b>. O contorno verde embaixo dos pés mostra a base de apoio, e a bolinha no chão mostra se a pose está equilibrada ou cairia.</div>
+
+<h2 id="linha">5. Linha de ação</h2>
+<p>Desenhistas começam a pose por uma única curva que dá o movimento do corpo todo, a <b>linha de ação</b>. No Posei você desenha essa curva e o boneco segue.</p>
+<ol class="steps">
+<li>Toque no botão <b>Linha</b> da barra lateral (a curvinha com uma bolinha).</li>
+<li>Desenhe com o dedo uma curva <b>da cabeça até os pés</b>: um "C" pra uma pose curvada, um "S" pra uma pose mais dinâmica.</li>
+<li>Solte o dedo: quadril, coluna, pescoço e pernas se curvam pra seguir a linha. Se o personagem estava pisando no chão, continua no chão.</li>
+</ol>
+<p>Pode desenhar quantas vezes quiser; o botão <b>Desfazer</b> volta a pose anterior. Funciona melhor com a câmera de frente ou de lado, porque a curva é desenhada no plano da tela.</p>
+
+<h2 id="travar">6. Travar partes</h2>
+<p>Quando uma parte já está do jeito certo, trave pra não estragar sem querer. Toque no <b>cadeado</b> da barra lateral e depois na parte (tronco, cabeça, um braço ou uma perna). A parte travada fica marcada e não se mexe, nem quando você puxa outra coisa. Toque de novo pra destravar.</p>
+
+<h2 id="corpo">7. Peso, músculo, altura e cabeça</h2>
+<p>Na aba <b>Personagem</b>, toque no botão <b>Corpo</b> (no topo do painel). Os controles mudam o tipo físico:</p>
+<table>
+<tr><td><b>Peso</b></td><td>de magro a gordo</td></tr>
+<tr><td><b>Músculo</b></td><td>de fino a forte</td></tr>
+<tr><td><b>Altura</b></td><td>de baixo a alto</td></tr>
+<tr><td><b>Cabeça</b></td><td>de pequena a grande (bom pra estilos mais cartunescos)</td></tr>
+</table>
+<p>Quando o personagem engorda, os braços se afastam só o necessário pra não atravessar a barriga. Se ele emagrecer de novo, os braços voltam pra posição que você tinha feito. <b>Corpo normal</b> desfaz tudo. O botão <b>Feminino/Masculino</b> troca o modelo.</p>
+
+<h2 id="poses">8. Poses prontas e pose de foto</h2>
+<p>A aba <b>Poses</b> tem poses prontas (em pé, correndo, agachado, ajoelhado, pensando e outras) pra começar mais rápido. Toque numa pose pra aplicar no personagem escolhido.</p>
+<p><b>Pose de foto</b> (na aba Posar) lê uma foto sua ou de referência e monta a pose no boneco automaticamente. Depois é só ajustar os detalhes.</p>
+<p>O <b>Código da pose</b> (menu <b>Mais</b>) copia a pose como um texto curto: dá pra mandar pra um amigo, que cola no app dele e recebe a mesma pose.</p>
+
+<h2 id="cena">9. Luz, câmera e pessoas</h2>
+<h3>Câmera</h3>
+<p>Arraste num espaço vazio pra girar a câmera em volta do personagem, use dois dedos pra aproximar ou afastar. No menu <b>Mais</b> ficam as vistas prontas: <b>frente</b>, <b>lado</b>, <b>costas</b> e <b>cima</b>.</p>
+<h3>Luz</h3>
+<p>Na aba <b>Cena</b> → <b>Luz</b> você muda de onde vem o sol, a força e a cor. Dá pra adicionar mais luzes. Luz bem escolhida ajuda muito a entender volume e sombra no desenho.</p>
+<h3>Mais de um personagem</h3>
+<p>Na aba <b>Personagem</b>, o botão <b>Adicionar</b> põe outra pessoa na cena. Cada uma tem a sua letra (A, B, C…). Na aba <b>Cena</b> → <b>Física</b> você escolhe se elas <b>atravessam</b>, <b>encostam</b> ou <b>empurram</b> uma à outra, útil pra cenas de luta e abraço.</p>
+<h3>Objetos</h3>
+<p>A aba <b>Objetos</b> traz cadeiras, caixas, espadas e formas básicas pra montar o cenário em volta da pose.</p>
+
+<h2 id="desenho">10. Ferramentas de desenho</h2>
+<p>No menu <b>Mais</b> (três pontinhos da barra lateral) ficam ferramentas feitas pra quem desenha:</p>
+<table>
+<tr><td><b>Exagerar pose</b></td><td>Cada toque deixa a pose 25% mais forte: joelho sobe mais, braço abre mais, tronco curva mais. Ótimo pra pose de anime e quadrinho.</td></tr>
+<tr><td><b>Suavizar pose</b></td><td>O contrário: deixa a pose mais calma e natural.</td></tr>
+<tr><td><b>Silhueta</b></td><td>O personagem fica todo preto. Se a pose dá pra entender só pela sombra, ela vai funcionar no desenho.</td></tr>
+<tr><td><b>Manequim</b></td><td>Troca o corpo por formas simples: cabeça em bola, peito e quadril em caixas, braços e pernas em cilindros. Bom pra copiar a pose no papel já com a perspectiva certa.</td></tr>
+<tr><td><b>Entre duas poses</b></td><td>Marca a pose atual como A. Depois que você muda a pose, aparecem fantasmas transparentes com o caminho do movimento. Serve pra animação e pra cenas de ação.</td></tr>
+</table>
+
+<h2 id="exportar">11. Exportar a imagem</h2>
+<p>Toque em <b>Exportar</b> no topo. A imagem sai em PNG, sem bolinhas nem círculos, pronta pra abrir no seu app de desenho e desenhar por cima. Dá pra escolher fundo transparente.</p>
+
+<h2 id="comunidade">12. Comunidade e loja</h2>
+<p>Na tela inicial, <b>Explorar</b> mostra as poses e desenhos que outras pessoas publicaram. Pra publicar a sua, use menu <b>Mais</b> → <b>Publicar esta pose</b>. A <b>Loja</b> tem poses, objetos e modelos feitos pela comunidade. Publicar e usar a loja pede login com Google, pra evitar contas falsas.</p>
+<p>Viu algo errado? Abra a publicação e toque em <b>Denunciar</b>. As regras da comunidade aparecem na primeira vez que você publica.</p>
+
+<h2 id="pc">13. Usando no computador</h2>
+<p>No computador o Posei abre com a barra de ferramentas na esquerda e o painel fixo na direita. Com o botão esquerdo você arrasta as juntas (ou gira a câmera, se arrastar num espaço vazio), o botão direito move a câmera e a rodinha dá zoom. Atalhos:</p>
+<table>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>desfazer / refazer</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>salvar o projeto</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>exportar imagem</td></tr>
+<tr><td><kbd>1</kbd> a <kbd>5</kbd></td><td>trocar de aba</td></tr>
+<tr><td><kbd>G</kbd></td><td>ligar/desligar o modo Girar</td></tr>
+<tr><td><kbd>L</kbd></td><td>cadeado (travar partes)</td></tr>
+<tr><td><kbd>H</kbd></td><td>esconder/mostrar as bolinhas</td></tr>
+<tr><td><kbd>M</kbd></td><td>espelhar pro outro lado</td></tr>
+<tr><td><kbd>R</kbd></td><td>voltar a parte ao normal</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>mesma parte do outro lado</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>fechar janela ou tirar a seleção</td></tr>
+<tr><td><kbd>?</kbd></td><td>lista de atalhos</td></tr>
+</table>
+
+<h2 id="problemas">14. Problemas comuns</h2>
+<details><summary>O app não mostra a versão nova</summary><p>Feche o app (ou a aba do navegador) e abra de novo. Às vezes precisa abrir duas vezes pra pegar a atualização.</p></details>
+<details><summary>O personagem ficou flutuando ou afundado no chão</summary><p>Menu <b>Mais</b> → <b>Opções do editor</b> → <b>Pôr no chão</b>.</p></details>
+<details><summary>Puxei a mão e o corpo todo entortou</summary><p>A bolinha ficou vermelha: você puxou além do alcance do braço. Solte antes de ficar vermelho, ou trave o tronco com o cadeado.</p></details>
+<details><summary>Uma parte não se mexe</summary><p>Ela pode estar travada (cadeado) ou batendo em outra parte do corpo. Toque no cadeado e na parte pra destravar, ou mude a física em <b>Cena</b> → <b>Física</b> → <b>Atravessar</b>.</p></details>
+<details><summary>Estraguei a pose</summary><p>Use <b>Desfazer</b> (seta no topo) quantas vezes precisar, ou menu <b>Mais</b> → <b>Pose inicial</b> pra voltar o boneco em pé.</p></details>
+<details><summary>Meus projetos sumiram</summary><p>Os projetos ficam guardados no próprio aparelho e no navegador onde foram criados. Se você limpou os dados do navegador ou trocou de endereço do site, eles não aparecem. Use o <b>Código da pose</b> pra levar uma pose de um aparelho pro outro.</p></details>
+<details><summary>Achei um erro</summary><p>Em <b>Ajustes</b> → <b>Relatar problema</b>, ou escreva pra <a href="mailto:posei3d.app@gmail.com">posei3d.app@gmail.com</a>.</p></details>
+
+<p style="margin-top:34px"><a class="open" style="background:var(--ac);color:#fff" href="./">Abrir o Posei e começar</a></p>
+</main>
+<footer>Posei · app de poses 3D para desenhistas · <a href="privacidade.html">Privacidade e termos</a></footer>
+</body></html>

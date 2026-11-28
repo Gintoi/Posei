@@ -338,6 +338,12 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Guia completo e tutorial|Full guide and tutorial|Guía completa y tutorial|完全ガイドとチュートリアル|전체 가이드와 튜토리얼
+Guia completo (página de ajuda)|Full guide (help page)|Guía completa (página de ayuda)|完全ガイド（ヘルプページ）|전체 가이드 (도움말 페이지)
+Guia completo|Full guide|Guía completa|完全ガイド|전체 가이드
+Tudo que o app faz, passo a passo|Everything the app does, step by step|Todo lo que hace la app, paso a paso|アプリの全機能をステップごとに|앱의 모든 기능을 단계별로
+Tutorial guiado|Guided tutorial|Tutorial guiado|ガイド付きチュートリアル|따라하기 튜토리얼
+Aprender os gestos na prática|Learn the gestures hands-on|Aprende los gestos en la práctica|実際にジェスチャーを覚える|직접 해보며 제스처 배우기
 Pose A marcada. Agora mude a pose: o caminho aparece|Pose A marked. Now change the pose: the path shows up|Pose A marcada. Ahora cambia la pose: aparece el camino|ポーズAを記録。ポーズを変えると途中が表示されます|포즈 A 저장. 이제 포즈를 바꾸면 중간 과정이 보여요
 Poses intermediárias desligadas|In-betweens off|Poses intermedias desactivadas|中割りをオフ|중간 포즈 끔
 Entre poses: desligar|In-betweens: turn off|Entre poses: desactivar|中割り：オフにする|중간 포즈: 끄기
