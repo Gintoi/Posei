@@ -5893,8 +5893,8 @@ function syncCreator() {
 
 // ---------- Pose a partir de uma foto ----------
 const MP_VER = '0.10.21';
-const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER + '/vision_bundle.mjs';
-const MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER + '/wasm';
+const MP_URL = new URL('mp/vision_bundle.mjs', location.href).href;   // MediaPipe 0.10.21 dentro do app
+const MP_WASM = new URL('mp/wasm', location.href).href;   // fica dentro do app (funciona sem internet)
 let poseDet = null;
 async function getDetector() {
   if (poseDet) return poseDet;
@@ -6982,7 +6982,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v40';
+const APP_V = 'v41';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
