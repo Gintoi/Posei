@@ -5894,6 +5894,23 @@ function hugArms(cA, pA, cB, pB) {
   fix(cB, pB, cA); fix(cA, pA, cB); activate(cA);
   collideOn = col0;
 }
+// move (e gira) um personagem até ele cair em cima da pessoa na foto, vista pela câmera da foto
+function fitCharToPhoto(c, P, cam, A, withYaw) {
+  activate(c); model.updateMatrixWorld(true);
+  const tc = new THREE.PerspectiveCamera(cam.fov, A, 0.05, 200); tc.position.copy(cam.pos); tc.lookAt(cam.target); tc.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), pts = PV_LM.map(([i, n]) => [n, P.N[i].x, P.N[i].y, Math.max(0.15, P.N[i].visibility ?? 1)]);
+  const set = q => { rootOff.set(q[0], q[1], q[2]); applyRoot(); if (withYaw) { cur.yaw = q[3]; applyBone('pelvis'); } model.updateMatrixWorld(true); };
+  const err = q => { set(q); let e = 0; for (const [b, x, y, w] of pts) { v.copy(bpos(b)).project(tc); const u = (v.x + 1) / 2, vv = (1 - v.y) / 2; e += w * ((A * (u - x)) ** 2 + (vv - y) ** 2) + (v.z > 1 ? 9 : 0); } return e; };
+  let q = [rootOff.x, rootOff.y, rootOff.z, cur.yaw || 0], e = err(q), st = [0.4, 0.2, 0.4, withYaw ? 30 : 0];
+  for (let round = 0; round < 8; round++) {
+    let imp = true, g = 0;
+    while (imp && g++ < 40) { imp = false;
+      for (let k = 0; k < 4; k++) if (st[k]) for (const sg of [1, -1]) { const w = q.slice(); w[k] += sg * st[k]; const ew = err(w); if (ew < e) { q = w; e = ew; imp = true; } }
+    }
+    st = st.map(x => x / 2);
+  }
+  set(q); capturePins();
+}
 // gira o personagem ativo (no lugar) até o corpo olhar pra direção t
 function hipFwd() {
   model.updateMatrixWorld(true);
@@ -5981,7 +5998,7 @@ async function poseFromRef(i) {
   const A = img.naturalWidth / img.naturalHeight, main = cur;
   const Rt = fitPhotoPose(ppl[0].W);
   refreshSliders();
-  let msg = T('Pose criada. Toque na foto pequena pra ver as opções.');
+  let msg = T('Pose criada. Toque na foto pequena pra ver as opções.'), second = null;
   if (ppl.length > 1) {
     // segunda pessoa: usa outro personagem (ou cria um) e põe do lado certo
     const p0 = ppl[0], p1 = ppl[1];
@@ -5994,7 +6011,14 @@ async function poseFromRef(i) {
     if (!o) { const nm = main.modelName === 'masculino' ? 'feminino' : 'masculino'; try { await ensureModel(nm); } catch (e) {} o = createChar(nm); }
     activate(o); fitPhotoPose(p1.W);
     const d = Rt.clone().multiplyScalar((p1.hx - p0.hx) * A * sc);
-    const close = d.length() < 0.45;   // muito juntos na foto (abraço, dança): um de frente pro outro
+    // abraço: juntos E algum pulso de um encostando no tronco do outro (na foto)
+    const inBox = (pt, P) => { const xs = [11, 12, 23, 24].map(i => P.N[i].x), ys = [11, 12, 23, 24].map(i => P.N[i].y), mx = (Math.max(...xs) - Math.min(...xs)) * 0.4 + 0.02;
+      return pt.x > Math.min(...xs) - mx && pt.x < Math.max(...xs) + mx && pt.y > Math.min(...ys) - 0.05 && pt.y < Math.max(...ys) + 0.05; };
+    const touch = [15, 16].reduce((n, i) => n + inBox(p0.N[i], p1) + inBox(p1.N[i], p0), 0) >= 2;
+    // e virados um pro outro (ombros em sentidos opostos); se os dois olham pra câmera não é abraço
+    const shv = W => { const x = W[11].x - W[12].x, z = W[11].z - W[12].z, l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
+    const sa = shv(p0.W), sb = shv(p1.W), facing = sa[0] * sb[0] + sa[1] * sb[1] < 0.3;
+    const close = d.length() < 0.45 && touch && facing;   // abraço/dança: um de frente pro outro
     if (close) d.copy(Rt).multiplyScalar(0.34);
     rootOff.x = off0.x + d.x; rootOff.z = off0.z + d.z;
     rootOff.y = off0.y + (p0.hy - p1.hy) * sc;
@@ -6002,12 +6026,17 @@ async function poseFromRef(i) {
     if (close) faceDir(Rt.clone().negate());
     capturePins();
     activate(main);
-    if (close) { faceDir(Rt); capturePins(); hugArms(main, p0, o, p1); }
+    if (close) { faceDir(Rt); capturePins(); }
     msg = T('Achei 2 pessoas: posei os dois personagens.');
+    second = [o, p1, close];
   }
   buildPanel();
   exitPhotoView();
-  try { R.cam = solvePhotoCam(ppl[0].N, A); lastPhoto = R.cam; enterPhotoView(); } catch (e) { console.error(e); R.cam = null; lastPhoto = null; }
+  try {
+    R.cam = solvePhotoCam(ppl[0].N, A);
+    if (second) { fitCharToPhoto(second[0], second[1], R.cam, A, true); activate(main); if (second[2]) hugArms(main, ppl[0], second[0], second[1]); }
+    lastPhoto = R.cam; enterPhotoView();
+  } catch (e) { console.error(e); R.cam = null; lastPhoto = null; }
   saveRefs(); showRefs(true);
   toast(msg);
 }
@@ -6708,7 +6737,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v32';
+const APP_V = 'v33';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
