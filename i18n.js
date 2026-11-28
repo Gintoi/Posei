@@ -338,6 +338,18 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+mais gordo|heavier|más gordo|太め|더 통통하게
+mais magro|thinner|más delgado|細め|더 마르게
+mais alto|taller|más alto|高め|더 크게
+mais baixo|shorter|más bajo|低め|더 작게
+cabeça maior|bigger head|cabeza más grande|頭を大きく|머리 크게
+cabeça menor|smaller head|cabeza más pequeña|頭を小さく|머리 작게
+corpo normal|normal body|cuerpo normal|標準体型|기본 체형
+Adaptar o corpo também?|Match the body too?|¿Adaptar el cuerpo también?|体型も合わせる?|체형도 맞출까요?
+Deixo o corpo parecido com o da foto (peso, tamanho e cabeça). Depois você ajusta em Cena → Pessoas.|I'll make the body look like the photo (weight, size and head). You can fine-tune it in Scene → People.|Dejo el cuerpo parecido al de la foto (peso, tamaño y cabeza). Luego lo ajustas en Escena → Personas.|写真に近い体型にします(体重・身長・頭)。あとでシーン→人物で調整できます。|사진과 비슷한 체형으로 맞춰요(체중, 키, 머리). 나중에 장면 → 사람에서 조절할 수 있어요.
+Sim, adaptar o corpo|Yes, match the body|Sí, adaptar el cuerpo|はい、合わせる|네, 맞춰 주세요
+Não, manter o corpo|No, keep the body|No, mantener el cuerpo|いいえ、そのまま|아니요, 그대로
+Corpo adaptado à foto|Body matched to the photo|Cuerpo adaptado a la foto|体型を写真に合わせました|체형을 사진에 맞췄어요
 Peso|Weight|Peso|体重|체중
 Magro|Thin|Delgado|細い|마름
 Gordo|Heavy|Gordo|太い|뚱뚱

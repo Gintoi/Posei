@@ -5901,7 +5901,7 @@ async function getDetector() {
   const V = await import(MP_URL);
   const [fs, mod] = await Promise.all([V.FilesetResolver.forVisionTasks(MP_WASM), import('./pose_model.js')]);
   const bin = atob(mod.default), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-  const mk = d => V.PoseLandmarker.createFromOptions(fs, { baseOptions:{ modelAssetBuffer: buf, delegate: d }, runningMode:'IMAGE', numPoses:2, minPoseDetectionConfidence:0.25, minPosePresenceConfidence:0.25, minTrackingConfidence:0.25 });
+  const mk = d => V.PoseLandmarker.createFromOptions(fs, { baseOptions:{ modelAssetBuffer: buf, delegate: d }, runningMode:'IMAGE', numPoses:2, outputSegmentationMasks:true, minPoseDetectionConfidence:0.25, minPosePresenceConfidence:0.25, minTrackingConfidence:0.25 });
   try { poseDet = await mk('GPU'); } catch (e) { poseDet = await mk('CPU'); }
   return poseDet;
 }
@@ -6089,6 +6089,41 @@ function padImg(img, k, gray) {
   if (gray) g.filter = 'grayscale(1) contrast(1.6)';
   g.drawImage(img, m, m, w, h); return { cv, m, w, h };
 }
+// mede o corpo na silhueta (máscara) da foto: cintura, coxa, braço, cabeça e comprimento
+function bodyMetrics(L, W, mk) {
+  try {
+    if (!mk) return null;
+    const mw = mk.width, mh = mk.height, M = mk.getAsFloat32Array();
+    const P = k => [L[k].x * mw, L[k].y * mh], vis = k => (L[k].visibility ?? 1) > 0.5;
+    const on = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < mw && y < mh && M[y * mw + x] > 0.5; };
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const sh = mid(P(11), P(12)), hp = mid(P(23), P(24)), t = [hp[0] - sh[0], hp[1] - sh[1]], T = Math.hypot(...t);
+    if (T < 12) return null;
+    const n = [-t[1] / T, t[0] / T];
+    const run = (o, d, max) => { let s = 0; while (s < max && on(o[0] + d[0] * s, o[1] + d[1] * s)) s++; return s; };
+    // onde o braço cruza a linha (pra não contar o braço colado como barriga)
+    const cross = (o, d, a, b) => { const e = [b[0] - a[0], b[1] - a[1]], den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-6) return null;
+      const w = [a[0] - o[0], a[1] - o[1]], s = (w[0] * e[1] - w[1] * e[0]) / den, u = (w[0] * d[1] - w[1] * d[0]) / den; return u >= 0 && u <= 1 ? s : null; };
+    const arms = [[11, 13], [13, 15], [12, 14], [14, 16]].map(([a, b]) => [P(a), P(b)]);
+    const width = f => { const o = [sh[0] + t[0] * f, sh[1] + t[1] * f]; if (!on(...o)) return null; let tot = 0;
+      for (const sg of [1, -1]) { const d = [n[0] * sg, n[1] * sg]; let e = run(o, d, 1.2 * T);
+        for (const [a, b] of arms) { const s = cross(o, d, a, b); if (s != null && s > 0.12 * T && s < e + 0.1 * T) e = Math.min(e, s - 0.08 * T); }
+        tot += Math.max(0.12 * T, e); }
+      return tot / T; };
+    const limb = (a, b, len) => { if (!vis(a) || !vis(b)) return null; const A = P(a), B = P(b), v = [B[0] - A[0], B[1] - A[1]], l = Math.hypot(...v); if (l < len * T) return null;
+      const o = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], q = [-v[1] / l, v[0] / l]; if (!on(...o)) return null;
+      return 2 * Math.min(run(o, q, T), run(o, [-q[0], -q[1]], T)) / T; };
+    const med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
+    const waist = med([width(0.62), width(0.75), width(0.88)]);
+    const thigh = med([limb(23, 25, 0.5), limb(24, 26, 0.5)]);
+    const arm = med([limb(11, 13, 0.35), limb(12, 14, 0.35)]);
+    const nz = P(0), hw = on(...nz) ? (run(nz, n, T) + run(nz, [-n[0], -n[1]], T)) / T : null;
+    const sw = Math.hypot(P(11)[0] - P(12)[0], P(11)[1] - P(12)[1]) / T;
+    const head = hw;
+    return { waist, thigh, arm, head, sw, T: T / Math.max(mw, mh) };
+  } catch (e) { console.warn(e); return null; }
+}
+const grabMasks = r => { const m = (r.segmentationMasks || []).map(k => { try { return { width: k.width, height: k.height, a: k.getAsFloat32Array().slice() }; } catch (e) { return null; } }); (r.segmentationMasks || []).forEach(k => { try { k.close(); } catch (e) {} }); return m.map(x => x && { width: x.width, height: x.height, getAsFloat32Array: () => x.a }); };
 async function detectPeople(img) {
   const det = await getDetector();
   const w = img.naturalWidth, h = img.naturalHeight;
@@ -6099,7 +6134,8 @@ async function detectPeople(img) {
     const W2 = w + 2 * tr.m, H2 = h + 2 * tr.m;
     // volta as coordenadas pra foto original (sem a borda)
     const N = r.landmarks.map(L => L.map(q => ({ ...q, x: (q.x * W2 - tr.m) / w, y: (q.y * H2 - tr.m) / h })));
-    let ppl = dedupePeople(r.worldLandmarks.map((W, i) => ({ W, N: N[i], hx: (N[i][23].x + N[i][24].x) / 2, hy: (N[i][23].y + N[i][24].y) / 2 })), w / h);
+    const MK = grabMasks(r);
+    let ppl = dedupePeople(r.worldLandmarks.map((W, i) => ({ W, N: N[i], body: bodyMetrics(r.landmarks[i], W, MK[i]), hx: (N[i][23].x + N[i][24].x) / 2, hy: (N[i][23].y + N[i][24].y) / 2 })), w / h);
     // só procura a 2ª pessoa por metades se o detector achou mais de uma e elas eram a mesma (gente abraçada)
     if (ppl.length === 1 && r.worldLandmarks.length >= 2) ppl = dedupePeople(ppl.concat(splitDetect(det, img, w, h)), w / h);
     ppl.sort((a, b) => a.hx - b.hx);
@@ -6127,28 +6163,79 @@ function splitDetect(det, img, w, h) {
     cv.width = cw + 2 * m; cv.height = h + 2 * m; const g = cv.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, w * x0, 0, cw, h, m, m, cw, h);
     let r; try { r = det.detect(cv); } catch (e) { continue; }
+    const MK = grabMasks(r);
     (r.worldLandmarks || []).forEach((W, i) => {
       const N = r.landmarks[i].map(q => ({ ...q, x: (q.x * cv.width - m + w * x0) / w, y: (q.y * cv.height - m) / h }));
-      found.push({ W, N, hx: (N[23].x + N[24].x) / 2, hy: (N[23].y + N[24].y) / 2 });
+      found.push({ W, N, body: bodyMetrics(r.landmarks[i], W, MK[i]), hx: (N[23].x + N[24].x) / 2, hy: (N[23].y + N[24].y) / 2 });
     });
   }
   return found;
+}
+// ---------- Corpo pela foto: estima peso e cabeça (e quem é mais alto, se tiver 2) ----------
+const clamp1 = v => Math.max(-1, Math.min(1, v)), r05 = v => Math.round(v * 20) / 20;
+function shapeFromBody(b) {
+  const o = {}; if (!b) return o;
+  const pw = b.waist != null ? (b.waist - 0.75) / (b.waist > 0.75 ? 0.4 : 0.25) : null;
+  const pt = b.thigh != null ? (b.thigh - 0.47) / (b.thigh > 0.47 ? 0.3 : 0.2) : null;
+  const ps = [pw, pt].filter(x => x != null), wt = [0.65, 0.35].filter((_, k) => [pw, pt][k] != null);
+  if (ps.length) { let p = ps.reduce((a, x, k) => a + clamp1(x) * wt[k], 0) / wt.reduce((a, x) => a + x, 0); if (Math.abs(p) >= 0.15) o.peso = r05(clamp1(p)); }
+  if (b.head != null && b.head < 0.95) { const c = clamp1((b.head - 0.5) / 0.4) * 0.5; if (Math.abs(c) >= 0.15) o.cab = r05(c); }
+  return o;
+}
+const MODEL_H = { masculino: 1.6, feminino: 1.55, boneco: 1.6 };
+function photoShapes(ppl, cs) {
+  const out = cs.map((c, k) => shapeFromBody(ppl[k] && ppl[k].body));
+  if (cs.length > 1 && ppl[1] && ppl[0].body && ppl[1].body) {
+    const p0 = ppl[0], p1 = ppl[1], fy = P => Math.max(P.N[27].y, P.N[28].y);
+    if (Math.abs(fy(p0) - fy(p1)) < 0.05) {
+      const q = (p1.body.T / p0.body.T) * (MODEL_H[cs[0].modelName] || 1.6) / (MODEL_H[cs[1].modelName] || 1.6);
+      if (Math.abs(q - 1) > 0.04) { const a = r05(clamp1((q - 1) / 0.3)); out[1].alt = a; out[0].alt = -a; }
+    }
+  }
+  return out;
+}
+function shapeWords(o) {
+  const w = [];
+  if (o.peso) w.push(o.peso > 0 ? T('mais gordo') : T('mais magro'));
+  if (o.alt) w.push(o.alt > 0 ? T('mais alto') : T('mais baixo'));
+  if (o.cab) w.push(o.cab > 0 ? T('cabeça maior') : T('cabeça menor'));
+  return w.join(', ');
+}
+let lastFit = null;
+function askPhotoShape() {
+  const L = lastFit; if (!L) return;
+  const cs = [L.main, L.other].filter(Boolean), sh = photoShapes(L.ppl, cs);
+  if (!sh.some(o => Object.keys(o).length)) return;
+  openSheet(T('Adaptar o corpo também?'), b => {
+    b.appendChild(H('p', 'shNote', T('Deixo o corpo parecido com o da foto (peso, tamanho e cabeça). Depois você ajusta em Cena → Pessoas.')));
+    cs.forEach((c, k) => { const t = shapeWords(sh[k]); b.appendChild(H('p', 'shNote', (cs.length > 1 ? 'P' + (chars.indexOf(c) + 1) + ': ' : '') + (t || T('corpo normal')))); });
+    const yes = H('button', 'shOpt', '✅ ' + T('Sim, adaptar o corpo')); yes.onclick = async () => {
+      closeSheet(); pushUndo();
+      cs.forEach((c, k) => { c.shape = normShape(sh[k]); applyShape(c); });
+      activate(L.main);
+      await poseFromRef(L.i, L.ppl);
+      toast(T('Corpo adaptado à foto'));
+    }; b.appendChild(yes);
+    const no = H('button', 'shOpt', T('Não, manter o corpo')); no.onclick = closeSheet; b.appendChild(no);
+  });
 }
 async function poseFromPhoto(file) {
   const src = await shrinkImg(file);
   addRefs([src], true);
   await poseFromRef(refI);
 }
-async function poseFromRef(i) {
+async function poseFromRef(i, again) {
   const R = refs[i]; if (!R) return;
   const img = new Image(); img.src = R.src; await img.decode();
-  $('loading').textContent = T('Lendo a pose da foto…'); $('loading').style.display = 'flex';
-  let ppl;
-  try { ppl = await detectPeople(img); }
-  catch (e) { $('loading').style.display = 'none'; toast(T('Não consegui carregar o detector de pose')); console.error(e); return; }
-  $('loading').style.display = 'none';
+  let ppl = again;
+  if (!ppl) {
+    $('loading').textContent = T('Lendo a pose da foto…'); $('loading').style.display = 'flex';
+    try { ppl = await detectPeople(img); }
+    catch (e) { $('loading').style.display = 'none'; toast(T('Não consegui carregar o detector de pose')); console.error(e); return; }
+    $('loading').style.display = 'none';
+  }
   if (!ppl.length) { toast(T('Não reconheci ninguém nessa imagem. Ela fica aqui como referência pra você posar olhando.')); showRefs(true); return; }
-  pushUndo();
+  if (!again) pushUndo();
   const A = img.naturalWidth / img.naturalHeight, main = cur;
   const Rt = fitPhotoPose(ppl[0].W);
   refreshSliders();
@@ -6192,7 +6279,8 @@ async function poseFromRef(i) {
     lastPhoto = R.cam; enterPhotoView();
   } catch (e) { console.error(e); R.cam = null; lastPhoto = null; }
   saveRefs(); showRefs(true);
-  toast(msg);
+  lastFit = { i, ppl, main, other: second ? second[0] : null };
+  if (!again) { toast(msg); setTimeout(askPhotoShape, 700); }
 }
 // ---------- Câmera igual à da foto (altura, ângulo, horizonte) ----------
 let photoView = null, lastPhoto = null;
@@ -6894,7 +6982,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v39';
+const APP_V = 'v40';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
