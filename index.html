@@ -260,6 +260,8 @@
   #pathBar #bPathX,#pathBar #bPathOff{padding:0;width:36px;justify-content:center}
   #pathBar button.on{background:var(--sun);color:#12151F;border-color:transparent}
   #bDepth{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:7;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--sun);color:#12151F;font-weight:700;font-size:14px;box-shadow:0 6px 18px #0005;white-space:nowrap}
+  #fab #bLine.on{background:var(--ac);color:var(--onac);border-radius:50%}
+  #lineSvg{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
   #fab #bRot.on{background:var(--ac);color:var(--onac);border-radius:50%}
   #cams,.menu{background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:0 10px 30px #0008}
   .menu button,#cams button{background:transparent;color:var(--ink);border-color:color-mix(in srgb,var(--ink) 5%,transparent)}
@@ -918,6 +920,7 @@
   <button id="bEye" class="round" data-l="Bolinhas" aria-label="Mostrar/esconder bolinhas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button id="bLock" class="round" data-l="Travar" aria-label="Travar partes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   <button id="bRot" class="round" data-l="Girar" aria-label="Modo girar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg></button>
+  <button id="bLine" class="round" data-l="Linha" aria-label="Linha de ação"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 3c6 3 7 7 4 10s-3 6 4 8"/><circle cx="7" cy="3" r="1.6" fill="currentColor"/></svg></button>
   <button id="bRef" class="round" data-l="Fotos" aria-label="Fotos de referência"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button>
   <button id="bCamV" class="round" data-l="Mais" aria-label="Mais"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </div>
@@ -1932,6 +1935,87 @@ function setRotMode(on, quiet) {
   if (!quiet) toast(on ? T('Modo girar: arraste uma parte pra girar') : T('Modo mover'));
 }
 $('bRot').onclick = () => setRotMode(!rotMode);
+// ---------- Linha de ação: desenha uma curva e o corpo segue ----------
+let lineMode = false, lineStroke = null;
+const lineSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lineSvg.id = 'lineSvg';
+lineSvg.innerHTML = '<polyline fill="none" stroke="#ff7a1a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
+document.body.appendChild(lineSvg);
+const linePoly = lineSvg.firstChild;
+function setLineMode(on) {
+  lineMode = on; $('bLine').classList.toggle('on', on);
+  if (on) { if (rotMode) setRotMode(false, true); if (lockMode) setLockMode(false); if (moveMode && $('bMove')) $('bMove').onclick(); }
+  toast(on ? T('Desenhe a linha de ação: da cabeça até os pés') : T('Linha de ação desligada'));
+}
+$('bLine').onclick = () => setLineMode(!lineMode);
+function drawLine(pts) { linePoly.setAttribute('points', pts.map(p => p[0] + ',' + p[1]).join(' ')); linePoly.style.opacity = .85; }
+function resample(pts, n) {
+  const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+  const L = d[d.length-1], out = [];
+  for (let k = 0, j = 0; k < n; k++) { const t = L * k / (n-1); while (j < d.length-2 && d[j+1] < t) j++; const u = (t - d[j]) / ((d[j+1] - d[j]) || 1); out.push([pts[j][0] + (pts[j+1][0]-pts[j][0])*u, pts[j][1] + (pts[j+1][1]-pts[j][1])*u]); }
+  return out;
+}
+function applyLine(pts) {
+  if (!model || pts.length < 2) return;
+  let sp = resample(pts, 48);
+  const rect = canvas.getBoundingClientRect();
+  const scr = n => { const v = bones[n].getWorldPosition(new THREE.Vector3()).project(camera); return [(v.x+1)/2*rect.width+rect.left, (1-v.y)/2*rect.height+rect.top]; };
+  model.updateMatrixWorld(true);
+  const hs = scr('Head'), dist2 = (a, b) => (a[0]-b[0])**2 + (a[1]-b[1])**2;
+  if (dist2(sp[sp.length-1], hs) < dist2(sp[0], hs)) sp.reverse();      // começa na cabeça
+  const P = n => bones[n].getWorldPosition(new THREE.Vector3());
+  const pel = P('pelvis'), plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), pel);
+  const W = sp.map(q => rayAt(q[0], q[1]).intersectPlane(plane, new THREE.Vector3())).filter(Boolean);
+  if (W.length < 2) return;
+  const cum = [0]; for (let i = 1; i < W.length; i++) cum.push(cum[i-1] + W[i].distanceTo(W[i-1]));
+  const Lc = cum[cum.length-1]; if (Lc < 1e-4) return;
+  // tamanhos do corpo: cabeça → quadril → pé
+  const up = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'], dUp = {}; let acc = 0, prev = pel;
+  for (const n of up) { acc += P(n).distanceTo(prev); prev = P(n); dUp[n] = acc; }
+  const Lup = acc + 0.18;
+  const s0 = 'l', hipD = Math.abs(P('thigh_' + s0).y - pel.y), dK = hipD + P('thigh_' + s0).distanceTo(P('calf_' + s0)), dF = dK + P('calf_' + s0).distanceTo(P('foot_' + s0));
+  const Lb = Lup + dF, k = Lb / Lc;
+  const at = s => { const t = Math.max(0, Math.min(Lc, s / k)); let i = 1; while (i < cum.length - 1 && cum[i] < t) i++; const u = (t - cum[i-1]) / ((cum[i] - cum[i-1]) || 1); return W[i-1].clone().lerp(W[i], u); };
+  const anchor = at(Lup);
+  const Q = s => at(s).sub(anchor).multiplyScalar(k).add(pel);     // curva no tamanho do corpo, presa no quadril
+  const wasDown = Math.min(...contactPoints().map(c => c.low)) < 0.03;
+  pushUndo();
+  aimBone('pelvis', bones.neck_01, Q(Lup - dUp.neck_01), 0.4);   // quadril inclina só um pouco: o resto é a coluna e as pernas
+  const ch = { spine_01: 'spine_02', spine_02: 'spine_03', spine_03: 'neck_01', neck_01: 'Head' };
+  for (let it = 0; it < 3; it++) for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01']) if (bones[n] && bones[ch[n]]) aimBone(n, bones[ch[n]], Q(Lup - dUp[ch[n]]), 0.8);
+  model.updateMatrixWorld(true);
+  const mid = P('thigh_l').add(P('thigh_r')).multiplyScalar(.5);
+  const offs = { l: P('thigh_l').sub(mid), r: P('thigh_r').sub(mid) };
+  for (let it = 0; it < 10; it++) for (const sd of ['l', 'r']) {   // as duas pernas andam juntas (uma não trava na outra)
+    if (cur.lockAng && cur.lockAng['thigh_' + sd]) continue;
+    aimBone('thigh_' + sd, bones['calf_' + sd], Q(Lup + dK).add(offs[sd]), 0.12);
+    aimBone('calf_' + sd, bones['foot_' + sd], Q(Lup + dF).add(offs[sd]), 0.12);
+  }
+  applyAll();
+  if (wasDown) { const low = Math.min(...contactPoints().map(c => c.low)); rootOff.y -= low; applyRoot(); model.updateMatrixWorld(true); }
+  refreshSliders(); tutEvent && tutEvent('line');
+}
+canvas.addEventListener('pointerdown', e => {
+  if (!lineMode || tab === 'objetos') return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  lineStroke = { id: e.pointerId, pts: [[e.clientX, e.clientY]] }; orbit.enabled = false; gizmo.enabled = false;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  drawLine(lineStroke.pts);
+}, { capture: true });
+canvas.addEventListener('pointermove', e => {
+  if (!lineStroke || e.pointerId !== lineStroke.id) return;
+  e.stopImmediatePropagation();
+  const l = lineStroke.pts[lineStroke.pts.length - 1];
+  if (Math.hypot(e.clientX - l[0], e.clientY - l[1]) > 3) { lineStroke.pts.push([e.clientX, e.clientY]); drawLine(lineStroke.pts); }
+}, { capture: true });
+const lineEnd = e => {
+  if (!lineStroke || e.pointerId !== lineStroke.id) return;
+  e.stopImmediatePropagation();
+  const pts = lineStroke.pts; lineStroke = null; orbit.enabled = true; gizmo.enabled = true;
+  if (pts.length > 4) applyLine(pts); else toast(T('Desenhe uma linha mais longa'));
+  setTimeout(() => { linePoly.style.transition = 'opacity .6s'; linePoly.style.opacity = 0; setTimeout(() => linePoly.style.transition = '', 700); }, 700);
+};
+canvas.addEventListener('pointerup', lineEnd, { capture: true });
+canvas.addEventListener('pointercancel', lineEnd, { capture: true });
 $('bDepth').onclick = () => flipDepth();
 // eixo de "girar/virar" de cada parte (índice em [x,y,z])
 const TWIST_AX = { spine_01:1, spine_02:1, spine_03:1, neck_01:1, Head:1, clavicle:1, upperarm:1, lowerarm:0, hand:1, thigh:1, foot:2 };
@@ -7323,7 +7407,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v55';
+const APP_V = 'v56';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
