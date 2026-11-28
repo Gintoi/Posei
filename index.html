@@ -1832,6 +1832,7 @@ function select(name) {
   if ($('bWhole')) $('bWhole').classList.toggle('on', name === '__todo');
   gizmo.detach();
   if (name && bones[name] && !moveMode && ringsOn) { gizmo.setMode('rotate'); gizmo.attach(bones[name]); }
+  if (name === '__todo' && bones.pelvis && !moveMode) { gizmo.setMode('rotate'); gizmo.attach(bones.pelvis); }   // anéis: girar o corpo todo pra qualquer lado
   if (moveMode && bones.pelvis) { gizmo.setMode('translate'); gizmo.attach(bones.pelvis); }
   buildPanel();
 }
@@ -2484,6 +2485,10 @@ canvas.addEventListener('pointerdown', e => {
   }
   down = { x:e.clientX, y:e.clientY, t:performance.now(), joint:null, id:e.pointerId };
   if (tab === 'objetos' || lockMode) return;
+  if (gizmo.object && !gizmo.object.userData.isObj) {   // tocou num anel: deixa o anel girar
+    try { gizmo.pointerHover(gizmo._getPointer(e)); } catch (_) {}
+    if (gizmo.axis) return;
+  }
   if (rotMode) {
     if (selected === '__todo') { const w = wholeHit(e.clientX, e.clientY); if (w) { down.rot = { c: w.c, n: '__todo' }; } }
     else {
@@ -2825,7 +2830,7 @@ gizmo.addEventListener('objectChange', () => {
     const want = localToAnat(n, o.quaternion.clone());
     applyBone(n);                                // volta e aplica com colisão
     commitAng(n, want);
-    o.quaternion.copy(anatToLocal(n, ang[n]));
+    if (n === 'pelvis') { applyBone(n); model.updateMatrixWorld(true); }
   }
   refreshSliders();
 });
@@ -7289,7 +7294,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v52';
+const APP_V = 'v53';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
