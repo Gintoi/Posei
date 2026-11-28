@@ -338,6 +338,18 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Atalhos do teclado|Keyboard shortcuts|Atajos de teclado|キーボードショートカット|키보드 단축키
+Botão esquerdo|Left button|Botón izquierdo|左クリック|왼쪽 버튼
+Botão direito|Right button|Botón derecho|右クリック|오른쪽 버튼
+Rodinha|Scroll wheel|Rueda|ホイール|휠
+Mouse|Mouse|Ratón|マウス|마우스
+Mexer a parte / girar a câmera|Move the part / orbit the camera|Mover la parte / girar la cámara|パーツを動かす / カメラを回す|부위 이동 / 카메라 회전
+Mover a câmera|Pan the camera|Mover la cámara|カメラを移動|카메라 이동
+Zoom|Zoom|Zoom|ズーム|확대/축소
+Trocar de aba|Switch tab|Cambiar de pestaña|タブ切り替え|탭 전환
+Parte de cima / de baixo|Parent / child part|Parte de arriba / de abajo|上 / 下のパーツ|위 / 아래 부위
+Desmarcar / fechar|Deselect / close|Deseleccionar / cerrar|選択解除 / 閉じる|선택 해제 / 닫기
+Ver atalhos|Show shortcuts|Ver atajos|ショートカットを見る|단축키 보기
 Vendo se é roupa ou corpo…|Checking clothes vs. body…|Viendo si es ropa o cuerpo…|服か体か確認中…|옷인지 몸인지 확인 중…
 mais gordo|heavier|más gordo|太め|더 통통하게
 mais magro|thinner|más delgado|細め|더 마르게

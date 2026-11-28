@@ -808,6 +808,34 @@
   .shInp{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink);margin:6px 0 12px}
   .earnBtns{display:flex;flex-direction:column;gap:6px}.payList{margin:-4px 0 12px;display:flex;flex-direction:column;gap:4px}.payRow{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:var(--card,#fff);font-size:14px}.payRow small{opacity:.7}
   .payBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.modCard .sus{display:block;color:#d33;font-style:normal;font-size:13px;margin-top:4px}
+
+  /* ===== PC (tela grande + mouse) ===== */
+  body.pc{--rail:76px;--side:340px}
+  body.pc #dock{top:var(--tb,52px);bottom:0;left:0;right:auto;width:var(--rail);height:auto!important;grid-template-columns:1fr;grid-auto-rows:74px;align-content:start;padding-top:8px;border-top:0;border-right:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
+  body.pc #dock button{font-size:11px!important;gap:4px!important;cursor:pointer}
+  body.pc #dock button b{font-size:21px!important}
+  body.pc #dock button:hover{color:var(--ink)}
+  body.pc #panel{top:var(--tb,52px);right:0;bottom:0!important;left:auto;width:var(--side);border-radius:0;border-left:1px solid color-mix(in srgb,var(--ink) 6%,transparent);border-top:0;box-shadow:-6px 0 24px #0004;padding:12px 14px 14px;display:flex;flex-direction:column;animation:none}
+  body.pc #grab,body.pc #bFold{display:none!important}
+  body.pc #rows,body.pc #panel.mini #rows{display:block;max-height:none!important;flex:1 1 auto;min-height:0}
+  body.pc #pHead{flex:none} body.pc #pChars,body.pc #pTools{flex:none}
+  body.pc #fab{right:calc(var(--side) + 12px)!important}
+  body.pc #cams{right:calc(var(--side) + 68px)}
+  body.pc #bal{left:calc(var(--rail) + 14px)!important}
+  body.pc #handWin{left:calc(var(--rail) + 10px)}
+  body.pc #refPh{left:calc(var(--rail) + 10px)}
+  body.pc #refPh.big img{width:min(46vw,640px)}
+  body.pc #wm{right:calc(var(--side) + 14px);bottom:12px}
+  body.pc #toast,body.pc #pathBar,body.pc #bDepth,body.pc.creator::after{left:calc(var(--rail) + (100% - var(--rail) - var(--side)) / 2)}
+  body.pc #sheet{align-items:center}
+  body.pc #sheet .sb{border-radius:20px;max-height:84vh}
+  body.pc button{cursor:pointer}
+  body.pc input[type=range]{cursor:pointer}
+  body.pc #c{cursor:default}
+  body.pc .row{height:34px}
+  body:not(.pc) .pcOnly{display:none!important}
+  .kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);font:600 12px/1.4 ui-monospace,monospace;text-align:center}
+  .kl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:14px;padding:4px 0}
 </style>
 <script type="importmap">
 {"imports":{
@@ -839,6 +867,7 @@
   <button data-a="save"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>Código da pose</button>
   <button data-a="reset"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Voltar pra pose inicial</button>
   <button data-a="opts"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Opções do editor</button>
+  <button data-a="keys" class="pcOnly"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Atalhos do teclado</button>
   <button data-a="tut"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ver tutorial</button>
   <button data-a="cfg"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
 </div>
@@ -1109,6 +1138,10 @@ function applyTheme(force) {
   const fl = window.__floor; if (fl) fl.material.color.set(light ? (tint ? hsl(h, ts, 84) : '#E2D8C4') : tint ? hsl(h, ts, 15) : '#2A2E3A');
   const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = getComputedStyle(R).getPropertyValue('--bg').trim() || '#161A26';
 }
+const PCQ = matchMedia('(min-width:1024px) and (pointer:fine)');
+let IS_PC = PCQ.matches || /[?&]pc=1/.test(location.search);
+document.body.classList.toggle('pc', IS_PC);
+PCQ.addEventListener('change', e => { IS_PC = e.matches; document.body.classList.toggle('pc', IS_PC); resize(); });
 const ADS_ON = false;   // anúncios desligados até entrar o AdMob de verdade
 const isSub = () => { if (!ADS_ON) return true; try { return localStorage.getItem('poseSub') === '1'; } catch (e) { return false; } };
 const saveTheme = () => { try { localStorage.setItem('poseTheme', JSON.stringify(TH)); } catch (e) { } applyTheme(); };
@@ -2327,7 +2360,9 @@ function rayAt(x, y) {
   ray.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1, -(y-rect.top)/rect.height*2+1), camera);
   return ray.ray;
 }
+canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;   // botão direito/meio do mouse: só câmera
   if (pathPinMode && !pointers.size) { e.stopImmediatePropagation(); placePathPin(e.clientX, e.clientY); return; }
   pointers.add(e.pointerId);
   ptPos.set(e.pointerId, { x:e.clientX, y:e.clientY });
@@ -3240,6 +3275,14 @@ function resize() {
   if (photoView) return layoutPhotoView(w, h);
   if (show && show.saved) return showLayout();
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (IS_PC) {   // PC: boneco no meio entre a coluna de abas (esquerda) e o painel (direita)
+    const top = $('top').offsetHeight, L = $('dock').offsetWidth, R = $('panel').offsetWidth;
+    document.documentElement.style.setProperty('--ph', '0px'); document.documentElement.style.setProperty('--tb', top + 'px');
+    const visW = Math.max(200, w - L - R), visH = Math.max(120, h - top);
+    camera.zoom = Math.max(0.5, Math.min(1, visH / (h * 0.62), visW / (w * 0.42)));
+    camera.setViewOffset(w, h, w / 2 - (L + visW / 2), h / 2 - (top + visH / 2), w, h);
+    return;
+  }
   // deixa o boneco acima do painel
   // centraliza o boneco no espaço livre entre o topo e a gaveta; se sobra pouco espaço, afasta um pouco
   const top = $('top').offsetHeight, ph = $('panel').offsetHeight + $('dock').offsetHeight;
@@ -6409,10 +6452,11 @@ function solvePhotoCam(N, A) {
   return { pos: tc.position.clone(), target: T, fov: best[0][3], A, err: best[1] };
 }
 function layoutPhotoView(w, h) {
-  const top = $('top').offsetHeight, bot = $('panel').offsetHeight + $('dock').offsetHeight;
-  const avW = w, avH = Math.max(100, h - top - bot), A = photoView.A;
+  const top = $('top').offsetHeight, bot = IS_PC ? 0 : $('panel').offsetHeight + $('dock').offsetHeight;
+  const L = IS_PC ? $('dock').offsetWidth : 0, R = IS_PC ? $('panel').offsetWidth : 0;
+  const avW = Math.max(100, w - L - R), avH = Math.max(100, h - top - bot), A = photoView.A;
   let pw = avW, ph = pw / A; if (ph > avH) { ph = avH; pw = ph * A; }
-  const x0 = (w - pw) / 2, y0 = top + (avH - ph) / 2;
+  const x0 = L + (avW - pw) / 2, y0 = top + (avH - ph) / 2;
   camera.fov = photoView.fov; camera.aspect = A; camera.zoom = 1;
   camera.setViewOffset(pw, ph, -x0, -y0, w, h);
   const o = $('phOv'); Object.assign(o.style, { left: x0 + 'px', top: y0 + 'px', width: pw + 'px', height: ph + 'px', display: 'block' });
@@ -6664,6 +6708,7 @@ document.querySelectorAll('#mMenu button').forEach(b => b.onclick = () => {
   else if (a === 'reset') { pushUndo(); setPose(PRESETS['Em pé']); toast('Pose inicial'); }
   else if (a === 'tut') startTutorial && startTutorial(true);
   else if (a === 'opts') setTab('ajustes');
+  else if (a === 'keys') showKeys();
 });
 document.addEventListener('pointerdown', e => {
   if (!$('mMenu').contains(e.target) && e.target.id !== 'bMenu') $('mMenu').style.display = 'none';
@@ -7069,7 +7114,63 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v45';
+
+// ---------- PC: atalhos de teclado + dicas no mouse ----------
+const KEYS = { bUndo:'Ctrl+Z', bRedo:'Ctrl+Y', saveSt:'Ctrl+S', bExp:'Ctrl+E', bEye:'H', bMirror:'M', bZero:'R', bUp:'↑', bDown:'↓', bSide:'Tab', bRot:'G', bLock:'L', bRef:'P' };
+function pcTips() {
+  for (const [id, k] of Object.entries(KEYS)) { const b = $(id); if (!b) continue; const l = T(b.dataset.l || b.getAttribute('aria-label') || ''); b.title = l + '  (' + k + ')'; }
+  document.querySelectorAll('#dock button').forEach((b, i) => { b.title = b.textContent.trim() + '  (' + (i + 1) + ')'; });
+  const f = $('bFocus'); if (f) f.title = T('Enquadrar personagem') + '  (F)';
+}
+function showKeys() {
+  const L = [['Ctrl+Z','Desfazer'],['Ctrl+Y','Refazer'],['Ctrl+S','Salvar projeto'],['Ctrl+E','Exportar imagem'],['1 – 5','Trocar de aba'],['H','Mostrar/esconder bolinhas'],['G','Modo girar'],['L','Travar partes'],['P','Fotos de referência'],['M','Copiar espelhado pro outro lado'],['R','Voltar esta parte ao normal'],['↑ ↓','Parte de cima / de baixo'],['Tab','Mesma parte do outro lado'],['F','Enquadrar personagem'],['Esc','Desmarcar / fechar'],['?','Ver atalhos']];
+  const M = [['Botão esquerdo','Mexer a parte / girar a câmera'],['Botão direito','Mover a câmera'],['Rodinha','Zoom']];
+  openSheet(T('Atalhos do teclado'), b => {
+    const g = document.createElement('div'); g.className = 'kl';
+    for (const [k, t] of L) g.insertAdjacentHTML('beforeend', `<span class="kbd">${k}</span><span>${T(t)}</span>`);
+    b.appendChild(g);
+    const h = document.createElement('div'); h.className = 'lbl'; h.textContent = T('Mouse'); b.appendChild(h);
+    const g2 = document.createElement('div'); g2.className = 'kl';
+    for (const [k, t] of M) g2.insertAdjacentHTML('beforeend', `<span class="kbd">${T(k)}</span><span>${T(t)}</span>`);
+    b.appendChild(g2);
+  });
+}
+addEventListener('keydown', e => {
+  if (e.isComposing || e.repeat && !/^Arrow/.test(e.key)) return;
+  const el = document.activeElement, typing = el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !(el.type === 'range'));
+  if (typing) return;
+  const sheetOpen = $('sheet').style.display === 'flex', modalOpen = $('modal').style.display === 'flex';
+  if (e.key === 'Escape') {
+    if (sheetOpen) return closeSheet();
+    if (modalOpen) { $('modal').style.display = 'none'; return; }
+    if (hw.open) return closeHandWin();
+    let closed = false;
+    document.querySelectorAll('.menu').forEach(m => { if (m.style.display === 'flex') { m.style.display = 'none'; closed = true; } });
+    if ($('cams').classList.contains('open')) { $('cams').classList.remove('open'); closed = true; }
+    if (!closed && !document.body.classList.contains('athome') && selected) select(null);
+    return;
+  }
+  if (sheetOpen || modalOpen || document.body.classList.contains('athome')) return;
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), click = id => { const b = $(id); if (b && !b.disabled) b.click(); };
+  if (ctrl) {
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); click('bUndo'); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); click('bRedo'); }
+    else if (k === 's') { e.preventDefault(); saveProject(); }
+    else if (k === 'e') { e.preventDefault(); click('bExp'); }
+    return;
+  }
+  if (e.altKey) return;
+  if (/^[1-5]$/.test(e.key)) { const b = document.querySelectorAll('#dock button')[+e.key - 1]; if (b && getComputedStyle($('dock')).display !== 'none') b.click(); return; }
+  const map = { h:'bEye', m:'bMirror', r:'bZero', g:'bRot', l:'bLock', p:'bRef', f:'bFocus' };
+  if (map[k]) { e.preventDefault(); click(map[k]); return; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); click('bUp'); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); click('bDown'); }
+  else if (e.key === 'Tab') { if (!$('bSide').disabled) { e.preventDefault(); click('bSide'); } }
+  else if (e.key === '?' || (e.key === '/' && e.shiftKey)) showKeys();
+});
+if (IS_PC) setTimeout(pcTips, 800);
+PCQ.addEventListener('change', () => IS_PC && pcTips());
+const APP_V = 'v46';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
