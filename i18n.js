@@ -338,6 +338,17 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Ver anúncio|Watch an ad|Ver anuncio|広告を見る|광고 보기
+Ganhe moedas grátis|Earn free coins|Gana monedas gratis|無料でコインを獲得|무료 코인 받기
+Compra de moedas chega em breve|Buying coins is coming soon|La compra de monedas llega pronto|コインの購入は近日公開|코인 구매는 곧 출시돼요
+Enviar moedas|Send coins|Enviar monedas|コインを送る|코인 보내기
+Para|To|Para|宛先|받는 사람
+Você tem|You have|Tienes|所持|보유
+Quantas moedas?|How many coins?|¿Cuántas monedas?|何コイン?|몇 코인?
+Escolha quantas moedas|Choose how many coins|Elige cuántas monedas|コイン数を選んでください|코인 수를 정하세요
+Moedas enviadas!|Coins sent!|¡Monedas enviadas!|コインを送りました!|코인을 보냈어요!
+Contas com menos de 3 dias ainda não podem enviar moedas|Accounts under 3 days old can't send coins yet|Las cuentas con menos de 3 días aún no pueden enviar monedas|作成から3日未満のアカウントはまだコインを送れません|생성 3일 미만 계정은 아직 코인을 보낼 수 없어요
+Comprar|Buy|Comprar|購入|구매
 Pra ganhar e usar moedas, entre com o Google. Assim ninguém cria contas falsas pra juntar moedas.|To earn and spend coins, sign in with Google. This stops people from making fake accounts to farm coins.|Para ganar y usar monedas, entra con Google. Así nadie crea cuentas falsas para juntar monedas.|コインを獲得・使用するにはGoogleでログインしてください。偽アカウントでのコイン集めを防ぐためです。|코인을 받고 쓰려면 Google로 로그인하세요. 가짜 계정으로 코인을 모으는 것을 막기 위해서예요.
 Editar|Edit|Editar|編集|편집
 Enviando imagem…|Uploading image…|Subiendo imagen…|画像をアップロード中…|이미지 업로드 중…

@@ -805,6 +805,7 @@
   #tCard #tNext{background:#1F1A10!important;color:var(--sun)!important}
   #tCard #tDots i,#tCard #tDots span{background:#1F1A1044!important}
   #tCard::before{content:attr(data-step);display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.65;margin-bottom:4px}
+  .shInp{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink);margin:6px 0 12px}
 </style>
 <script type="importmap">
 {"imports":{
@@ -4317,7 +4318,7 @@ const SB_FILTER = { link: 'Links não são permitidos no chat', phone: 'Não man
 function sbErr(e) {
   const m = String((e && (e.message || e.msg)) || e || '');
   if (m.startsWith('filter:')) return { code: 'filter', msg: SB_FILTER[m.slice(7)] || 'Mensagem bloqueada' };
-  for (const c of ['name_bad', 'name_taken', 'name_reserved', 'noname', 'banned', 'terms', 'slow', 'limit', 'coins', 'done', 'young', 'copy', 'notyet', 'notwinner', 'gone', 'own', 'readonly', 'admin', 'auth', 'login'])
+  for (const c of ['name_bad', 'name_taken', 'name_reserved', 'noname', 'banned', 'terms', 'slow', 'limit', 'coins', 'done', 'young', 'copy', 'notyet', 'notwinner', 'gone', 'own', 'readonly', 'admin', 'auth', 'login', 'new_acct'])
     if (m === c) return { code: c };
   if (/row-level security|permission denied/i.test(m)) return { code: 'invalid_argument' };
   if (/violates check constraint/i.test(m)) return { code: 'bad' };
@@ -4527,14 +4528,14 @@ async function cmWrite1(fn, okMsg) {
   cmBusy = true;
   try { await fn(); if (okMsg) toast(okMsg); return true; }
   catch (e) { if (e && e.code === 'login') { needLogin('Pra ganhar e usar moedas, entre com o Google. Assim ninguém cria contas falsas pra juntar moedas.'); return false; } if (e && e.code === 'terms') { toast('Aceite as regras da comunidade pra publicar'); cmPush({ v: 'rules' }); return false; } if (e && e.code === 'filter') { toast(T(e.msg)); return false; }
-    const SBM = { slow: 'Calma, espere uns segundos', limit: 'Você chegou no limite de hoje', coins: 'Faltam moedas', done: 'Você já pegou hoje', young: 'Contas com menos de 3 dias só publicam modelos importados de graça', copy: 'Esse modelo já foi publicado por outra pessoa', gone: 'Esse item não está mais disponível', bad: 'Dados inválidos', name_taken: 'Esse nome já está em uso. Escolha outro', name_bad: 'Use só letras, números, espaço, _ . -', name_reserved: 'Esse nome é reservado' };
+    const SBM = { new_acct: 'Contas com menos de 3 dias ainda não podem enviar moedas', slow: 'Calma, espere uns segundos', limit: 'Você chegou no limite de hoje', coins: 'Faltam moedas', done: 'Você já pegou hoje', young: 'Contas com menos de 3 dias só publicam modelos importados de graça', copy: 'Esse modelo já foi publicado por outra pessoa', gone: 'Esse item não está mais disponível', bad: 'Dados inválidos', name_taken: 'Esse nome já está em uso. Escolha outro', name_bad: 'Use só letras, números, espaço, _ . -', name_reserved: 'Esse nome é reservado' };
     if (e && e.code === 'noname') { toast(T('Escolha seu nome antes de publicar')); cmPush({ v: 'edit' }); return false; }
     if (e && SBM[e.code]) { toast(T(SBM[e.code])); return false; } toast(e && e.code === 'quota_exceeded' ? 'A loja de teste está cheia' : e && e.code === 'banned' ? 'Sua conta foi suspensa por quebrar as regras' : e && e.code === 'invalid_argument' ? 'Você não tem permissão pra isso' : 'Não deu certo, tente de novo'); return false; }
   finally { cmBusy = false; }
 }
 // ---- prêmio diário ----
 const dailyAmt = streak => 10 + Math.min(streak, 7) * 5;
-const canDaily = () => !!(CM.st && CM.st.last !== today());
+const canDaily = () => false;   // moedas agora só compradas
 async function claimDaily() {
   const st = CM.st; if (!st || st.last === today()) return;
   if (SB_ON) { let r = null; if (await cmWrite(async () => { r = await rpc('claim_daily'); await sbLoad(); })) { toast(`+${r.amt} moedas! Sequência: ${r.streak + 1} dia${r.streak ? 's' : ''}`); fx(r.amt); } return; }
@@ -4546,6 +4547,7 @@ function fx(n) { const d = document.createElement('div'); d.className = 'coinfx'
 const MISSIONS = [['fav', 'Favorite 1 item', 5], ['try', 'Experimente 1 item', 5], ['pub', 'Publique algo', 15]];
 const mDone = k => CM.st && CM.st.md === today() && (CM.st.m || []).includes(k);
 async function mission(k) {
+  if (SB_ON) return;   // missões não dão mais moedas
   if (!CM.st || !CM.me || mDone(k)) return;
   const mi = MISSIONS.find(m => m[0] === k), st = CM.st, m = st.md === today() ? [...(st.m || []), k] : [k];
   if (SB_ON) { try { await rpc('complete_mission', { m: k }); await sbLoad(); toast(T('Missão completa') + ': ' + T(mi[1]) + ' · +' + mi[2] + ' ' + T('moedas')); if ($('comm').classList.contains('on')) fx(mi[2]); } catch (e) { } return; }
@@ -4812,15 +4814,30 @@ function cmDraw() {
 function todayRow(B) {
   const st = CM.st; if (!st || !CM.me) return;
   const row = H('div', 'today');
-  const can = st.last !== today(), streak = can ? (st.last === today(1) ? (st.streak || 0) + 1 : 1) : (st.streak || 1);
-  const g = H('button', 'tcard gold' + (can ? '' : ' done'), can ? `<i class="big">🪙</i><div><b>Prêmio diário</b><small>Dia ${Math.min(streak, 7)} da sequência</small></div><span class="go">+${dailyAmt(streak)} · Pegar</span>` : `<i class="big">🔥</i><div><b>${streak}</b><small>${streak === 1 ? 'dia seguido' : 'dias seguidos'}</small></div><small>Volte amanhã: +${dailyAmt(streak + 1)} 🪙</small>`);
-  if (can) g.onclick = claimDaily; else g.onclick = () => toast('Volte amanhã pra continuar a sequência');
+  const g = H('button', 'tcard gold', `<i class="big">🪙</i><div><b>${st.coins || 0}</b><small>${T('moedas')}</small></div><span class="go">${T('Comprar')}</span>`);
+  g.onclick = () => toast(T('Compra de moedas chega em breve'));
   row.appendChild(g);
-  const done = MISSIONS.filter(m => mDone(m[0])).length, nx = MISSIONS.find(m => !mDone(m[0]));
-  const m = H('button', 'tcard purp', `<i class="ringp" style="background:conic-gradient(#fff ${done / MISSIONS.length * 360}deg,#ffffff33 0)"><span>${done}/${MISSIONS.length}</span></i><div style="padding-right:44px"><b>Missões de hoje</b></div><small>${nx ? `<span>${nx[1]}</span> · +${nx[2]} 🪙` : 'Tudo feito! 🎉'}</small>`);
-  m.onclick = () => { CM.mOpen = !CM.mOpen; cmRender(); }; row.appendChild(m);
+  if (ADS_ON && SB_ON) {   // anúncio = moedas grátis (o anúncio paga o dono do app)
+    const a = H('button', 'tcard purp', `<i class="big">▶</i><div><b>${T('Ver anúncio')}</b><small>${T('Ganhe moedas grátis')}</small></div>`);
+    a.onclick = () => { if (!CM.acct || CM.acct.is_anonymous) return needLogin('Pra ganhar e usar moedas, entre com o Google. Assim ninguém cria contas falsas pra juntar moedas.');
+      watchAd(async () => { let r = null; if (await cmWrite(async () => { r = await rpc('ad_coins'); await sbLoad(); })) { toast('+' + r.amt + ' ' + T('moedas')); fx(r.amt); } }); };
+    row.appendChild(a);
+  }
   B.appendChild(row);
-  if (CM.mOpen) B.appendChild(H('div', 'miss misslist', MISSIONS.map(([k, t, c]) => `<div class="mi${mDone(k) ? ' ok' : ''}"><i>${mDone(k) ? '✓' : ''}</i><span>${t}</span><em>+${c} 🪙</em></div>`).join('')));
+}
+// mandar moedas pra outra pessoa
+function sendCoins(uid) {
+  if (!CM.acct || CM.acct.is_anonymous) return needLogin('Pra ganhar e usar moedas, entre com o Google. Assim ninguém cria contas falsas pra juntar moedas.');
+  openSheet(T('Enviar moedas'), b => {
+    const have = (CM.st && CM.st.coins) || 0;
+    b.appendChild(H('p', 'shNote', `${T('Para')} <b data-raw>${esc(nameOf(uid))}</b> · ${T('Você tem')} ${have} 🪙`));
+    const inp = Object.assign(document.createElement('input'), { type: 'number', min: 1, max: have, inputMode: 'numeric', placeholder: T('Quantas moedas?') }); inp.className = 'shInp'; b.appendChild(inp);
+    const go = H('button', 'big', T('Enviar'));
+    go.onclick = async () => { const n = Math.floor(+inp.value || 0); if (n < 1) return toast(T('Escolha quantas moedas')); if (n > have) return toast(T('Faltam moedas'));
+      go.disabled = true;
+      if (await cmWrite(async () => { await rpc('send_coins', { to_user: uid, amt: n }); await sbLoad(); }, T('Moedas enviadas!'))) { closeSheet(); cmRender(); } else go.disabled = false; };
+    b.appendChild(go);
+  });
 }
 function storyRow(B) {
   let seen = 0; try { seen = +localStorage.getItem('cmSeen') || 0; } catch (e) { }
@@ -4905,6 +4922,7 @@ function drawProfile(B, uid) {
     const ms = H('button', 'pbtn msg', `${svgI('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>', 18)}${T('Mensagens')}`); ms.onclick = () => $('cmChat').click(); act.appendChild(ms);
   } else {
     const f = follows(uid); act.appendChild(Object.assign(H('button', 'pbtn' + (f ? ' ghost' : ''), f ? 'Seguindo ✓' : 'Seguir'), { onclick: () => toggleFollow(uid) }));
+    if (SB_ON) act.appendChild(Object.assign(H('button', 'pbtn ghost', '🪙 ' + T('Enviar')), { onclick: () => sendCoins(uid) }));
     const lk = (pr.links || []).filter(u => /^https:\/\//.test(u));
     if (lk.length) act.appendChild(Object.assign(H('button', 'pbtn ghost', 'Contato'), { onclick: () => { const a = document.createElement('a'); a.href = lk[0]; a.target = '_blank'; a.rel = 'noopener'; a.click(); } }));
   }
@@ -5286,7 +5304,7 @@ function notifs() {
   for (const a of creditsOf(me)) N.push({ t: a.t, ic: '🧍', u: a.u, txt: 'desenhou com a sua pose (+' + POSE_CREDIT + ' 🪙)', go: { v: 'art', id: a.id } });
   for (const g of CM.gets) if (g.a === me && g.u !== me) { const p = CM.pubs.find(x => x.id === g.p); N.push({ t: g.t, ic: '🛍️', u: g.u, txt: 'pegou ' + (p ? '“' + p.name + '”' : 'um item seu'), go: p ? { v: 'item', id: p.id } : null }); }
   for (const f of CM.follows) if (f.f === me && f.u !== me) N.push({ t: f.t, ic: '👤', u: f.u, txt: 'começou a seguir você', go: { v: 'prof', uid: f.u } });
-  const w = weekNo(), c = champOf(w - 1); if (c && c.u === me) N.push({ t: (w - 1 + 1) * 7 * 864e5 - 3 * 864e5, ic: '🏆', u: me, txt: 'Você venceu o desafio da semana! +' + CHAMP_PRIZE + ' 🪙', go: { v: 'art', id: c.id } });
+  const w = weekNo(), c = champOf(w - 1); if (c && c.u === me) N.push({ t: (w - 1 + 1) * 7 * 864e5 - 3 * 864e5, ic: '🏆', u: me, txt: 'Você venceu o desafio da semana! 🏆', go: { v: 'art', id: c.id } });
   return N.filter(n => n.t).sort((a, b) => b.t - a.t).slice(0, 60);
 }
 const ntSeen = () => { try { return +localStorage.getItem('ntSeen') || 0; } catch (e) { return 0; } };
@@ -5301,7 +5319,7 @@ function drawNotifs(B) {
 }
 function champCard(B) {
   const c = champOf(weekNo() - 1); if (!c) return; needB('arts', c);
-  const d = H('button', 'champ', `<img alt="" src="${c.img || BLANK}"><div><small>🏆 ${T('CAMPEÃO DA SEMANA PASSADA')}</small><b data-raw>${esc(nameOf(c.u))}</b><span>♥ ${likeCount(c.id)} · ${T('ganhou')} ${CHAMP_PRIZE} ${T('moedas')}</span></div>`);
+  const d = H('button', 'champ', `<img alt="" src="${c.img || BLANK}"><div><small>🏆 ${T('CAMPEÃO DA SEMANA PASSADA')}</small><b data-raw>${esc(nameOf(c.u))}</b><span>♥ ${likeCount(c.id)}</span></div>`);
   d.onclick = () => cmPush({ v: 'art', id: c.id }); B.appendChild(d);
 }
 function chalCard(B) {
@@ -6739,7 +6757,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v35';
+const APP_V = 'v36';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
