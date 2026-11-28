@@ -1449,11 +1449,11 @@ function renderShape(rows) {
     const say = v => { sp.textContent = Math.abs(v) < 4 ? T('Normal') : T(v < 0 ? lo : hi) + ' ' + Math.abs(v) + '%'; };
     inp.value = Math.round(((cur.shape || {})[k] || 0) * 100); say(+inp.value);
     inp.addEventListener('pointerdown', () => pushUndo());
-    inp.oninput = () => { const v = +inp.value; cur.shape = normShape({ ...(cur.shape || {}), [k]: Math.abs(v) < 4 ? 0 : v / 100 }); applyShape(cur); applyAll(); say(v); };
+    inp.oninput = () => { const v = +inp.value; cur.shape = normShape({ ...(cur.shape || {}), [k]: Math.abs(v) < 4 ? 0 : v / 100 }); applyShape(cur); applyAll(); shapeFitArms(cur); say(v); };
     rows.appendChild(r);
   }
   if (cur.shape && Object.keys(cur.shape).length) { const a = document.createElement('div'); a.className = 'acts'; const b = document.createElement('button'); b.textContent = T('Corpo normal');
-    b.onclick = () => { pushUndo(); cur.shape = {}; applyShape(cur); applyAll(); buildPanel(); }; a.appendChild(b); rows.appendChild(a); }
+    b.onclick = () => { pushUndo(); cur.shape = {}; applyShape(cur); applyAll(); shapeFitArms(cur); buildPanel(); }; a.appendChild(b); rows.appendChild(a); }
 }
 const nextModel = m => MODELS[(MODELS.indexOf(m) + 1) % MODELS.length];
 function buildModelInto(c, name) {
@@ -1673,6 +1673,35 @@ function segDist(p1, q1, p2, q2) {
   }
   return best;
 }
+// gordura/músculo engrossam as cápsulas de colisão (a mão não atravessa a barriga)
+const SEG_GROW = { tronco:[.15,.02], peito:[.09,.04], braco:[.04,.045], antebraco:[.022,.03], coxa:[.06,.03], canela:[.028,.025] };
+function segR(c, i) {
+  const sg = SEGS[i], g = SEG_GROW[sg.k.replace(/_[lr]$/, '')], sh = (c && c.shape) || {};
+  if (!g || (!sh.peso && !sh.musc)) return sg.r;
+  const kf = (sh.peso || 0) > 0 ? sh.peso : (sh.peso || 0) * .4, km = (sh.musc || 0) > 0 ? sh.musc : (sh.musc || 0) * .5;
+  return Math.max(sg.r * 0.6, sg.r + g[0] * kf + g[1] * km);
+}
+// mudou o peso: o braço se afasta só o necessário; voltou o peso, volta pra pose que a pessoa fez
+const ARM_B = ['clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r'];
+const armKey = () => JSON.stringify(ARM_B.map(n => (ang[n] || [0, 0, 0]).map(v => Math.round(v * 100))));
+function shapeFitArms(c) {
+  if (c !== cur || !model) return;
+  if (!c.shapeBase || c.shapeBase.res !== armKey()) c.shapeBase = { ang: ARM_B.map(n => (ang[n] || [0, 0, 0]).slice()) };
+  ARM_B.forEach((n, i) => { if (bones[n]) { ang[n] = c.shapeBase.ang[i].slice(); applyBone(n); } });
+  model.updateMatrixWorld(true);
+  for (const sd of ['l', 'r']) fitArm(sd);
+  c.shapeBase.res = armKey();
+}
+function fitArm(sd) {
+  const n = 'upperarm_' + sd; if (!bones[n] || (cur.lockAng && cur.lockAng[n])) return;
+  let bp = penetration(n, false); if (bp < 0.002) return;
+  const a0 = (ang[n] || [0, 0, 0]).slice(), sg = sd === 'l' ? 1 : -1; let best = a0;
+  for (let k = 2; k <= 50; k += 2) {
+    const a = clampAng(n, [a0[0], a0[1], a0[2] + sg * k]); ang[n] = a; applyBone(n); model.updateMatrixWorld(true);
+    const p = penetration(n, false); if (p < bp - 1e-4) { best = a; bp = p; } if (p < 0.002) break;
+  }
+  ang[n] = best; applyBone(n); model.updateMatrixWorld(true);
+}
 // opções por parte: colide sim/não e "pode atravessar até X cm"
 const segOn = (c, k) => !(c.segOpt[k] && c.segOpt[k].off);
 const segDepth = (c, k) => (c.segOpt[k] && c.segOpt[k].depth || 0) / 100;
@@ -1691,7 +1720,7 @@ function pairPen(c1, i, p1, c2, j, p2) {
   if (!segOn(c1, k1) || !segOn(c2, k2)) return 0;
   const allow = Math.max(segDepth(c1, k1), segDepth(c2, k2));
   const d = segDist(p1[0], p1[1], p2[0], p2[1]);
-  return Math.max(0, (SEGS[i].r + SEGS[j].r) * 0.92 - d - allow);
+  return Math.max(0, (segR(c1, i) + segR(c2, j)) * 0.92 - d - allow);
 }
 function penetration(name, withOthers = physMode === 'encostar') {
   if (!collideOn || !limitsOn || physMode === 'atravessar') return 0;
@@ -7294,7 +7323,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v54';
+const APP_V = 'v55';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
