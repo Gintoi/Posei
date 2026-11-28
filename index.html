@@ -2985,10 +2985,10 @@ function buildPartPanel() {
       rows.appendChild(box);
     }
   }
-  list.sort((a, b) => (/^Girar$/.test(a.lab || '') ? 1 : 0) - (/^Girar$/.test(b.lab || '') ? 1 : 0));
+  if (selected !== '__todo') list.sort((a, b) => (/^Girar$/.test(a.lab || '') ? 1 : 0) - (/^Girar$/.test(b.lab || '') ? 1 : 0));
   // só o principal aparece; o resto fica em "Mais ajustes"
   const isScene = selected && selected.startsWith('__') && selected !== '__todo';
-  const primaryN = isScene ? 99 : selected === '__todo' ? 3 : /^spine_0[123]$/.test(selected) ? 3 : /^hand_/.test(selected) ? 0 : 2;
+  const primaryN = isScene ? 99 : selected === '__todo' ? 4 : /^spine_0[123]$/.test(selected) ? 3 : /^hand_/.test(selected) ? 0 : 2;
   const moreBox = document.createElement('div'); moreBox.style.display = moreOpen ? '' : 'none';
   let tgt = rows, nS = 0;
   for (const s of list) {
@@ -7289,7 +7289,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v51';
+const APP_V = 'v52';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
