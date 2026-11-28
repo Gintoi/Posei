@@ -1607,8 +1607,26 @@ function clampAng(name, a) {
     // braço aberto pro lado não vai tanto pra trás
     const up = Math.abs(r[2]);
     if (up < 45) r[0] = Math.min(r[0], 60 - (45 - up) * 0.4);
+    armCone(name, r);
   }
   return r;
+}
+// braço levantado não passa pra trás da cabeça: quanto mais alto, menos ele vai pra trás
+const _armD0 = {};
+function armCone(name, r) {
+  const sd = name.slice(-1), rl = rest['lowerarm_' + sd], ru = rest[name]; if (!rl || !ru) return;
+  const d0 = _armD0[sd] || (_armD0[sd] = rl.pos.clone().applyQuaternion(ru.parentW.clone().multiply(ru.local)).normalize());
+  _e.set(r[0]*D2R, r[1]*D2R, r[2]*D2R, 'XYZ'); _q.setFromEuler(_e);
+  const d = d0.clone().applyQuaternion(_q), u = d.y;   // y = cima, z = frente
+  const mb = (u <= -0.3 ? 55 : u <= 0 ? 55 - 15 * (u + 0.3) / 0.3 : 40 - 32 * u) * D2R;
+  const fmin = -Math.sin(mb);
+  if (d.z >= fmin) return;
+  const xx = Math.sqrt(Math.max(0, 1 - u*u - fmin*fmin));
+  const dc = new THREE.Vector3(Math.sign(d.x || 1) * xx, u, fmin).normalize();
+  const q2 = new THREE.Quaternion().setFromUnitVectors(d, dc).multiply(_q);
+  const e2 = new THREE.Euler().setFromQuaternion(q2, 'XYZ'), D = DEF[name];
+  const v = [e2.x, e2.y, e2.z].map(x => x / D2R);
+  ['x','y','z'].forEach((ax, i) => { r[i] = D[ax] ? Math.max(D[ax][0], Math.min(D[ax][1], v[i])) : 0; });
 }
 
 // ---------- Colisão (cápsulas presas aos ossos) ----------
@@ -7263,7 +7281,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v49';
+const APP_V = 'v50';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
