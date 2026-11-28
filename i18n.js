@@ -338,6 +338,12 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Pose A marcada. Agora mude a pose: o caminho aparece|Pose A marked. Now change the pose: the path shows up|Pose A marcada. Ahora cambia la pose: aparece el camino|ポーズAを記録。ポーズを変えると途中が表示されます|포즈 A 저장. 이제 포즈를 바꾸면 중간 과정이 보여요
+Poses intermediárias desligadas|In-betweens off|Poses intermedias desactivadas|中割りをオフ|중간 포즈 끔
+Entre poses: desligar|In-betweens: turn off|Entre poses: desactivar|中割り：オフにする|중간 포즈: 끄기
+Entre duas poses|Between two poses|Entre dos poses|2つのポーズの間|두 포즈 사이
+Some com os fantasmas|Hides the ghosts|Oculta los fantasmas|ゴーストを消す|잔상을 숨겨요
+Marca a pose A e mostra o caminho até a próxima|Marks pose A and shows the path to the next one|Marca la pose A y muestra el camino hasta la siguiente|ポーズAを記録して次までの途中を表示|포즈 A를 저장하고 다음 포즈까지의 과정을 보여줘요
 Manequim|Mannequin|Maniquí|マネキン|마네킹
 Manequim: ligado|Mannequin: on|Maniquí: activado|マネキン：オン|마네킹: 켜짐
 Corpo em formas simples de desenho|Body as simple drawing shapes|Cuerpo en formas simples de dibujo|体をシンプルな描画用の形に|몸을 단순한 드로잉 도형으로

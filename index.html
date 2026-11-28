@@ -6854,6 +6854,7 @@ function openMais() {
     card(MAIS_C.d, 'load', 'Exportar imagem', 'PNG pra desenhar por cima', menu('exp'));
     card(MAIS_C.b, 'run', 'Exagerar pose', 'Deixa a pose mais dramática', () => scalePose(1.25));
     card(MAIS_C.e, 'sliders', 'Suavizar pose', 'Deixa a pose mais calma', () => scalePose(0.8));
+    card(MAIS_C.a, 'swap', onion ? 'Entre poses: desligar' : 'Entre duas poses', onion ? 'Some com os fantasmas' : 'Marca a pose A e mostra o caminho até a próxima', () => onion ? onionStop() : onionStart());
     card(MAIS_C.c, 'box', maneqOn ? 'Manequim: ligado' : 'Manequim', 'Corpo em formas simples de desenho', () => setManeq(!maneqOn));
     card('#2b2b33', 'body', silOn ? 'Silhueta: ligada' : 'Silhueta', 'Ver a pose só pela sombra', toggleSil);
     b.appendChild(g);
@@ -6999,6 +7000,55 @@ function setManeq(on) {
   if (on) updManeq();
   toast(T(on ? 'Manequim: formas simples pra copiar no papel' : 'Manequim desligado'));
 }
+// ---------- Entre duas poses: fantasmas no meio do caminho entre a pose A e a atual ----------
+let onion = null;   // { c, model, A:{ang,off,yaw}, ghosts:[{g,B,t}] }
+const ONION_T = [0, .25, .5, .75];
+const ONION_COL = [0x3d8bff, 0x7a7cf0, 0xb26fd8, 0xff7a4a];
+function yawQ(yaw) { const pw = rest.pelvis.parentW, y = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (yaw || 0) * D2R); return pw.clone().invert().multiply(y).multiply(pw); }
+function localOf(n, a, yaw) { const q = anatToLocal(n, a || [0, 0, 0]); if (n === 'pelvis' && yaw) q.premultiply(yawQ(yaw)); return q; }
+function onionStart() {
+  if (!cur || !cur.model) return;
+  onionStop(true);
+  const A = { ang: Object.fromEntries(Object.keys(DEF).map(n => [n, (ang[n] || [0, 0, 0]).slice()])), off: rootOff.clone(), yaw: cur.yaw || 0 };
+  const ghosts = ONION_T.map((t, i) => {
+    const ud = []; cur.model.traverse(o => { ud.push([o, o.userData]); o.userData = {}; });   // userData tem ligações circulares: não dá pra copiar
+    let g; try { g = SkeletonUtils.clone(cur.model); } finally { for (const [o, u] of ud) o.userData = u; }
+    const B = {};
+    const mat = new THREE.MeshBasicMaterial({ color: ONION_COL[i], transparent: true, opacity: i ? .22 : .3, depthWrite: false });
+    g.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2; o.visible = true; } });
+    scene.add(g); return { g, B, t };
+  });
+  onion = { c: cur, model: cur.modelName, A, ghosts };
+  updOnion();
+  toast(T('Pose A marcada. Agora mude a pose: o caminho aparece'));
+}
+function onionStop(quiet) {
+  if (!onion) return;
+  for (const gh of onion.ghosts) { scene.remove(gh.g); gh.g.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); }); }
+  onion = null;
+  if (!quiet) toast(T('Poses intermediárias desligadas'));
+}
+let onionTick = 0;
+function updOnion() {
+  if (!onion) return;
+  if (onion.c !== cur || !chars.includes(onion.c) || onion.c.modelName !== onion.model) { onionStop(true); return; }
+  const A = onion.A, yawB = cur.yaw || 0;
+  let dy = yawB - A.yaw; dy = ((dy + 540) % 360) - 180;
+  for (const gh of onion.ghosts) {
+    const t = gh.t;
+    gh.g.position.copy(cur.model.position); gh.g.quaternion.copy(cur.model.quaternion); gh.g.scale.copy(cur.model.scale);
+    for (const n in DEF) {
+      const b = gh.B[n]; if (!b || !rest[n]) continue;
+      const qa = localOf(n, A.ang[n], A.yaw), qb = localOf(n, ang[n], yawB);
+      b.quaternion.copy(qa).slerp(qb, t);
+    }
+    const pb = gh.B.pelvis;
+    if (pb) {
+      const w = pelvisRestWorld.clone().add(A.off.clone().lerp(rootOff, t));
+      gh.g.updateMatrixWorld(true); pb.position.copy(pb.parent.worldToLocal(w));
+    }
+  }
+}
 function toggleSil() {
   silOn = !silOn; applySil();
   toast(T(silOn ? 'Silhueta: veja se a pose dá pra entender só pela sombra' : 'Silhueta desligada'));
@@ -7106,6 +7156,7 @@ function tipOnce(k) { if (!TAB_TIPS[k]) return; try { if (localStorage.getItem('
 function loop() {
   requestAnimationFrame(loop);
   if (maneqOn) try { updManeq(); } catch (e) {}
+  if (onion && !(onionTick++ % 2)) try { updOnion(); } catch (e) {}
   try { updDepthBtn(); } catch (e) {}
   try { updPath(); } catch (e) {}
   try { updLockSprites(); } catch (e) {}
@@ -7511,7 +7562,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v58';
+const APP_V = 'v59';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
