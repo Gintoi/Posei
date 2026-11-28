@@ -338,6 +338,11 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Manequim|Mannequin|Maniquí|マネキン|마네킹
+Manequim: ligado|Mannequin: on|Maniquí: activado|マネキン：オン|마네킹: 켜짐
+Corpo em formas simples de desenho|Body as simple drawing shapes|Cuerpo en formas simples de dibujo|体をシンプルな描画用の形に|몸을 단순한 드로잉 도형으로
+Manequim: formas simples pra copiar no papel|Mannequin: simple shapes to copy on paper|Maniquí: formas simples para copiar en papel|マネキン：紙に写しやすいシンプルな形|마네킹: 종이에 따라 그리기 쉬운 단순한 도형
+Manequim desligado|Mannequin off|Maniquí desactivado|マネキンをオフ|마네킹 끔
 Deixa a pose mais dramática|Makes the pose more dramatic|Hace la pose más dramática|ポーズをよりドラマチックに|포즈를 더 극적으로
 Deixa a pose mais calma|Makes the pose calmer|Hace la pose más tranquila|ポーズを落ち着かせる|포즈를 더 차분하게
 Silhueta: ligada|Silhouette: on|Silueta: activada|シルエット：オン|실루엣: 켜짐

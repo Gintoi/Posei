@@ -1244,7 +1244,7 @@ let currentModel = 'masculino';
 let ang = {};          // name -> [x,y,z] graus
 let rootOff = new THREE.Vector3();
 let selected = null;
-let silOn = false, limitsOn = true, dotsOn = true, moveMode = false, ringsOn = false, pinOn = true;
+let silOn = false, maneqOn = false, limitsOn = true, dotsOn = true, moveMode = false, ringsOn = false, pinOn = true;
 let pins = null;   // posições dos pés presos no chão
 // vários personagens: as variáveis acima sempre apontam pro personagem ativo
 const chars = []; let cur = null; let charSeq = 0;
@@ -1496,7 +1496,7 @@ function setCharModel(c, name) {
 }
 function removeChar(c, silent) {
   const i = chars.indexOf(c); if (i < 0 || chars.length < 2) return;
-  scene.remove(c.model); scene.remove(c.dotGroup);
+  scene.remove(c.model); scene.remove(c.dotGroup); if (c.maneq) scene.remove(c.maneq);
   chars.splice(i, 1);
   if (cur === c) { cur = null; activate(chars[Math.min(i, chars.length-1)]); }
 }
@@ -6854,6 +6854,7 @@ function openMais() {
     card(MAIS_C.d, 'load', 'Exportar imagem', 'PNG pra desenhar por cima', menu('exp'));
     card(MAIS_C.b, 'run', 'Exagerar pose', 'Deixa a pose mais dramática', () => scalePose(1.25));
     card(MAIS_C.e, 'sliders', 'Suavizar pose', 'Deixa a pose mais calma', () => scalePose(0.8));
+    card(MAIS_C.c, 'box', maneqOn ? 'Manequim: ligado' : 'Manequim', 'Corpo em formas simples de desenho', () => setManeq(!maneqOn));
     card('#2b2b33', 'body', silOn ? 'Silhueta: ligada' : 'Silhueta', 'Ver a pose só pela sombra', toggleSil);
     b.appendChild(g);
   });
@@ -6930,6 +6931,74 @@ function applySil() {
   }
 }
 setInterval(() => { if (silOn) applySil(); }, 600);     // personagem novo também fica preto
+// ---------- Modo manequim: formas simples de desenho no lugar do corpo ----------
+const mqMat = new THREE.MeshStandardMaterial({ color: 0xe3cfa8, roughness: .65, metalness: 0 });
+const mqJoint = new THREE.MeshStandardMaterial({ color: 0xb98d5a, roughness: .6 });
+const _mA = new THREE.Vector3(), _mB = new THREE.Vector3(), _mY = new THREE.Vector3(0, 1, 0), _mX = new THREE.Vector3(), _mM = new THREE.Matrix4();
+function buildManeq(c) {
+  const g = new THREE.Group(); g.userData.parts = [];
+  for (let i = 0; i < SEGS.length; i++) {
+    const k = SEGS[i].k.replace(/_[lr]$/, '');
+    let geo, kind = 'cap';
+    if (k === 'cabeca') { geo = new THREE.SphereGeometry(1, 28, 20); kind = 'head'; }
+    else if (k === 'tronco' || k === 'peito') { geo = new THREE.BoxGeometry(1, 1, 1); kind = 'box'; }
+    else geo = new THREE.CylinderGeometry(1, 1, 1, 18);
+    const m = new THREE.Mesh(geo, mqMat); m.castShadow = true; m.receiveShadow = true; g.add(m);
+    const part = { i, kind, m };
+    if (kind === 'cap') { part.j = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mqJoint); part.j.castShadow = true; g.add(part.j); }
+    g.userData.parts.push(part);
+  }
+  const nk = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16), mqMat); nk.castShadow = true; g.add(nk); g.userData.neck = nk;
+  scene.add(g); c.maneq = g;
+}
+function updManeq() {
+  for (const c of chars) {
+    if (!c.model) continue;
+    if (!c.maneq) buildManeq(c);
+    c.maneq.visible = true;
+    for (const m of c.skinned || []) m.visible = false;
+    const pts = charSegPts(c), Bn = c.bones;
+    const side = (a, b) => Bn[a] && Bn[b] ? Bn[a].getWorldPosition(new THREE.Vector3()).sub(Bn[b].getWorldPosition(new THREE.Vector3())) : new THREE.Vector3(1, 0, 0);
+    for (const p of c.maneq.userData.parts) {
+      const [A, B] = pts[p.i], r = segR(c, p.i), k = SEGS[p.i].k, m = p.m;
+      const L = Math.max(1e-3, A.distanceTo(B)); _mY.subVectors(B, A).normalize();
+      m.position.addVectors(A, B).multiplyScalar(.5);
+      if (p.kind === 'head') {
+        m.position.copy(A).lerp(B, .5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _mY); m.scale.set(r * 1.05, L * .62, r * 1.12);
+      } else if (p.kind === 'box') {
+        const w = k === 'peito' ? side('upperarm_l', 'upperarm_r') : side('thigh_l', 'thigh_r');
+        _mX.copy(w).addScaledVector(_mY, -w.dot(_mY)).normalize();
+        const z = new THREE.Vector3().crossVectors(_mX, _mY).normalize();
+        _mM.makeBasis(_mX, _mY, z); m.quaternion.setFromRotationMatrix(_mM);
+        const wd = k === 'peito' ? w.length() * .82 : w.length() * 1.3 + r * .3;
+        m.scale.set(Math.max(wd, r * 1.5), L * (k === 'peito' ? .95 : .9), r * 1.35);
+      } else {
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _mY);
+        m.scale.set(r * .92, L, r * .92);
+        p.j.position.copy(A); p.j.scale.setScalar(r * 1.02);
+      }
+    }
+    const nk = c.maneq.userData.neck;
+    if (Bn.neck_01 && Bn.Head) {
+      Bn.neck_01.getWorldPosition(_mA); Bn.Head.getWorldPosition(_mB); _mB.lerp(_mA, -.25);
+      nk.position.addVectors(_mA, _mB).multiplyScalar(.5); nk.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _mY.subVectors(_mB, _mA).normalize());
+      nk.scale.set(.045, Math.max(.02, _mA.distanceTo(_mB)), .045);
+    }
+    // silhueta vale pro manequim também
+    const mat = silOn ? silMat : mqMat, jm = silOn ? silMat : mqJoint; nk.material = mat;
+    for (const p of c.maneq.userData.parts) { p.m.material = mat; if (p.j) p.j.material = jm; }
+  }
+}
+function setManeq(on) {
+  maneqOn = on;
+  for (const c of chars) {
+    if (c.maneq) c.maneq.visible = on;
+    if (!on) for (const m of c.skinned || []) m.visible = true;
+  }
+  if (on) updManeq();
+  toast(T(on ? 'Manequim: formas simples pra copiar no papel' : 'Manequim desligado'));
+}
 function toggleSil() {
   silOn = !silOn; applySil();
   toast(T(silOn ? 'Silhueta: veja se a pose dá pra entender só pela sombra' : 'Silhueta desligada'));
@@ -7036,6 +7105,7 @@ function tipOnce(k) { if (!TAB_TIPS[k]) return; try { if (localStorage.getItem('
 
 function loop() {
   requestAnimationFrame(loop);
+  if (maneqOn) try { updManeq(); } catch (e) {}
   try { updDepthBtn(); } catch (e) {}
   try { updPath(); } catch (e) {}
   try { updLockSprites(); } catch (e) {}
@@ -7441,7 +7511,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v57';
+const APP_V = 'v58';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
