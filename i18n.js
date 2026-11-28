@@ -338,6 +338,7 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Vermelho: a parte não alcança sozinha e o corpo entorta junto|Red: the part can’t reach on its own, so the body bends along|Rojo: la parte no alcanza sola y el cuerpo se dobla también|赤：そのパーツだけでは届かず、体も一緒に曲がります|빨강: 그 부위만으로는 닿지 않아 몸도 같이 휘어요
 Patrocinado|Sponsored|Patrocinado|スポンサー|스폰서
 Espaço de anúncio|Ad space|Espacio publicitario|広告スペース|광고 공간
 Atalhos do teclado|Keyboard shortcuts|Atajos de teclado|キーボードショートカット|키보드 단축키
