@@ -836,6 +836,43 @@
   body:not(.pc) .pcOnly{display:none!important}
   .kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);font:600 12px/1.4 ui-monospace,monospace;text-align:center}
   .kl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:14px;padding:4px 0}
+  /* ===== PC: Início, Comunidade e Loja ===== */
+  body.pc{--nav:224px}
+  body.pc #hmNav,body.pc #cmNav{position:fixed;left:0;top:0;bottom:0;right:auto;width:var(--nav);height:auto;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:84px 14px 20px;border-radius:0;border:0;border-right:1px solid color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:none;background:var(--bg);grid-template-columns:none}
+  body.pc #cmNav{position:absolute}
+  body.pc #hmNav::before,body.pc #cmNav::before{content:'Posei';position:absolute;top:26px;left:22px;font-weight:800;font-size:22px;letter-spacing:-.03em;color:var(--ink)}
+  body.pc #hmNav button,body.pc #cmNav button{flex:none;flex-direction:row!important;justify-content:flex-start!important;gap:14px!important;height:48px!important;padding:0 14px!important;border-radius:14px;font-size:15px!important;font-weight:650;color:var(--mut);width:auto;margin:0;transform:none!important;box-shadow:none}
+  body.pc #hmNav button:hover,body.pc #cmNav button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+  body.pc #hmNav button.on,body.pc #cmNav button.on{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+  body.pc #hmNav button svg,body.pc #cmNav button svg{transform:none!important;margin:0;flex:none}
+  body.pc #hmNav button.plus,body.pc #cmNav .cmPlus{order:-1;background:var(--ac)!important;color:var(--onac)!important;margin:0 0 14px;justify-content:center!important;width:auto!important}
+  body.pc #hmNav button.plus::after,body.pc #cmNav .cmPlus::after{content:attr(aria-label);font-size:15px;font-weight:700}
+  body.pc #cmNav .cmPlus i{all:unset;display:flex}
+  body.pc #hmNav button.plus,body.pc #cmNav .cmPlus{align-self:stretch!important;justify-self:stretch!important;flex:none!important;height:48px!important}
+  body.pc #hmLogo{display:none}
+  body.pc #hmSub{font-size:15px;margin-top:6px}
+  body.pc #hmNav button::after{top:auto}
+  body.pc #hmNav .sp{display:none}
+  body.pc #home{left:var(--nav)}
+  body.pc #comm{padding-left:var(--nav)}
+  body.pc #hmTop,body.pc #hmBody{padding-left:max(28px,calc((100% - 1180px) / 2))!important;padding-right:max(28px,calc((100% - 1180px) / 2))!important}
+  body.pc #hmBody{padding-bottom:48px}
+  body.pc #cmTop{padding:18px max(28px,calc((100% - 1240px) / 2)) 8px}
+  body.pc #cmBody{padding:4px max(28px,calc((100% - 1240px) / 2)) 48px}
+  body.pc .masonry{columns:236px auto!important;column-gap:14px}
+  body.pc .cats{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px}
+  body.pc .earn{max-width:520px}
+  /* espaços de anúncio (só PC, nunca no editor) */
+  .adSlot{display:none}
+  body.pc.adsOn .adSlot{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .adSlot small{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);opacity:.75}
+  .adSlot .adBox{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:12px;overflow:hidden;display:grid;place-items:center;color:var(--mut);font-size:12px}
+  body.pc.adsOn #hmBody{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:28px;align-items:start}
+  body.pc.adsOn #hmBody>*{grid-column:1}
+  body.pc.adsOn #hmBody>#adHome{grid-column:2;grid-row:1 / span 30;position:sticky;top:20px}
+  body.pc.adsOn #comm{padding-right:192px}
+  body.pc #adSide{position:absolute;right:16px;top:84px}
+  @media (max-width:1279px){ body.pc.adsOn #hmBody{grid-template-columns:minmax(0,1fr)} body.pc.adsOn #hmBody>#adHome{display:none} body.pc.adsOn #comm{padding-right:0} body.pc #adSide{display:none!important} }
 </style>
 <script type="importmap">
 {"imports":{
@@ -1142,7 +1179,13 @@ const PCQ = matchMedia('(min-width:1024px) and (pointer:fine)');
 let IS_PC = PCQ.matches || /[?&]pc=1/.test(location.search);
 document.body.classList.toggle('pc', IS_PC);
 PCQ.addEventListener('change', e => { IS_PC = e.matches; document.body.classList.toggle('pc', IS_PC); resize(); });
-const ADS_ON = false;   // anúncios desligados até entrar o AdMob de verdade
+const ADMOB_ON = false;   // anúncios com prêmio (AdMob) desligados até entrar o AdMob de verdade
+const ADS_ON = ADMOB_ON && !IS_PC;   // no PC não tem anúncio com prêmio (nem moeda por anúncio)
+// anúncio de site (AdSense) — só no PC, só fora do editor. Coloque aqui o ID "ca-pub-…" quando o AdSense aprovar o site.
+const ADSENSE_ID = '', ADSENSE_SLOTS = { home: '', side: '' };
+const IS_APP = (() => { try { if (/[?&]src=twa/.test(location.search) || document.referrer.startsWith('android-app://')) sessionStorage.setItem('posApp', '1'); return sessionStorage.getItem('posApp') === '1'; } catch (e) { return false; } })();
+const AD_TEST = /[?&]adtest=1/.test(location.search);
+const webAds = () => IS_PC && !IS_APP && (AD_TEST || !!ADSENSE_ID) && (() => { try { return localStorage.getItem('poseSub') !== '1'; } catch (e) { return true; } })();
 const isSub = () => { if (!ADS_ON) return true; try { return localStorage.getItem('poseSub') === '1'; } catch (e) { return false; } };
 const saveTheme = () => { try { localStorage.setItem('poseTheme', JSON.stringify(TH)); } catch (e) { } applyTheme(); };
 applyTheme();
@@ -4855,7 +4898,7 @@ async function doPublish(dr) {
 // ---- navegação ----
 function cmOpen(view) {
   crumb('abriu comunidade: ' + (view || CM.view));
-  cmInit(); if (view) { CM.view = view; CM.stack = []; }
+  cmInit(); mountAds(); if (view) { CM.view = view; CM.stack = []; }
   $('comm').classList.add('on'); cmRender();
 }
 function cmClose() { $('comm').classList.remove('on'); }
@@ -6955,7 +6998,8 @@ function homeNav() {
   const mk = (cls, ico, t, fn) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = ico + (t ? T(t) : ''); b.onclick = fn; n.appendChild(b); return b; };
   mk('on', svgI(HN_IC.home), 'Início', () => { $('home').scrollTo({ top: 0, behavior: 'smooth' }); });
   mk('', svgI(HN_IC.exp), 'Explorar', () => cmOpen('feed'));
-  mk('plus', svgI('<path d="M12 5v14M5 12h14"/>', 26), '', () => newProject());
+  const pl = mk('plus', svgI('<path d="M12 5v14M5 12h14"/>', 26), '', () => newProject());
+  pl.setAttribute('aria-label', T('Novo projeto'));
   mk('', svgI('<path d="M4 9h16l-1.5 11h-13z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/>'), 'Loja', () => cmOpen('loja'));
   const me = mk('', svgI(HN_IC.me), 'Perfil', () => cmOpen('perfil')); me.id = 'hnMe';
 }
@@ -6986,7 +7030,8 @@ function showLayout() {
   const w = innerWidth, h = innerHeight, hero = $('hmHero').getBoundingClientRect();
   const cy = hero.top + hero.height * 0.55, span = 2.0 * h / Math.max(150, hero.height);
   camera.aspect = w / h; camera.zoom = (2 * 3.4 * Math.tan(19 * D2R)) / span;
-  camera.setViewOffset(w, h, 0, h / 2 - cy, w, h); camera.updateProjectionMatrix();
+  const cx = IS_PC ? hero.left + hero.width / 2 : w / 2;
+  camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h); camera.updateProjectionMatrix();
 }
 function showTick() {
   if (!show || !model) return;
@@ -7115,6 +7160,28 @@ function applyCfg() {
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
 
+// ---------- PC: espaços de anúncio (AdSense) — Início e Comunidade/Loja, nunca no editor ----------
+let adsLoaded = false;
+function adSlot(id, w, h, slot) {
+  const d = document.createElement('div'); d.className = 'adSlot'; d.id = id;
+  d.innerHTML = `<small>${T('Patrocinado')}</small><div class="adBox" style="width:${w}px;height:${h}px"></div>`;
+  const box = d.firstElementChild.nextElementSibling;
+  if (ADSENSE_ID && slot) {
+    box.innerHTML = `<ins class="adsbygoogle" style="display:inline-block;width:${w}px;height:${h}px" data-ad-client="${ADSENSE_ID}" data-ad-slot="${slot}"></ins>`;
+    if (!adsLoaded) { adsLoaded = true; const sc = document.createElement('script'); sc.async = true; sc.crossOrigin = 'anonymous'; sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_ID; document.head.appendChild(sc); }
+    setTimeout(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { } }, 50);
+  } else box.textContent = T('Espaço de anúncio');
+  return d;
+}
+function mountAds() {
+  const on = webAds(); document.body.classList.toggle('adsOn', on);
+  if (!on) return;
+  if (!$('adHome') && $('hmBody')) $('hmBody').prepend(adSlot('adHome', 300, 250, ADSENSE_SLOTS.home));
+  if (!$('adSide') && $('comm')) $('comm').appendChild(adSlot('adSide', 160, 600, ADSENSE_SLOTS.side));
+}
+setTimeout(mountAds, 1200);
+PCQ.addEventListener('change', mountAds);
+
 // ---------- PC: atalhos de teclado + dicas no mouse ----------
 const KEYS = { bUndo:'Ctrl+Z', bRedo:'Ctrl+Y', saveSt:'Ctrl+S', bExp:'Ctrl+E', bEye:'H', bMirror:'M', bZero:'R', bUp:'↑', bDown:'↓', bSide:'Tab', bRot:'G', bLock:'L', bRef:'P' };
 function pcTips() {
@@ -7170,7 +7237,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v46';
+const APP_V = 'v47';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
