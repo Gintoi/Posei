@@ -6132,6 +6132,42 @@ function bodyMetrics(L, W, mk) {
   } catch (e) { console.warn(e); return null; }
 }
 const grabMasks = r => { const m = (r.segmentationMasks || []).map(k => { try { return { width: k.width, height: k.height, a: k.getAsFloat32Array().slice() }; } catch (e) { return null; } }); (r.segmentationMasks || []).forEach(k => { try { k.close(); } catch (e) {} }); return m.map(x => x && { width: x.width, height: x.height, getAsFloat32Array: () => x.a }); };
+// 2ª passada: recorta (e endireita) cada pessoa e lê de novo, com mais detalhe
+function refinePerson(det, img, p) {
+  try {
+    const w = img.naturalWidth, h = img.naturalHeight, N = p.N;
+    const pts = N.filter((q, k) => k !== 0 && (q.visibility ?? 1) > 0.3).map(q => [q.x * w, q.y * h]);
+    if (pts.length < 8) return p;
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const S = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.6 + 20;
+    const sh = [(N[11].x + N[12].x) / 2 * w, (N[11].y + N[12].y) / 2 * h], hp = [(N[23].x + N[24].x) / 2 * w, (N[23].y + N[24].y) / 2 * h];
+    let th = Math.atan2(sh[0] - hp[0], -(sh[1] - hp[1]));
+    if (Math.abs(th) < 0.44) th = 0;                       // quase em pé: não gira
+    const big = S > 0.85 * Math.max(w, h);
+    if (big && !th) return p;                              // já ocupa a foto toda e está em pé
+    const C = Math.min(1024, Math.round(S)), k = C / S;
+    const cv = document.createElement('canvas'); cv.width = cv.height = C; const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, C, C);
+    g.translate(C / 2, C / 2); g.scale(k, k); g.rotate(-th); g.translate(-cx, -cy); g.drawImage(img, 0, 0);
+    const r = det.detect(cv);
+    if (!r.worldLandmarks || !r.worldLandmarks.length) return p;
+    const co = Math.cos(th), si = Math.sin(th);
+    const back = q => { const X = (q.x * C - C / 2) / k, Y = (q.y * C - C / 2) / k; return { ...q, x: (cx + X * co - Y * si) / w, y: (cy + X * si + Y * co) / h }; };
+    const MK = grabMasks(r);
+    let best = null, bd = 1e9;
+    r.landmarks.forEach((L, i) => {
+      const Nn = L.map(back), hx = (Nn[23].x + Nn[24].x) / 2, hy = (Nn[23].y + Nn[24].y) / 2, d = Math.hypot((hx - p.hx) * w, (hy - p.hy) * h);
+      if (d < bd) { bd = d; best = { i, Nn, hx, hy }; }
+    });
+    const tor = Math.hypot(sh[0] - hp[0], sh[1] - hp[1]) || 1;
+    if (!best || bd > 0.5 * tor) return p;
+    const Wr = r.worldLandmarks[best.i].map(q => ({ ...q, x: q.x * co - q.y * si, y: q.x * si + q.y * co }));
+    const body = bodyMetrics(r.landmarks[best.i], r.worldLandmarks[best.i], MK[best.i]) || p.body;
+    if (body && body.T) body.T = body.T * C / (k * Math.max(w, h));
+    return { W: Wr, N: best.Nn, body, hx: best.hx, hy: best.hy, refined: true };
+  } catch (e) { console.warn(e); return p; }
+}
 async function detectPeople(img) {
   const det = await getDetector();
   const w = img.naturalWidth, h = img.naturalHeight;
@@ -6146,6 +6182,7 @@ async function detectPeople(img) {
     let ppl = dedupePeople(r.worldLandmarks.map((W, i) => ({ W, N: N[i], body: bodyMetrics(r.landmarks[i], W, MK[i]), hx: (N[i][23].x + N[i][24].x) / 2, hy: (N[i][23].y + N[i][24].y) / 2 })), w / h);
     // só procura a 2ª pessoa por metades se o detector achou mais de uma e elas eram a mesma (gente abraçada)
     if (ppl.length === 1 && r.worldLandmarks.length >= 2) ppl = dedupePeople(ppl.concat(splitDetect(det, img, w, h)), w / h);
+    if (!window.__noRefine) ppl = ppl.map(p => refinePerson(det, img, p));
     ppl.sort((a, b) => a.hx - b.hx);
     return ppl;
   }
@@ -6992,7 +7029,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v43';
+const APP_V = 'v44';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
