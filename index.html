@@ -5929,7 +5929,8 @@ async function detectPeople(img) {
     // volta as coordenadas pra foto original (sem a borda)
     const N = r.landmarks.map(L => L.map(q => ({ ...q, x: (q.x * W2 - tr.m) / w, y: (q.y * H2 - tr.m) / h })));
     let ppl = dedupePeople(r.worldLandmarks.map((W, i) => ({ W, N: N[i], hx: (N[i][23].x + N[i][24].x) / 2, hy: (N[i][23].y + N[i][24].y) / 2 })), w / h);
-    if (ppl.length === 1) ppl = dedupePeople(ppl.concat(splitDetect(det, img, w, h)), w / h);
+    // só procura a 2ª pessoa por metades se o detector achou mais de uma e elas eram a mesma (gente abraçada)
+    if (ppl.length === 1 && r.worldLandmarks.length >= 2) ppl = dedupePeople(ppl.concat(splitDetect(det, img, w, h)), w / h);
     ppl.sort((a, b) => a.hx - b.hx);
     return ppl;
   }
@@ -6707,7 +6708,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v31';
+const APP_V = 'v32';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
