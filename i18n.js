@@ -338,6 +338,32 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+liberado|available|disponible|受取可能|출금 가능
+em espera|on hold|en espera|保留中|대기 중
+dias após cada venda|days after each sale|días después de cada venta|販売後の日数|판매 후 일수
+Você ganha|You earn|Ganas|獲得額|수익
+por moeda gasta nos seus itens|per coin spent on your items|por moneda gastada en tus artículos|あなたのアイテムで使われた1コインあたり|내 아이템에 쓰인 코인당
+Trocar por|Exchange for|Cambiar por|交換|교환
+Sacar via Pix|Withdraw via Pix|Retirar por Pix|Pixで引き出す|Pix로 출금
+Aguardando|Waiting|Esperando|待機中|대기 중
+Pago|Paid|Pagado|支払済み|지급 완료
+Recusado (voltou pro saldo)|Declined (back to balance)|Rechazado (volvió al saldo)|却下(残高に戻りました)|거절됨(잔액으로 복귀)
+Bloqueado|Blocked|Bloqueado|ブロック|차단됨
+O mínimo pra sacar é|The minimum to withdraw is|El mínimo para retirar es|最低出金額は|최소 출금액은
+Você vai receber|You will receive|Vas a recibir|受取額|받을 금액
+O dono do app confere e manda o Pix em até 7 dias. O Pix precisa estar no seu CPF.|The app owner reviews it and sends the Pix within 7 days. The Pix key must be under your CPF.|El dueño de la app lo revisa y envía el Pix en hasta 7 días. La clave Pix debe estar a tu CPF.|アプリ運営者が確認し、7日以内にPixで送金します。PixはあなたのCPF名義である必要があります。|앱 운영자가 확인 후 7일 이내에 Pix로 보내요. Pix는 본인 CPF 명의여야 해요.
+Nome completo|Full name|Nombre completo|氏名|성명
+Chave Pix|Pix key|Clave Pix|Pixキー|Pix 키
+Pedir saque|Request withdrawal|Pedir retiro|出金を申請|출금 신청
+Pedido enviado!|Request sent!|¡Solicitud enviada!|申請しました!|신청 완료!
+Sua conta ainda é muito nova pra isso|Your account is too new for this|Tu cuenta es muy nueva para esto|アカウントが新しすぎます|계정이 아직 너무 새로워요
+Saque ainda não está disponível|Withdrawals aren't available yet|Los retiros aún no están disponibles|出金はまだ利用できません|출금은 아직 이용할 수 없어요
+CPF inválido|Invalid CPF|CPF inválido|無効なCPF|잘못된 CPF
+Esse CPF já está ligado a outra conta|This CPF is linked to another account|Este CPF ya está vinculado a otra cuenta|このCPFは別のアカウントに紐付いています|이 CPF는 다른 계정에 연결돼 있어요
+Chave Pix inválida|Invalid Pix key|Clave Pix inválida|無効なPixキー|잘못된 Pix 키
+Você já tem um saque esperando|You already have a pending withdrawal|Ya tienes un retiro pendiente|保留中の出金があります|대기 중인 출금이 있어요
+Você ainda não tem o mínimo pra sacar|You don't have the minimum to withdraw yet|Aún no tienes el mínimo para retirar|まだ最低出金額に達していません|아직 최소 출금액이 안 돼요
+Saques|Payouts|Retiros|出金|출금
 Ver anúncio|Watch an ad|Ver anuncio|広告を見る|광고 보기
 Ganhe moedas grátis|Earn free coins|Gana monedas gratis|無料でコインを獲得|무료 코인 받기
 Compra de moedas chega em breve|Buying coins is coming soon|La compra de monedas llega pronto|コインの購入は近日公開|코인 구매는 곧 출시돼요
