@@ -1176,7 +1176,7 @@ const cache = {};
 
 function snapshot() {
   saveCur();
-  return JSON.stringify({ cur: chars.indexOf(cur), chars: chars.map(c => ({ id:c.id, m:c.modelName, ang:c.ang, off:c.rootOff.toArray(), seg:c.segOpt, yaw:c.yaw, hands:c.hands, hair:c.hair || null, lk: [...(c.locks || [])], la: c.lockAng || {}, lr: c.lockRoot ? c.lockRoot.toArray() : null })), objs: snapObjs() });
+  return JSON.stringify({ cur: chars.indexOf(cur), chars: chars.map(c => ({ id:c.id, m:c.modelName, ang:c.ang, off:c.rootOff.toArray(), seg:c.segOpt, yaw:c.yaw, hands:c.hands, hair:c.hair || null, lk: [...(c.locks || [])], la: c.lockAng || {}, lr: c.lockRoot ? c.lockRoot.toArray() : null, ...(c.shape && Object.keys(c.shape).length ? { sh: c.shape } : {}) })), objs: snapObjs() });
 }
 function restore(str) {
   const o = JSON.parse(str);
@@ -1189,6 +1189,7 @@ function restore(str) {
     activate(c);
     c.id = d.id; ang = d.ang; rootOff.fromArray(d.off); c.segOpt = d.seg || {}; c.yaw = d.yaw || 0; c.hands = normHands(d.hands); c.hair = d.hair || null; pins = null;
     c.locks = new Set(d.lk || []); c.lockAng = d.la || {}; c.lockRoot = d.lr ? new THREE.Vector3().fromArray(d.lr) : null;
+    c.shape = normShape(d.sh); applyShape(c);
     applyAll(); paintLocks(c);
   });
   activate(chars[Math.max(0, o.cur)]);
@@ -1306,6 +1307,78 @@ function cmPublishBody(h) {
   let img = ''; try { img = renderShot(300, 400, 'scene', true).toDataURL('image/jpeg', 0.7); } catch (e) { }
   cmOpen(); cmPush({ v: 'pub', draft: { kind: 'corpo', name: r.nm, img, body: { t: 'glb', h, nm: r.nm, ...(r.u ? { u: r.u } : {}) }, sub: 'Criaturas' } });
 }
+
+// ---------- tipo de corpo: peso, músculo, altura e cabeça (mesmo boneco, deformado) ----------
+const SHAPE_KEYS = ['peso', 'musc', 'alt', 'cab'];
+function normShape(s) { const o = {}; if (s && typeof s === 'object') for (const k of SHAPE_KEYS) { const v = +s[k]; if (isFinite(v) && v) o[k] = Math.max(-1, Math.min(1, Math.round(v * 100) / 100)); } return o; }
+// quanto cada parte do corpo engorda / ganha músculo (pelo osso que mexe aquele pedaço da malha)
+const FAT_W = { pelvis: 1, spine_01: 1, spine_02: .85, spine_03: .55, neck_01: .4, clavicle: .4, upperarm: .55, lowerarm: .3, hand: .04, thigh: .8, calf: .35 };
+const MUS_W = { pelvis: .2, spine_01: .1, spine_02: .35, spine_03: .8, neck_01: .55, clavicle: .9, upperarm: 1, lowerarm: .75, hand: .06, thigh: .8, calf: .65 };
+const BELLY_W = { pelvis: .7, spine_01: 1, spine_02: .6 };
+const GC = (a, k, q) => q === 0 ? a.getX(k) : q === 1 ? a.getY(k) : q === 2 ? a.getZ(k) : a.getW(k);
+function shapeData(c, i, mesh) {
+  const g = cache[c.modelName]; if (!g) return null;
+  const all = g.userData.shape = g.userData.shape || []; if (all[i]) return all[i];
+  const geo = mesh.userData.geo0 || mesh.geometry, P = geo.attributes.position, N = geo.attributes.normal, J = geo.attributes.skinIndex, W = geo.attributes.skinWeight, n = P.count;
+  const base = new Float32Array(n * 3); for (let k = 0; k < n; k++) { base[k * 3] = P.getX(k); base[k * 3 + 1] = P.getY(k); base[k * 3 + 2] = P.getZ(k); }
+  const H = new THREE.Box3().setFromBufferAttribute(P).getSize(new THREE.Vector3()).y || 1.8;
+  // normal suavizada: vértices repetidos na costura andam juntos (a malha não rasga)
+  const keyOf = k => Math.round(base[k * 3] * 1e4) + ',' + Math.round(base[k * 3 + 1] * 1e4) + ',' + Math.round(base[k * 3 + 2] * 1e4);
+  const acc = new Map(), keys = new Array(n);
+  for (let k = 0; k < n; k++) { const kk = keys[k] = keyOf(k); let a = acc.get(kk); if (!a) acc.set(kk, a = [0, 0, 0]); if (N) { a[0] += N.getX(k); a[1] += N.getY(k); a[2] += N.getZ(k); } }
+  const fwd = new THREE.Vector3(0, 0, 1).transformDirection(mesh.bindMatrixInverse);
+  const names = mesh.skeleton.bones.map(b => b.name.replace(/_[lr]$/, ''));
+  const fat = new Float32Array(n * 3), mus = new Float32Array(n * 3), v = new THREE.Vector3();
+  for (let k = 0; k < n; k++) {
+    let wf = 0, wm = 0, wb = 0;
+    if (J && W) for (let q = 0; q < 4; q++) { const w = GC(W, k, q); if (!w) continue; const bn = names[GC(J, k, q)] || ''; wf += w * (FAT_W[bn] || 0); wm += w * (MUS_W[bn] || 0); wb += w * (BELLY_W[bn] || 0); }
+    if (!wf && !wm) continue;
+    const a = acc.get(keys[k]); v.set(a[0], a[1], a[2]); if (v.lengthSq() < 1e-12) continue; v.normalize();
+    const front = Math.max(0, v.dot(fwd)), f = H * (0.045 * wf + 0.06 * wb * front * front), m = H * 0.028 * wm;
+    fat[k * 3] = v.x * f; fat[k * 3 + 1] = v.y * f * .6; fat[k * 3 + 2] = v.z * f;
+    mus[k * 3] = v.x * m; mus[k * 3 + 1] = v.y * m * .5; mus[k * 3 + 2] = v.z * m;
+  }
+  return all[i] = { base, fat, mus };
+}
+function applyShape(c) {
+  if (!c || !c.model) return;
+  const s = c.shape || {}, peso = s.peso || 0, musc = s.musc || 0, alt = s.alt || 0, cab = s.cab || 0;
+  const kf = peso > 0 ? peso : peso * .4, km = musc > 0 ? musc : musc * .5;
+  c.skinned.forEach((m, i) => {
+    if (!m.userData.geo0) m.userData.geo0 = m.geometry;
+    if (!kf && !km) { if (m.geometry !== m.userData.geo0) { m.geometry.dispose(); m.geometry = m.userData.geo0; } return; }
+    const d = shapeData(c, i, m); if (!d) return;
+    if (m.geometry === m.userData.geo0) { const gg = m.userData.geo0.clone(); gg.setAttribute('position', new THREE.Float32BufferAttribute(d.base.slice(), 3)); m.geometry = gg; }
+    const A = m.geometry.attributes.position.array, B = d.base, F = d.fat, M = d.mus;
+    for (let k = 0; k < A.length; k++) A[k] = B[k] + F[k] * kf + M[k] * km;
+    m.geometry.attributes.position.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.boundingBox = null;
+  });
+  // altura: estica pernas, tronco e braços pelos ossos; cabeça: muda o tamanho
+  const R = c.rest, Bn = c.bones, kl = 1 + .12 * alt, ks = 1 + .07 * alt, ka = 1 + .1 * alt;
+  const len = (n, k) => { if (Bn[n] && R[n] && R[n].pos) Bn[n].position.copy(R[n].pos).multiplyScalar(k); };
+  for (const sd of ['l', 'r']) { len('calf_' + sd, kl); len('foot_' + sd, kl); len('lowerarm_' + sd, ka); len('hand_' + sd, ka); }
+  for (const n of ['spine_02', 'spine_03', 'neck_01', 'Head']) len(n, ks);
+  if (Bn.Head) Bn.Head.scale.setScalar(1 + (cab > 0 ? .55 : .25) * cab);
+  const g = cache[c.modelName]; if (g) { c.pelvisRestWorld.copy(g.userData.pelvisW); c.pelvisRestWorld.y *= kl; }
+  c.descCache = {};
+  if (c === cur) { pelvisRestWorld = c.pelvisRestWorld; descCache = c.descCache; }
+}
+const SHAPE_UI = [['peso', 'Peso', 'Magro', 'Gordo'], ['musc', 'Músculo', 'Fino', 'Forte'], ['alt', 'Altura', 'Baixo', 'Alto'], ['cab', 'Cabeça', 'Pequena', 'Grande']];
+function renderShape(rows) {
+  const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = T('Corpo') + (chars.length > 1 ? ' · ' + charName(cur) : ''); rows.appendChild(sub);
+  for (const [k, lab, lo, hi] of SHAPE_UI) {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<label>${T(lab)}</label><input type="range" min="-100" max="100" step="1"><span></span>`;
+    const inp = r.querySelector('input'), sp = r.querySelector('span');
+    const say = v => { sp.textContent = Math.abs(v) < 4 ? T('Normal') : T(v < 0 ? lo : hi) + ' ' + Math.abs(v) + '%'; };
+    inp.value = Math.round(((cur.shape || {})[k] || 0) * 100); say(+inp.value);
+    inp.addEventListener('pointerdown', () => pushUndo());
+    inp.oninput = () => { const v = +inp.value; cur.shape = normShape({ ...(cur.shape || {}), [k]: Math.abs(v) < 4 ? 0 : v / 100 }); applyShape(cur); applyAll(); say(v); };
+    rows.appendChild(r);
+  }
+  if (cur.shape && Object.keys(cur.shape).length) { const a = document.createElement('div'); a.className = 'acts'; const b = document.createElement('button'); b.textContent = T('Corpo normal');
+    b.onclick = () => { pushUndo(); cur.shape = {}; applyShape(cur); applyAll(); buildPanel(); }; a.appendChild(b); rows.appendChild(a); }
+}
 const nextModel = m => MODELS[(MODELS.indexOf(m) + 1) % MODELS.length];
 function buildModelInto(c, name) {
   if (!cache[name]) { const want = name; name = 'masculino'; ensureModel(want).then(() => { if (chars.includes(c) && c.modelName === 'masculino' && c.wantModel === want) { c.wantModel = null; setCharModel(c, want); buildPanel(); } }).catch(() => { }); c.wantModel = want; }
@@ -1325,6 +1398,7 @@ function buildModelInto(c, name) {
   scene.add(c.model);
   buildDots(c);
   if (c.locks && c.locks.size) paintLocks(c);
+  applyShape(c);
   if (typeof applyLook === 'function') try { applyLook(); } catch (e) {}
 }
 function createChar(name) {
@@ -3130,7 +3204,7 @@ $('bSave').onclick = () => {
   saveCur();
   const out = { app:'editor-de-poses', v:2, personagens: chars.map(c => {
     const j = {}; for (const n in c.ang) if (c.ang[n].some(v => Math.abs(v) > 0.05)) j[n] = c.ang[n].map(v => Math.round(v*10)/10);
-    return { modelo: c.modelName, raiz: c.rootOff.toArray().map(v=>+v.toFixed(3)), giro: Math.round(c.yaw||0), maos: c.hands, juntas: j };
+    return { modelo: c.modelName, ...(c.shape && Object.keys(c.shape).length ? { corpo: c.shape } : {}), raiz: c.rootOff.toArray().map(v=>+v.toFixed(3)), giro: Math.round(c.yaw||0), maos: c.hands, juntas: j };
   }) };
   $('tJson').value = JSON.stringify(out);
   $('modal').style.display = 'flex';
@@ -3150,7 +3224,7 @@ $('bLoad').onclick = () => {
     list.forEach((d, i) => {
       let c = chars[i] || createChar(d.modelo || 'masculino');
       if (d.modelo && c.modelName !== d.modelo) setCharModel(c, d.modelo);
-      activate(c); c.yaw = d.giro || 0; c.hands = normHands(d.maos);
+      activate(c); c.yaw = d.giro || 0; c.hands = normHands(d.maos); c.shape = normShape(d.corpo); applyShape(c);
       setPose({ j: d.juntas || {}, off: d.raiz || [0,0,0] }, false);
     });
     activate(chars[0]); select(null);
@@ -4831,6 +4905,13 @@ function todayRow(B) {
 const brl = mr => 'R$ ' + ((mr || 0) / 1000).toFixed(2).replace('.', ',');
 function earnBox(B) {
   const e = CM.earn, box = H('div', 'earn');
+  if (!e.payout_on) {   // saque em dinheiro ainda escondido: mostra tudo em moedas
+    const cr = e.coin_mr || 20, rc = Math.floor((e.ready || 0) / cr), pc = Math.floor((e.pending || 0) / cr);
+    box.innerHTML = `<div style="flex:1"><b>${rc} 🪙</b> <small>${T('pra receber')}</small><br><small>⏳ ${pc} 🪙 ${T('em espera')} (${e.hold || 30} ${T('dias após cada venda')})</small></div>`;
+    const bt = H('div', 'earnBtns');
+    if (rc > 0) { const b1 = H('button', 'pbtn', T('Receber')); b1.onclick = cashOut; bt.appendChild(b1); }
+    box.appendChild(bt); B.appendChild(box); return;
+  }
   box.innerHTML = `<div style="flex:1"><b>${brl(e.ready)}</b> <small>${T('liberado')}</small><br><small>⏳ ${brl(e.pending)} ${T('em espera')} (${e.hold || 30} ${T('dias após cada venda')})</small><br><small style="opacity:.7">${T('Você ganha')} ${brl(e.coin_mr || 20)} ${T('por moeda gasta nos seus itens')}</small></div>`;
   const btns = H('div', 'earnBtns');
   const cm = Math.floor((e.ready || 0) / (e.coin_mr || 20));
@@ -5680,7 +5761,7 @@ function openBaseBody() {
   d.querySelector('.cmHome').onclick = () => { cmClose(); if ($('home').style.display !== 'block') showHome(); else $('home').scrollTo({ top: 0 }); };
   d.querySelector('.cmPlus').onclick = () => { if (!CM.me) return needLogin('Pra publicar na comunidade, entre com o Google. É rápido.'); cmPush({ v: 'newpub' }); };
   for (const b of d.querySelectorAll('#cmNav button[data-v]')) b.onclick = () => { CM.view = b.dataset.v; CM.stack = []; if (CM.view === 'perfil') CM.pTab = 'art'; $('cmBody').scrollTop = 0; cmRender(); };
-  $('cmCoins').onclick = () => toast('Moedas (não é dinheiro): ganhe entrando todo dia, vendendo itens e quando usam sua pose. Use pra pegar itens da loja.');
+  $('cmCoins').onclick = () => toast(T('Moedas: use pra pegar itens da loja. Você ganha moedas quando pegam os seus itens.'));
   // entrada na tela inicial
   const hb = document.createElement('button'); hb.id = 'hmComm';
   hb.innerHTML = `<span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg></span><div><b>Comunidade e loja</b><small>Poses e objetos de outros criadores</small></div><i class="dot"></i>`;
@@ -6288,6 +6369,7 @@ function renderChars() {
   a.querySelector('#aModel').onclick = () => { $('bModel').onclick(); tab = 'cena'; sceneSub = '__chars'; select(null); };
   const dl = a.querySelector('#aDel'); if (dl) dl.onclick = () => { pushUndo(); removeChar(cur); placeLight(); buildPanel(); toast('Personagem removido'); };
   $('rows').appendChild(a);
+  renderShape($('rows'));
 }
 // botões flutuantes e menu
 
@@ -6355,6 +6437,8 @@ function charRow() {
   a.onclick = () => { $('bAdd').onclick(); select('__todo'); }; r.appendChild(a);
   const m = document.createElement('button'); m.className = 'add'; m.innerHTML = `<i>${ic('swap', 20)}</i>${T(MODEL_N[nextModel(cur.modelName)] || '')}`;
   m.onclick = () => { $('bModel').onclick(); setTimeout(() => select('__todo'), 50); }; r.appendChild(m);
+  const bd = document.createElement('button'); bd.className = 'add'; bd.innerHTML = `<i>${ic('body', 20)}</i>${T('Corpo')}`;
+  bd.onclick = () => { tab = 'cena'; sceneSub = '__chars'; select(null); }; r.appendChild(bd);
   return r;
 }
 // cadeado desenhado em cima de cada parte travada
@@ -6810,7 +6894,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v38';
+const APP_V = 'v39';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);

@@ -338,6 +338,18 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Peso|Weight|Peso|体重|체중
+Magro|Thin|Delgado|細い|마름
+Gordo|Heavy|Gordo|太い|뚱뚱
+Músculo|Muscle|Músculo|筋肉|근육
+Fino|Slim|Fino|細身|가늘게
+Forte|Strong|Fuerte|マッチョ|근육질
+Baixo|Short|Bajo|低い|작게
+Alto|Tall|Alto|高い|크게
+Pequena|Small|Pequeña|小さい|작게
+Grande|Big|Grande|大きい|크게
+Corpo normal|Normal body|Cuerpo normal|標準体型|기본 체형
+Moedas: use pra pegar itens da loja. Você ganha moedas quando pegam os seus itens.|Coins: use them to get shop items. You earn coins when people get your items.|Monedas: úsalas para obtener ítems de la tienda. Ganas monedas cuando otros obtienen tus ítems.|コイン：ショップのアイテムに使えます。あなたのアイテムが入手されるとコインがもらえます。|코인: 상점 아이템을 얻는 데 사용해요. 내 아이템을 다른 사람이 가져가면 코인을 받아요.
 quase tudo com moeda grátis|almost all with free coins|casi todo con monedas gratis|ほぼ無料コインで購入|거의 다 무료 코인으로 구매
 muitos compradores são contas novas|many buyers are new accounts|muchos compradores son cuentas nuevas|購入者の多くが新規アカウント|구매자 다수가 새 계정
 metade veio de um só comprador|half came from a single buyer|la mitad vino de un solo comprador|半分が1人の購入者から|절반이 한 구매자에게서
