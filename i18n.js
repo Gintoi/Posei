@@ -338,6 +338,7 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Pra ganhar e usar moedas, entre com o Google. Assim ninguém cria contas falsas pra juntar moedas.|To earn and spend coins, sign in with Google. This stops people from making fake accounts to farm coins.|Para ganar y usar monedas, entra con Google. Así nadie crea cuentas falsas para juntar monedas.|コインを獲得・使用するにはGoogleでログインしてください。偽アカウントでのコイン集めを防ぐためです。|코인을 받고 쓰려면 Google로 로그인하세요. 가짜 계정으로 코인을 모으는 것을 막기 위해서예요.
 Editar|Edit|Editar|編集|편집
 Enviando imagem…|Uploading image…|Subiendo imagen…|画像をアップロード中…|이미지 업로드 중…
 Não deu pra enviar a imagem. Tente de novo.|Couldn't upload the image. Try again.|No se pudo subir la imagen. Inténtalo de nuevo.|画像をアップロードできませんでした。もう一度お試しください。|이미지를 올리지 못했어요. 다시 시도해 주세요.

@@ -4317,7 +4317,7 @@ const SB_FILTER = { link: 'Links não são permitidos no chat', phone: 'Não man
 function sbErr(e) {
   const m = String((e && (e.message || e.msg)) || e || '');
   if (m.startsWith('filter:')) return { code: 'filter', msg: SB_FILTER[m.slice(7)] || 'Mensagem bloqueada' };
-  for (const c of ['name_bad', 'name_taken', 'name_reserved', 'noname', 'banned', 'terms', 'slow', 'limit', 'coins', 'done', 'young', 'copy', 'notyet', 'notwinner', 'gone', 'own', 'readonly', 'admin', 'auth'])
+  for (const c of ['name_bad', 'name_taken', 'name_reserved', 'noname', 'banned', 'terms', 'slow', 'limit', 'coins', 'done', 'young', 'copy', 'notyet', 'notwinner', 'gone', 'own', 'readonly', 'admin', 'auth', 'login'])
     if (m === c) return { code: c };
   if (/row-level security|permission denied/i.test(m)) return { code: 'invalid_argument' };
   if (/violates check constraint/i.test(m)) return { code: 'bad' };
@@ -4526,7 +4526,7 @@ function cmWrite(fn, okMsg) { const r = cmQ.then(() => cmWrite1(fn, okMsg)); cmQ
 async function cmWrite1(fn, okMsg) {
   cmBusy = true;
   try { await fn(); if (okMsg) toast(okMsg); return true; }
-  catch (e) { if (e && e.code === 'terms') { toast('Aceite as regras da comunidade pra publicar'); cmPush({ v: 'rules' }); return false; } if (e && e.code === 'filter') { toast(T(e.msg)); return false; }
+  catch (e) { if (e && e.code === 'login') { needLogin('Pra ganhar e usar moedas, entre com o Google. Assim ninguém cria contas falsas pra juntar moedas.'); return false; } if (e && e.code === 'terms') { toast('Aceite as regras da comunidade pra publicar'); cmPush({ v: 'rules' }); return false; } if (e && e.code === 'filter') { toast(T(e.msg)); return false; }
     const SBM = { slow: 'Calma, espere uns segundos', limit: 'Você chegou no limite de hoje', coins: 'Faltam moedas', done: 'Você já pegou hoje', young: 'Contas com menos de 3 dias só publicam modelos importados de graça', copy: 'Esse modelo já foi publicado por outra pessoa', gone: 'Esse item não está mais disponível', bad: 'Dados inválidos', name_taken: 'Esse nome já está em uso. Escolha outro', name_bad: 'Use só letras, números, espaço, _ . -', name_reserved: 'Esse nome é reservado' };
     if (e && e.code === 'noname') { toast(T('Escolha seu nome antes de publicar')); cmPush({ v: 'edit' }); return false; }
     if (e && SBM[e.code]) { toast(T(SBM[e.code])); return false; } toast(e && e.code === 'quota_exceeded' ? 'A loja de teste está cheia' : e && e.code === 'banned' ? 'Sua conta foi suspensa por quebrar as regras' : e && e.code === 'invalid_argument' ? 'Você não tem permissão pra isso' : 'Não deu certo, tente de novo'); return false; }
@@ -6739,7 +6739,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v34';
+const APP_V = 'v35';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
