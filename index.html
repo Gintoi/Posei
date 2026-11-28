@@ -6097,8 +6097,16 @@ function bodyMetrics(L, W, mk) {
     const P = k => [L[k].x * mw, L[k].y * mh], vis = k => (L[k].visibility ?? 1) > 0.5;
     const on = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < mw && y < mh && M[y * mw + x] > 0.5; };
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    const sh = mid(P(11), P(12)), hp = mid(P(23), P(24)), t = [hp[0] - sh[0], hp[1] - sh[1]], T = Math.hypot(...t);
-    if (T < 12) return null;
+    const sh = mid(P(11), P(12)), hp = mid(P(23), P(24)), t = [hp[0] - sh[0], hp[1] - sh[1]], T2 = Math.hypot(...t);
+    if (T2 < 12) return null;
+    // escala px/metro pelo osso menos "encurtado" pela perspectiva (foto de cima, de baixo...)
+    const d3 = (a, b) => Math.hypot(W[a].x - W[b].x, W[a].y - W[b].y, W[a].z - W[b].z), d2 = (a, b) => Math.hypot(P(a)[0] - P(b)[0], P(a)[1] - P(b)[1]);
+    const segs = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28], [11, 12], [23, 24]].filter(([a, b]) => vis(a) && vis(b) && d3(a, b) > 0.05);
+    const sc = segs.length >= 3 ? Math.max(...segs.map(([a, b]) => d2(a, b) / d3(a, b))) : 0;
+    const W3 = (q, r) => ({ x: (W[q].x + W[r].x) / 2, y: (W[q].y + W[r].y) / 2, z: (W[q].z + W[r].z) / 2 }), S3 = W3(11, 12), H3 = W3(23, 24);
+    const T3 = Math.hypot(S3.x - H3.x, S3.y - H3.y, S3.z - H3.z);
+    const T = sc ? Math.max(T2, sc * T3) : T2;
+    if (T2 < 0.6 * T) return { fore: T2 / T };   // tronco muito de frente pra câmera: não dá pra medir
     const n = [-t[1] / T, t[0] / T];
     const run = (o, d, max) => { let s = 0; while (s < max && on(o[0] + d[0] * s, o[1] + d[1] * s)) s++; return s; };
     // onde o braço cruza a linha (pra não contar o braço colado como barriga)
@@ -6152,7 +6160,8 @@ function personDist(a, b, A) {
 }
 function dedupePeople(ppl, A) {
   const out = [];
-  for (const p of ppl) if (!out.some(q => personDist(q, p, A) < 0.45)) out.push(p);
+  // mesma pessoa: pose parecida OU quadril praticamente no mesmo lugar
+  for (const p of ppl) if (!out.some(q => personDist(q, p, A) < 0.45 || Math.hypot((q.hx - p.hx) * A, q.hy - p.hy) < 0.035)) out.push(p);
   return out;
 }
 // tenta achar a 2ª pessoa olhando só a metade esquerda e só a direita da foto
@@ -6178,14 +6187,15 @@ function shapeFromBody(b) {
   const pw = b.waist != null ? (b.waist - 0.75) / (b.waist > 0.75 ? 0.4 : 0.25) : null;
   const pt = b.thigh != null ? (b.thigh - 0.47) / (b.thigh > 0.47 ? 0.3 : 0.2) : null;
   const ps = [pw, pt].filter(x => x != null), wt = [0.65, 0.35].filter((_, k) => [pw, pt][k] != null);
-  if (ps.length) { let p = ps.reduce((a, x, k) => a + clamp1(x) * wt[k], 0) / wt.reduce((a, x) => a + x, 0); if (Math.abs(p) >= 0.15) o.peso = r05(clamp1(p)); }
+  if (ps.length) { let p = ps.reduce((a, x, k) => a + clamp1(x) * wt[k], 0) / wt.reduce((a, x) => a + x, 0); if (pt == null) p = Math.max(-0.5, Math.min(0.5, p));   // só a cintura: pouca certeza
+    if (Math.abs(p) >= 0.15) o.peso = r05(clamp1(p)); }
   if (b.head != null && b.head < 0.95) { const c = clamp1((b.head - 0.5) / 0.4) * 0.5; if (Math.abs(c) >= 0.15) o.cab = r05(c); }
   return o;
 }
 const MODEL_H = { masculino: 1.6, feminino: 1.55, boneco: 1.6 };
 function photoShapes(ppl, cs) {
   const out = cs.map((c, k) => shapeFromBody(ppl[k] && ppl[k].body));
-  if (cs.length > 1 && ppl[1] && ppl[0].body && ppl[1].body) {
+  if (cs.length > 1 && ppl[1] && ppl[0].body && ppl[1].body && ppl[0].body.T && ppl[1].body.T) {
     const p0 = ppl[0], p1 = ppl[1], fy = P => Math.max(P.N[27].y, P.N[28].y);
     if (Math.abs(fy(p0) - fy(p1)) < 0.05) {
       const q = (p1.body.T / p0.body.T) * (MODEL_H[cs[0].modelName] || 1.6) / (MODEL_H[cs[1].modelName] || 1.6);
@@ -6982,7 +6992,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v42';
+const APP_V = 'v43';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
