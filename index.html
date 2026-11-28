@@ -4121,7 +4121,9 @@ function objThumb(parts, key) {
   } catch (e) { return ''; }
 }
 // objeto com modelo importado: a loja mostra a foto salva, sem baixar o modelo (que pode ter vários MB)
-const pubImg = p => p.kind !== 'obj' || (p.parts || []).some(d => d && d.t === 'glb') ? (typeof p.img === 'string' && p.img.startsWith('data:image/') ? p.img : '') : objThumb(p.parts, p.id + ':' + (p.v || 0));
+// só aceita imagem de verdade: data:image limpa ou arquivo do nosso armazenamento (nada de código escondido)
+const safeImg = u => typeof u === 'string' && (/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(u) || (u.startsWith(SB_URL + '/storage/v1/object/public/img/') && /^[^"'<>()\s\\]+$/.test(u))) ? u : '';
+const pubImg = p => p.kind !== 'obj' || (p.parts || []).some(d => d && d.t === 'glb') ? safeImg(p.img) : objThumb(p.parts, p.id + ':' + (p.v || 0));
 // ---- preço justo: categoria x dificuldade ----
 function cxOf(kind, parts, data) {
   if (kind === 'obj') return Math.min(1, (parts || []).length / 30);
@@ -4440,9 +4442,9 @@ const sbDoc = path => {
   if (a === 'bl' && c === 'i') {     // imagem/modelo de um post ou item da loja
     api.get = async () => {
       const p = await sq(sb.from('pubs').select('img,data').eq('id', d).maybeSingle());
-      if (p) return { exists: true, data: () => ({ ...(p.img ? { img: p.img } : {}), ...(p.data || {}) }) };
+      if (p) return { exists: true, data: () => ({ ...(p.data || {}), img: safeImg(p.img) || undefined }) };
       const r = await sq(sb.from('arts').select('img,pimg,pose').eq('id', d).maybeSingle());
-      if (r) { const o = {}; for (const f of ['img', 'pimg', 'pose']) if (r[f] != null) o[f] = r[f]; return { exists: true, data: () => o }; }
+      if (r) { const o = {}; for (const f of ['img', 'pimg', 'pose']) if (r[f] != null) o[f] = f === 'pose' ? r[f] : safeImg(r[f]); return { exists: true, data: () => o }; }
       return nope;
     };
     api.set = async () => { }; api.delete = async () => { }; return api;
@@ -6737,7 +6739,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v33';
+const APP_V = 'v32';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
