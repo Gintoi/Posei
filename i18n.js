@@ -338,6 +338,12 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+quase tudo com moeda grátis|almost all with free coins|casi todo con monedas gratis|ほぼ無料コインで購入|거의 다 무료 코인으로 구매
+muitos compradores são contas novas|many buyers are new accounts|muchos compradores son cuentas nuevas|購入者の多くが新規アカウント|구매자 다수가 새 계정
+metade veio de um só comprador|half came from a single buyer|la mitad vino de un solo comprador|半分が1人の購入者から|절반이 한 구매자에게서
+moeda grátis|free coins|monedas gratis|無料コイン|무료 코인
+contas novas|new accounts|cuentas nuevas|新規アカウント|새 계정
+maior comprador|top buyer|mayor comprador|最大の購入者|최대 구매자
 liberado|available|disponible|受取可能|출금 가능
 em espera|on hold|en espera|保留中|대기 중
 dias após cada venda|days after each sale|días después de cada venta|販売後の日数|판매 후 일수
