@@ -5905,6 +5905,37 @@ async function getDetector() {
   try { poseDet = await mk('GPU'); } catch (e) { poseDet = await mk('CPU'); }
   return poseDet;
 }
+// IA que separa roupa / pele / rosto (só baixa quando precisa: ~16 MB, uma vez)
+let roupaSeg = null;
+async function getRoupaSeg() {
+  if (roupaSeg) return roupaSeg;
+  const V = await import(MP_URL);
+  const [fs, buf] = await Promise.all([V.FilesetResolver.forVisionTasks(MP_WASM), fetch('mp/roupa.tflite').then(r => r.arrayBuffer())]);
+  const mk = d => V.ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetBuffer: new Uint8Array(buf), delegate: d }, runningMode: 'IMAGE', outputCategoryMask: true, outputConfidenceMasks: false });
+  try { roupaSeg = await mk('GPU'); } catch (e) { roupaSeg = await mk('CPU'); }
+  return roupaSeg;
+}
+// manga comprida cobrindo os braços = casaco/blusa: a cintura parece mais larga do que o corpo é
+async function markClothes(img, ppl) {
+  const sg = await getRoupaSeg(), w = img.naturalWidth, h = img.naturalHeight;
+  for (const p of ppl) {
+    if (!p.body) continue;
+    try {
+      const pts = p.N.filter(q => (q.visibility ?? 1) > 0.3).map(q => [q.x * w, q.y * h]);
+      const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const S = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.3 + 20, C = 512, k = C / S;
+      const cv = document.createElement('canvas'); cv.width = cv.height = C; const g = cv.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, C, C); g.drawImage(img, (cx - S / 2), (cy - S / 2), S, S, 0, 0, C, C);
+      const r = sg.segment(cv), m = r.categoryMask, a = m.getAsUint8Array().slice(), mw = m.width, mh = m.height; try { m.close(); } catch (e) {}
+      const at = (x, y) => { x = Math.round(((x - cx) * k + C / 2) * mw / C); y = Math.round(((y - cy) * k + C / 2) * mh / C); return x < 0 || y < 0 || x >= mw || y >= mh ? 0 : a[y * mw + x]; };
+      const P = i => [p.N[i].x * w, p.N[i].y * h];
+      let cl = 0, n = 0;
+      for (const [x, y] of [[11, 13], [12, 14], [13, 15], [14, 16]]) for (const f of [0.2, 0.4, 0.6, 0.8]) { const c = at(P(x)[0] + (P(y)[0] - P(x)[0]) * f, P(x)[1] + (P(y)[1] - P(x)[1]) * f); if (c) { n++; if (c === 4) cl++; } }
+      p.body.cover = n >= 4 && cl / n >= 0.8;
+    } catch (e) { console.warn(e); }
+  }
+}
 const _V = () => new THREE.Vector3();
 const bpos = n => bones[n].getWorldPosition(new THREE.Vector3());
 function basisQ(p, s) {         // rotação de uma base feita com um vetor principal e um secundário
@@ -6221,7 +6252,9 @@ function splitDetect(det, img, w, h) {
 const clamp1 = v => Math.max(-1, Math.min(1, v)), r05 = v => Math.round(v * 20) / 20;
 function shapeFromBody(b) {
   const o = {}; if (!b) return o;
-  const pw = b.waist != null ? (b.waist - 0.75) / (b.waist > 0.75 ? 0.4 : 0.25) : null;
+  // com casaco/manga comprida a cintura parece ~0.13 mais larga: faixa 0.75–0.88 conta como normal
+  const w0 = b.cover ? 0.88 : 0.75;
+  const pw = b.waist != null ? (b.waist > w0 ? (b.waist - w0) / 0.4 : b.waist < 0.75 ? (b.waist - 0.75) / 0.25 : 0) : null;
   const pt = b.thigh != null ? (b.thigh - 0.47) / (b.thigh > 0.47 ? 0.3 : 0.2) : null;
   const ps = [pw, pt].filter(x => x != null), wt = [0.65, 0.35].filter((_, k) => [pw, pt][k] != null);
   if (ps.length) { let p = ps.reduce((a, x, k) => a + clamp1(x) * wt[k], 0) / wt.reduce((a, x) => a + x, 0); if (pt == null) p = Math.max(-0.5, Math.min(0.5, p));   // só a cintura: pouca certeza
@@ -6249,9 +6282,16 @@ function shapeWords(o) {
   return w.join(', ');
 }
 let lastFit = null;
-function askPhotoShape() {
+async function askPhotoShape() {
   const L = lastFit; if (!L) return;
-  const cs = [L.main, L.other].filter(Boolean), sh = photoShapes(L.ppl, cs);
+  const cs = [L.main, L.other].filter(Boolean);
+  let sh = photoShapes(L.ppl, cs);
+  if (sh.some(o => o.peso > 0) && refs[L.i]) {      // pode ser só casaco: confere a roupa
+    $('loading').textContent = T('Vendo se é roupa ou corpo…'); $('loading').style.display = 'flex';
+    try { const img = new Image(); img.src = refs[L.i].src; await img.decode(); await markClothes(img, L.ppl); sh = photoShapes(L.ppl, cs); } catch (e) { console.warn(e); }
+    $('loading').style.display = 'none';
+    if (lastFit !== L) return;
+  }
   if (!sh.some(o => Object.keys(o).length)) return;
   openSheet(T('Adaptar o corpo também?'), b => {
     b.appendChild(H('p', 'shNote', T('Deixo o corpo parecido com o da foto (peso, tamanho e cabeça). Depois você ajusta em Cena → Pessoas.')));
@@ -7029,7 +7069,7 @@ function applyCfg() {
 }
 function storeCfg() { try { localStorage.setItem('poseCfg', JSON.stringify(CFG)); } catch (e) {} }
 ICONS.bug = '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M9 4.5 10 7M15 4.5 14 7M7 11H3M21 11h-4M7 16H4M20 16h-3M12 11v9"/>';
-const APP_V = 'v44';
+const APP_V = 'v45';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);

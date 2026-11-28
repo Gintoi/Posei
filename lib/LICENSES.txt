@@ -4,3 +4,4 @@ Bibliotecas incluídas no app (todas de uso livre):
 - three-bvh-csg 0.0.16 — MIT — https://github.com/gkjohnson/three-bvh-csg
 - supabase-js 2.119.2 — MIT — https://github.com/supabase/supabase-js
 - MediaPipe Tasks Vision 0.10.21 — Apache-2.0 — veja mp/LICENSE.txt
+- Selfie Multiclass Segmenter (mp/roupa.tflite) — Google, Apache-2.0

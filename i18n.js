@@ -338,6 +338,7 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Vendo se é roupa ou corpo…|Checking clothes vs. body…|Viendo si es ropa o cuerpo…|服か体か確認中…|옷인지 몸인지 확인 중…
 mais gordo|heavier|más gordo|太め|더 통통하게
 mais magro|thinner|más delgado|細め|더 마르게
 mais alto|taller|más alto|高め|더 크게
