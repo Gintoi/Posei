@@ -1756,11 +1756,15 @@ let dots = {};
 const dotOther = spMat('#8a8aa0', .55);
 const dotLock = spMat('#c81e1e', 1, '#ffffff');
 // esforço do arrasto: verde = só a parte mexe · amarelo = no limite · vermelho = o corpo entorta junto
-const STRAIN_OK = 0.012, STRAIN_BODY = 0.04;
+const STRAIN_OK = 0.012, STRAIN_BODY = 0.04, STRAIN_ARM = 0.3;
+function armReach(n, s) {   // comprimento do braço até a parte arrastada
+  const ua = bones['upperarm_'+s].getWorldPosition(new THREE.Vector3()), la = bones['lowerarm_'+s].getWorldPosition(new THREE.Vector3());
+  return n.startsWith('lowerarm') ? ua.distanceTo(la) : ua.distanceTo(la) + la.distanceTo(bones['hand_'+s].getWorldPosition(new THREE.Vector3()));
+}
 const dotStrain = [spMat('#2ecc71', 1, '#ffffff'), spMat('#ffb020', 1, '#ffffff'), spMat('#ff3b30', 1, '#ffffff')];
 let strainLv = -1;
-function setStrain(miss) {
-  const lv = miss < STRAIN_OK ? 0 : miss < STRAIN_BODY ? 1 : 2;
+function setStrain(miss, body = STRAIN_BODY) {
+  const lv = miss < STRAIN_OK ? 0 : miss < body ? 1 : 2;
   if (lv === 2 && strainLv < 2) { try { if (!localStorage.getItem('tip_strain')) { localStorage.setItem('tip_strain', '1'); toast(T('Vermelho: a parte não alcança sozinha e o corpo entorta junto')); } } catch (e) { } }
   strainLv = lv;
 }
@@ -2134,17 +2138,22 @@ function followIK(n, target) {
   if (!followOn || !limitsOn) return;
   const eff = bones[n], s = n.slice(-1);
   if (/^(hand|lowerarm)_/.test(n)) {
-    model.updateMatrixWorld(true); shrug(s); solveIK(n, chain, target);
+    model.updateMatrixWorld(true); shrug(s); model.updateMatrixWorld(true);
+    // passou do alcance? o braço estica apontando pro dedo, sem entortar o corpo
+    const sh = bones['upperarm_'+s].getWorldPosition(new THREE.Vector3());
+    const reach = armReach(n, s) * 0.985, dv = target.clone().sub(sh), dist = dv.length();
+    const tArm = dist > reach ? sh.clone().addScaledVector(dv, reach / dist) : target;
+    solveIK(n, chain, tArm);
     // quanto o braço sozinho ficou longe do dedo: vira a cor da bolinha (verde → amarelo → vermelho)
     model.updateMatrixWorld(true);
     const miss0 = eff.getWorldPosition(_ep).distanceTo(target);
-    if (drag && drag.n === n) setStrain(miss0);
-    if (miss0 < STRAIN_BODY) return;      // ainda dá só com o braço: o corpo não entorta
+    if (drag && drag.n === n) setStrain(miss0, STRAIN_ARM);
+    if (miss0 < STRAIN_ARM) return;      // ainda dá só com o braço: o corpo não entorta
     // não alcança? o tronco inclina pra ajudar
     for (let it = 0; it < 4; it++) {
       model.updateMatrixWorld(true);
       if (eff.getWorldPosition(_ep).distanceTo(target) < 0.012) break;
-      for (const [b, st] of [['clavicle_'+s, 0.06], ['spine_03', 0.035], ['spine_02', 0.035], ['spine_01', 0.045]]) aimBone(b, eff, target, st);
+      for (const [b, st] of [['clavicle_'+s, 0.05], ['spine_03', 0.015], ['spine_02', 0.015], ['spine_01', 0.02]]) aimBone(b, eff, target, st);
       solveIK(n, chain, target);
     }
   } else if (/^(foot|calf)_/.test(n) && drag && drag.other) {
@@ -7254,7 +7263,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v48';
+const APP_V = 'v49';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
