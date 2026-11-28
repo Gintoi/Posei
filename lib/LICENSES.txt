@@ -1,0 +1,6 @@
+Bibliotecas incluídas no app (todas de uso livre):
+- three.js 0.160.0 — MIT — https://github.com/mrdoob/three.js
+- three-mesh-bvh 0.7.8 — MIT — https://github.com/gkjohnson/three-mesh-bvh
+- three-bvh-csg 0.0.16 — MIT — https://github.com/gkjohnson/three-bvh-csg
+- supabase-js 2.119.2 — MIT — https://github.com/supabase/supabase-js
+- MediaPipe Tasks Vision 0.10.21 — Apache-2.0 — veja mp/LICENSE.txt
