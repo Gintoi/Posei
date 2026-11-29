@@ -1,5 +1,5 @@
 // Posei: guarda os arquivos do app para abrir rápido e funcionar sem internet (editor).
-const V = 'posei-v65';
+const V = 'posei-v66';
 const CORE = ['./', 'index.html', 'i18n.js', 'boneco.js', 'feminino.js', 'masculino.js', 'pose_model.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'lib/three/three.module.js', 'lib/three-mesh-bvh.js', 'lib/three-bvh-csg.js', 'lib/supabase.mjs', 'lib/three/addons/controls/OrbitControls.js', 'lib/three/addons/controls/TransformControls.js', 'lib/three/addons/loaders/GLTFLoader.js', 'lib/three/addons/utils/SkeletonUtils.js', 'lib/three/addons/environments/RoomEnvironment.js', 'lib/three/addons/geometries/RoundedBoxGeometry.js', 'lib/three/addons/utils/BufferGeometryUtils.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

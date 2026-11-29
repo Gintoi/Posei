@@ -338,6 +338,12 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Cruzar braços|Cross arms|Cruzar brazos|腕を組む|팔짱 끼기
+Descruzar braços|Uncross arms|Descruzar brazos|腕組みを解く|팔짱 풀기
+Um braço por cima do outro|One arm over the other|Un brazo sobre el otro|片腕をもう片方の上に|한 팔을 다른 팔 위로
+Volta os braços como estavam|Puts the arms back as they were|Devuelve los brazos como estaban|腕を元に戻す|팔을 원래대로
+Braços cruzados|Arms crossed|Brazos cruzados|腕を組みました|팔짱을 꼈어요
+Braços descruzados|Arms uncrossed|Brazos descruzados|腕組みを解きました|팔짱을 풀었어요
 Quantas pessoas tem na foto?|How many people are in the photo?|¿Cuántas personas hay en la foto?|写真には何人いますか？|사진에 몇 명이 있나요?
 Assim eu não confundo uma pessoa com duas.|This way I won't mistake one person for two.|Así no confundo una persona con dos.|1人を2人と間違えないためです。|한 명을 두 명으로 헷갈리지 않도록요.
 1 pessoa|1 person|1 persona|1人|1명
