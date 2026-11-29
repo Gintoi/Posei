@@ -6472,8 +6472,8 @@ async function detectPeople(img) {
     if (ppl.length === 1) {   // achou só 1: olha cada metade da foto atrás de outra pessoa (casal abraçado, desenho)
       const p0 = ppl[0], A = w / h, tor = Math.hypot(((p0.N[11].x + p0.N[12].x) / 2 - p0.hx) * A, (p0.N[11].y + p0.N[12].y) / 2 - p0.hy) || 0.1;
       const vis = P => [11, 12, 23, 24].every(k => (P.N[k].visibility ?? 1) > 0.5);
-      let raw = splitDetect(det, img, w, h); if (!raw.length) raw = eraseDetect(det, img, w, h, p0);
-      const extra = raw.filter(P => vis(P) && Math.hypot((P.hx - p0.hx) * A, P.hy - p0.hy) > tor * (r.worldLandmarks.length >= 2 ? 0.12 : 0.35));
+      const ok = P => vis(P) && !ghostOf(P, p0, w, h) && Math.hypot((P.hx - p0.hx) * A, P.hy - p0.hy) > tor * (r.worldLandmarks.length >= 2 ? 0.12 : 0.35);
+      let extra = splitDetect(det, img, w, h).filter(ok); if (!extra.length) extra = eraseDetect(det, img, w, h, p0).filter(ok);
       ppl = dedupePeople(ppl.concat(extra), A).slice(0, 2);
     }
     if (!window.__noRefine) ppl = ppl.map(p => refinePerson(det, img, p));
@@ -6519,6 +6519,14 @@ function eraseDetect(det, img, w, h, p0) {
     if (found.length) break;
   }
   return found;
+}
+// a "2ª pessoa" é só um fantasma da 1ª? (quadril, ombros, joelhos e tornozelos caindo em cima do corpo dela)
+function ghostOf(P, p0, w, h) {
+  const N = p0.N, tor = Math.hypot((N[11].x + N[12].x - N[23].x - N[24].x) / 2 * w, (N[11].y + N[12].y - N[23].y - N[24].y) / 2 * h) || h * 0.2;
+  const segs = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28], [11, 12], [23, 24], [11, 23], [12, 24], [11, 24], [12, 23]];
+  const dSeg = (q, a, b) => { const ax = N[a].x * w, ay = N[a].y * h, bx = N[b].x * w - ax, by = N[b].y * h - ay, l = bx * bx + by * by || 1, t = Math.max(0, Math.min(1, ((q.x * w - ax) * bx + (q.y * h - ay) * by) / l)); return Math.hypot(q.x * w - ax - bx * t, q.y * h - ay - by * t); };
+  const inside = [11, 12, 23, 24, 25, 26, 27, 28].filter(k => Math.min(...segs.map(([a, b]) => dSeg(P.N[k], a, b))) < tor * 0.22).length;
+  return inside > 3;
 }
 // tenta achar a 2ª pessoa olhando só a metade esquerda e só a direita da foto
 function splitDetect(det, img, w, h) {
@@ -7603,7 +7611,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v62';
+const APP_V = 'v63';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
@@ -7779,7 +7787,7 @@ function openThemeEditor() {
   });
   const sh = $('sheet'), chk = setInterval(() => { if (!sh.classList.contains('open') && getComputedStyle(sh).display === 'none' || !document.body.contains(sh)) { clearInterval(chk); Object.assign(TH, JSON.parse(prev)); applyTheme(); } }, 400);
 }
-window.__app = { THREE, wholeHit: (x,y)=>wholeHit(x,y), camera, orbit, setPose, PRESETS, select, chars, activate, setPhys, phys, get cur(){return cur;}, get ang(){return ang;},
+window.__app = { THREE, wholeHit: (x,y)=>wholeHit(x,y), camera, orbit, setPose, PRESETS, select, chars, activate, setPhys, phys, get cur(){return cur;}, get ang(){return ang;}, get rootOff(){return rootOff;}, applyAll: () => { applyAll(); }, applyRoot: () => { applyRoot(); },
   screenOf(n, c){ c = c || cur; const r=canvas.getBoundingClientRect(), v=c.dots[n].position.clone().project(camera); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   worldOf(n, c){ c = c || cur; return c.bones[n].getWorldPosition(new THREE.Vector3()).toArray(); } };
 resize();
