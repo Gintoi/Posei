@@ -338,6 +338,11 @@ Guarda-chuva|Umbrella|Paraguas|傘|우산
 Em pé|Standing|De pie|立ち|서 있기
 gire o dedo|turn your finger|gira el dedo|指を回して|손가락을 돌리세요
 Animação|Animation|Animación|アニメーション|애니메이션
+Quantas pessoas tem na foto?|How many people are in the photo?|¿Cuántas personas hay en la foto?|写真には何人いますか？|사진에 몇 명이 있나요?
+Assim eu não confundo uma pessoa com duas.|This way I won't mistake one person for two.|Así no confundo una persona con dos.|1人を2人と間違えないためです。|한 명을 두 명으로 헷갈리지 않도록요.
+1 pessoa|1 person|1 persona|1人|1명
+2 pessoas|2 people|2 personas|2人|2명
+Não sei, descobre sozinho|Not sure, figure it out|No sé, descúbrelo tú|わからない、自動で判断|모르겠어요, 알아서 찾아줘
 Guia completo e tutorial|Full guide and tutorial|Guía completa y tutorial|完全ガイドとチュートリアル|전체 가이드와 튜토리얼
 Guia completo (página de ajuda)|Full guide (help page)|Guía completa (página de ayuda)|完全ガイド（ヘルプページ）|전체 가이드 (도움말 페이지)
 Guia completo|Full guide|Guía completa|完全ガイド|전체 가이드

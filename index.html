@@ -6456,7 +6456,7 @@ function refinePerson(det, img, p) {
     return { W: Wr, N: best.Nn, body, hx: best.hx, hy: best.hy, refined: true };
   } catch (e) { console.warn(e); return p; }
 }
-async function detectPeople(img) {
+async function detectPeople(img, want = 0) {
   const det = await getDetector();
   const w = img.naturalWidth, h = img.naturalHeight;
   const tries = [{ t: img, m: 0 }, (() => { const p = padImg(img, 0.3); return { t: p.cv, m: p.m }; })(), (() => { const p = padImg(img, 0.3, true); return { t: p.cv, m: p.m }; })(), (() => { const p = padImg(img, 0.8); return { t: p.cv, m: p.m }; })()];
@@ -6469,10 +6469,14 @@ async function detectPeople(img) {
     const MK = grabMasks(r);
     let ppl = dedupePeople(r.worldLandmarks.map((W, i) => ({ W, N: N[i], body: bodyMetrics(r.landmarks[i], W, MK[i]), hx: (N[i][23].x + N[i][24].x) / 2, hy: (N[i][23].y + N[i][24].y) / 2 })), w / h);
     // só procura a 2ª pessoa por metades se o detector achou mais de uma e elas eram a mesma (gente abraçada)
-    if (ppl.length === 1) {   // achou só 1: olha cada metade da foto atrás de outra pessoa (casal abraçado, desenho)
+    if (want === 1 && ppl.length > 1) {   // a pessoa disse que é 1: fica com a maior (mais perto da câmera)
+      const sz = P => Math.hypot((P.N[11].x + P.N[12].x) / 2 - P.hx, (P.N[11].y + P.N[12].y) / 2 - P.hy);
+      ppl = [ppl.reduce((a, b) => sz(b) > sz(a) ? b : a)];
+    }
+    if (ppl.length === 1 && want !== 1) {   // achou só 1: olha cada metade da foto atrás de outra pessoa (casal abraçado, desenho)
       const p0 = ppl[0], A = w / h, tor = Math.hypot(((p0.N[11].x + p0.N[12].x) / 2 - p0.hx) * A, (p0.N[11].y + p0.N[12].y) / 2 - p0.hy) || 0.1;
       const vis = P => [11, 12, 23, 24].every(k => (P.N[k].visibility ?? 1) > 0.5);
-      const ok = P => vis(P) && !ghostOf(P, p0, w, h) && Math.hypot((P.hx - p0.hx) * A, P.hy - p0.hy) > tor * (r.worldLandmarks.length >= 2 ? 0.12 : 0.35);
+      const ok = P => vis(P) && !ghostOf(P, p0, w, h) && Math.hypot((P.hx - p0.hx) * A, P.hy - p0.hy) > tor * (want === 2 || r.worldLandmarks.length >= 2 ? 0.12 : 0.35);
       let extra = splitDetect(det, img, w, h).filter(ok); if (!extra.length) extra = eraseDetect(det, img, w, h, p0).filter(ok);
       ppl = dedupePeople(ppl.concat(extra), A).slice(0, 2);
     }
@@ -6602,6 +6606,19 @@ async function askPhotoShape() {
     const no = H('button', 'shOpt', T('Não, manter o corpo')); no.onclick = closeSheet; b.appendChild(no);
   });
 }
+// pergunta quantas pessoas tem na foto: assim o detector não confunde 1 pessoa com 2 (nem perde a 2ª)
+function askPeople() {
+  return new Promise(res => {
+    let last = 0; try { last = +localStorage.getItem('posePeople') || 0; } catch (e) {}
+    openSheet(T('Quantas pessoas tem na foto?'), b => {
+      b.appendChild(H('p', 'shNote', T('Assim eu não confundo uma pessoa com duas.')));
+      const pick = n => { try { if (n) localStorage.setItem('posePeople', n); } catch (e) {} closeSheet(); res(n); };
+      [[1, T('1 pessoa')], [2, T('2 pessoas')], [0, T('Não sei, descobre sozinho')]].forEach(([n, t]) => {
+        const o = H('button', 'shOpt', (n && n === last ? '✅ ' : '') + t); o.onclick = () => pick(n); b.appendChild(o);
+      });
+    });
+  });
+}
 async function poseFromPhoto(file) {
   const src = await shrinkImg(file);
   addRefs([src], true);
@@ -6612,8 +6629,9 @@ async function poseFromRef(i, again) {
   const img = new Image(); img.src = R.src; await img.decode();
   let ppl = again;
   if (!ppl) {
+    const want = await askPeople(); if (want === null) return;
     $('loading').textContent = T('Lendo a pose da foto…'); $('loading').style.display = 'flex';
-    try { ppl = await detectPeople(img); }
+    try { ppl = await detectPeople(img, want); }
     catch (e) { $('loading').style.display = 'none'; toast(T('Não consegui carregar o detector de pose')); console.error(e); return; }
     $('loading').style.display = 'none';
   }
@@ -7611,7 +7629,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v63';
+const APP_V = 'v64';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
