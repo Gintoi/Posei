@@ -6469,7 +6469,13 @@ async function detectPeople(img) {
     const MK = grabMasks(r);
     let ppl = dedupePeople(r.worldLandmarks.map((W, i) => ({ W, N: N[i], body: bodyMetrics(r.landmarks[i], W, MK[i]), hx: (N[i][23].x + N[i][24].x) / 2, hy: (N[i][23].y + N[i][24].y) / 2 })), w / h);
     // só procura a 2ª pessoa por metades se o detector achou mais de uma e elas eram a mesma (gente abraçada)
-    if (ppl.length === 1 && r.worldLandmarks.length >= 2) ppl = dedupePeople(ppl.concat(splitDetect(det, img, w, h)), w / h);
+    if (ppl.length === 1) {   // achou só 1: olha cada metade da foto atrás de outra pessoa (casal abraçado, desenho)
+      const p0 = ppl[0], A = w / h, tor = Math.hypot(((p0.N[11].x + p0.N[12].x) / 2 - p0.hx) * A, (p0.N[11].y + p0.N[12].y) / 2 - p0.hy) || 0.1;
+      const vis = P => [11, 12, 23, 24].every(k => (P.N[k].visibility ?? 1) > 0.5);
+      let raw = splitDetect(det, img, w, h); if (!raw.length) raw = eraseDetect(det, img, w, h, p0);
+      const extra = raw.filter(P => vis(P) && Math.hypot((P.hx - p0.hx) * A, P.hy - p0.hy) > tor * (r.worldLandmarks.length >= 2 ? 0.12 : 0.35));
+      ppl = dedupePeople(ppl.concat(extra), A).slice(0, 2);
+    }
     if (!window.__noRefine) ppl = ppl.map(p => refinePerson(det, img, p));
     ppl.sort((a, b) => a.hx - b.hx);
     return ppl;
@@ -6488,6 +6494,31 @@ function dedupePeople(ppl, A) {
   // mesma pessoa: pose parecida OU quadril praticamente no mesmo lugar
   for (const p of ppl) if (!out.some(q => personDist(q, p, A) < 0.45 || Math.hypot((q.hx - p.hx) * A, q.hy - p.hy) < 0.035)) out.push(p);
   return out;
+}
+// apaga (pinta de cinza) a pessoa já achada e procura de novo: acha quem estava escondido atrás dela
+function eraseDetect(det, img, w, h, p0) {
+  const found = [], N = p0.N, P = k => [N[k].x * w, N[k].y * h];
+  const tor = Math.hypot((N[11].x + N[12].x - N[23].x - N[24].x) / 2 * w, (N[11].y + N[12].y - N[23].y - N[24].y) / 2 * h) || h * 0.2;
+  for (const pad of [0.3, 0.6]) for (const gray of [false, true]) {
+    const m = Math.round(Math.max(w, h) * pad), cv = document.createElement('canvas'); cv.width = w + 2 * m; cv.height = h + 2 * m;
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    if (gray) g.filter = 'grayscale(1) contrast(1.6)';
+    g.drawImage(img, m, m, w, h); g.filter = 'none';
+    g.translate(m, m); g.fillStyle = g.strokeStyle = '#9a9a9a'; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); for (const k of [11, 12, 24, 23]) g.lineTo(...P(k)); g.closePath(); g.fill();
+    g.lineWidth = tor * 0.32;
+    for (const [a, b] of [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28], [11, 12], [23, 24], [27, 31], [28, 32]]) { g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); }
+    const hd = P(0), ear = Math.hypot(...[0, 1].map(i => P(7)[i] - P(8)[i])) || tor * 0.25;
+    g.beginPath(); g.arc(hd[0], hd[1], Math.max(ear * 0.8, tor * 0.2), 0, 7); g.fill();
+    let r; try { r = det.detect(cv); } catch (e) { continue; }
+    const MK = grabMasks(r);
+    (r.worldLandmarks || []).forEach((W, i) => {
+      const NN = r.landmarks[i].map(q => ({ ...q, x: (q.x * cv.width - m) / w, y: (q.y * cv.height - m) / h }));
+      found.push({ W, N: NN, body: bodyMetrics(r.landmarks[i], W, MK[i]), hx: (NN[23].x + NN[24].x) / 2, hy: (NN[23].y + NN[24].y) / 2 });
+    });
+    if (found.length) break;
+  }
+  return found;
 }
 // tenta achar a 2ª pessoa olhando só a metade esquerda e só a direita da foto
 function splitDetect(det, img, w, h) {
@@ -7572,7 +7603,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v61';
+const APP_V = 'v62';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
