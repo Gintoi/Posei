@@ -1726,6 +1726,7 @@ function pairPen(c1, i, p1, c2, j, p2) {
   const d = segDist(p1[0], p1[1], p2[0], p2[1]);
   return Math.max(0, (segR(c1, i) + segR(c2, j)) * 0.92 - d - allow);
 }
+const CORE_SEG = new Set(['tronco', 'peito', 'cabeca']);
 function penetration(name, withOthers = physMode === 'encostar') {
   if (!collideOn || !limitsOn || physMode === 'atravessar') return 0;
   const sub = subtree(name);
@@ -1735,6 +1736,7 @@ function penetration(name, withOthers = physMode === 'encostar') {
   for (let i = 0; i < SEGS.length; i++) for (let j = i+1; j < SEGS.length; j++) {
     if (moved[i] === moved[j]) continue;           // só o que mudou de lugar contra o resto
     if (SKIP.has(SEGS[i].k+'|'+SEGS[j].k)) continue;
+    if (!CORE_SEG.has(SEGS[i].k) && !CORE_SEG.has(SEGS[j].k)) continue;   // braço/perna passa por braço/perna; só tronco e cabeça são sólidos
     pen += pairPen(cur, i, pts[i], cur, j, pts[j]);
   }
   if (withOthers) for (const o of chars) {
@@ -7629,7 +7631,7 @@ addEventListener('keydown', e => {
 });
 if (IS_PC) setTimeout(pcTips, 800);
 PCQ.addEventListener('change', () => IS_PC && pcTips());
-const APP_V = 'v64';
+const APP_V = 'v65';
 function devInfo() {
   const ua = navigator.userAgent || '', m = ua.match(/Android [\d.]+; ([^;)]+)/);
   return ((m ? m[1].replace(/ Build.*$/, '') + ' · Android ' + (ua.match(/Android ([\d.]+)/) || [, '?'])[1] : ua.slice(0, 120)) + ' · ' + screen.width + 'x' + screen.height + ' · ' + (CFG.quality || '')).slice(0, 300);
@@ -7805,7 +7807,7 @@ function openThemeEditor() {
   });
   const sh = $('sheet'), chk = setInterval(() => { if (!sh.classList.contains('open') && getComputedStyle(sh).display === 'none' || !document.body.contains(sh)) { clearInterval(chk); Object.assign(TH, JSON.parse(prev)); applyTheme(); } }, 400);
 }
-window.__app = { THREE, wholeHit: (x,y)=>wholeHit(x,y), camera, orbit, setPose, PRESETS, select, chars, activate, setPhys, phys, get cur(){return cur;}, get ang(){return ang;}, get rootOff(){return rootOff;}, applyAll: () => { applyAll(); }, applyRoot: () => { applyRoot(); },
+window.__app = { THREE, wholeHit: (x,y)=>wholeHit(x,y), camera, orbit, setPose, PRESETS, select, chars, activate, setPhys, phys, get cur(){return cur;}, get ang(){return ang;}, get rootOff(){return rootOff;}, pen: n => penetration(n, false), applyAll: () => { applyAll(); }, applyRoot: () => { applyRoot(); },
   screenOf(n, c){ c = c || cur; const r=canvas.getBoundingClientRect(), v=c.dots[n].position.clone().project(camera); return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]; },
   worldOf(n, c){ c = c || cur; return c.bones[n].getWorldPosition(new THREE.Vector3()).toArray(); } };
 resize();
